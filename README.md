@@ -9,7 +9,7 @@
 [![Workflow](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml/badge.svg)](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml)
 ![Node.js 22.12 or later](https://img.shields.io/badge/node-%E2%89%A5%2022.12-09ae78)
 [![Built on Elpis 2.2.0](https://img.shields.io/badge/built%20on-Elpis%202.2.0-09ae78)](https://github.com/fsiaonma/elpis)
-![56 sources](https://img.shields.io/badge/sources-56-09ae78)
+![60 sources](https://img.shields.io/badge/sources-60-09ae78)
 ![No server, no database](https://img.shields.io/badge/runs%20on-GitHub%20Actions%20%2B%20Pages-09ae78)
 
 [Live Site](https://fsiaonma.github.io/elpis-radar/) · [Quick Start](#quick-start) · [How It Works](#how-it-works) · [Configuration](#configuration) · [Deployment](#deployment)
@@ -24,7 +24,7 @@
 
 AI Radar is built on [Elpis](https://github.com/fsiaonma/elpis) for developers, and especially for programmers moving into AI application work.
 
-It collects news from 56 sources every hour. An AI editor judges each item for its use to a programmer moving into AI. The news list shows only what is worth reading by default, and the daily picks are chosen from it. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
+It collects news from 60 sources every hour. An AI editor judges each item for its use to a programmer moving into AI. The news list shows only what is worth reading by default, and the daily picks are chosen from it. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
 
 The whole system runs on GitHub alone. Actions runs it on a schedule, the cognition state lives on the `radar-cognition` branch, Pages publishes the static site, and Secrets holds the model key. There is no server and no database.
 
@@ -44,7 +44,7 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 
 ## Features
 
-- **Today's picks.** Published every day at 08:00 Beijing time in three parts of 5 items each: industry hot list (community heat and outlet count), GitHub hot list (the day's Trending chart, AI projects first), and models and engineering practice (ranked by the editor). The two news lists look back 48 hours, skip what earlier issues told, and take at most 2 items per source in a part. 30 issues are kept and each can be downloaded as Markdown.
+- **Today's picks.** Published every day at 08:00 Beijing time in three parts of 5 items each: industry hot list (heat on Zhihu, Baidu, Toutiao, Juejin, V2EX and Hacker News plus outlet count over the last 24 hours, refreshed hourly), GitHub hot list (the day's Trending chart, AI projects first), and models and engineering practice (ranked by the editor). The engineering list looks back 48 hours. Both news lists skip what earlier issues told, and take at most 2 items per source in a part. 30 issues are kept and each can be downloaded as Markdown.
 - **Latest news.** Shows only what is worth reading by default, grouped by date and kind (release, model, practice, opinion, industry, hiring). Titles and summaries are in Chinese, and several outlets covering one event become one entry with the number of outlets. "All" shows the rest. Paper listings, per-commit builds and patch releases appear only in search and on source pages.
 - **Job trends.** The current conclusions of the long-running topic "programmer careers in the AI era", with confidence, supporting and opposing evidence, and the full record of how the judgment changed.
 - **Programmer job trends.** Open roles at 8 overseas and 6 Chinese companies sorted into seven directions, the Indeed Hiring Lab software development index, and per-role advice.
@@ -116,7 +116,7 @@ The model proposes changes. The program decides whether they are written.
 
 ```mermaid
 flowchart LR
-    N[56 sources] --> P[Perceive<br/>score by topic scope]
+    N[60 sources] --> P[Perceive<br/>score by topic scope]
     P --> A[Topic Agent<br/>reads, searches, reasons]
     M[(Cognition state<br/>radar-cognition branch)] --> A
     A --> E[Evidence<br/>verbatim quote check]
@@ -244,7 +244,7 @@ Without a key the site still collects and publishes the hiring charts and a basi
 
 ## Data and Limits
 
-- **Sources.** [lib/feeds.mjs](lib/feeds.mjs) configures 56 sources read through RSS, Atom, GitHub releases, official changelogs or public list endpoints. General outlets contribute only items whose title or summary mentions AI. Each source keeps at most 18 items per run.
+- **Sources.** [lib/feeds.mjs](lib/feeds.mjs) configures 60 sources read through RSS, Atom, GitHub releases, official changelogs or public list endpoints. General outlets contribute only items whose title or summary mentions AI. Each source keeps at most 18 items per run.
 - **Archive.** `data/cache.json` keeps about 30 days plus the latest record of each source, at most 5,000 records. A failing source keeps its history.
 - **Tiers.** arXiv listings, llama.cpp per-commit builds and patch releases are background material. They can be searched and research reads them, but they stay out of the news list and the daily picks.
 - **The editor's verdict.** [lib/editor.mjs](lib/editor.mjs) sends the new items of the last three days to the model in batches and judges each one once: a reading value from 0 to 3, a kind, a Chinese title, one sentence of fact and the reason to read it. From 2 upward an item counts as worth reading. This is a model's judgment and it can be wrong. The original title and excerpt can be opened in the detail view.
@@ -267,7 +267,7 @@ config/
   research-input.json  human questions, judgments and feedback
 lib/
   cognition/         perceive, state, evidence, evolve, cycle, brief, publish
-  feeds.mjs          the 56 sources
+  feeds.mjs          the 60 sources
   rank.mjs           deduplication, tiers and scoring
   editor.mjs         the editor's verdicts and merging of one event
   daily.mjs, trending.mjs, hiring*.mjs, market.mjs

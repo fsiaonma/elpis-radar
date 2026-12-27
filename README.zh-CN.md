@@ -9,7 +9,7 @@
 [![工作流](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml/badge.svg)](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml)
 ![Node.js 22.12 或更高](https://img.shields.io/badge/node-%E2%89%A5%2022.12-09ae78)
 [![基于 Elpis 2.2.0](https://img.shields.io/badge/built%20on-Elpis%202.2.0-09ae78)](https://github.com/fsiaonma/elpis)
-![56 个信息源](https://img.shields.io/badge/sources-56-09ae78)
+![60 个信息源](https://img.shields.io/badge/sources-60-09ae78)
 ![无服务器、无数据库](https://img.shields.io/badge/runs%20on-GitHub%20Actions%20%2B%20Pages-09ae78)
 
 [在线站点](https://fsiaonma.github.io/elpis-radar/) · [快速开始](#快速开始) · [工作原理](#工作原理) · [配置](#配置) · [部署](#部署)
@@ -24,7 +24,7 @@
 
 AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发者，尤其是正在转向 AI 应用开发的程序员。
 
-它每小时采集 56 个来源的资讯。一位 AI 编辑逐条判断每条资讯对转向 AI 的程序员有没有用，最新资讯默认只显示值得看的，今日精选也从中选出。这些资讯同时是研究的原料：长期议题由 Topic Agent 负责，它读新资讯、核对原文、和自己已有的判断对比，只在证据足够时更新认知，并把每次变化连同证据记录下来。
+它每小时采集 60 个来源的资讯。一位 AI 编辑逐条判断每条资讯对转向 AI 的程序员有没有用，最新资讯默认只显示值得看的，今日精选也从中选出。这些资讯同时是研究的原料：长期议题由 Topic Agent 负责，它读新资讯、核对原文、和自己已有的判断对比，只在证据足够时更新认知，并把每次变化连同证据记录下来。
 
 整套系统只用 GitHub：Actions 定时运行，认知状态存在仓库的 `radar-cognition` 分支，Pages 发布静态站，Secrets 保管模型密钥。没有服务器和数据库。
 
@@ -42,7 +42,7 @@ AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发
 
 ## 功能
 
-- **今日精选。** 每天北京时间 08:00 出刊。分三栏，每栏 5 条：行业热榜（按社区热度和报道家数排序）、GitHub 热榜（当天 Trending 日榜，AI 项目优先）、模型与工程实践（按编辑判断排序）。行业热榜与模型与工程实践回看 48 小时，往期已选的不再重复，同一来源每栏最多 2 条。保留 30 期，每期可下载 Markdown。
+- **今日精选。** 每天北京时间 08:00 出刊。分三栏，每栏 5 条：行业热榜（最近 24 小时按知乎、百度、今日头条、掘金、V2EX、Hacker News 热度和报道家数排序，每小时更新，只收编辑判断与 AI 开发有关的内容）、GitHub 热榜（当天 Trending 日榜，AI 项目优先）、模型与工程实践（按编辑判断排序）。模型与工程实践回看 48 小时；往期已选的不再重复，同一来源每栏最多 2 条。保留 30 期，每期可下载 Markdown。
 - **最新资讯。** 默认只显示值得看的内容，按日期和类型（发布、模型、实践、观点、行业、招聘）分组，标题和摘要统一为中文，多家报道同一件事时合并成一条并标出家数。点「全部」可以看到其余内容。论文列表、逐提交构建和补丁版本只在搜索和来源页里出现。
 - **就业趋势。** 长期议题「AI 时代程序员的职业出路」的当前结论、置信度、正反两面的证据，以及判断变化的完整记录。
 - **程序员就业趋势。** 8 家海外公司和 6 家国内公司的在招职位按七类方向归类，加上 Indeed Hiring Lab 的软件开发招聘指数和分岗建议。
@@ -113,7 +113,7 @@ RADAR_RESEARCH_API_KEY="你的密钥" npm run research -- --topic programmer-car
 
 ```mermaid
 flowchart LR
-    N[56 个信息源] --> P[感知<br/>按议题范围打分]
+    N[60 个信息源] --> P[感知<br/>按议题范围打分]
     P --> A[Topic Agent<br/>阅读、检索、推理]
     M[(认知状态<br/>radar-cognition 分支)] --> A
     A --> E[证据<br/>逐字引文核对]
@@ -242,7 +242,7 @@ GitHub Actions 计划在每小时整点和半点运行。先采集并去重，�
 ## 数据与限制
 
 - **精选榜单。** 每期在 `latest.json` 的 `boards` 里存三张榜（`hot`、`github`、`craft`），每张最多 10 条。页面展示各榜前 5 条，其余在原文读不到时递补。
-- **信息源。** [lib/feeds.mjs](lib/feeds.mjs) 配置 56 个来源，通过 RSS、Atom、GitHub 发布记录、官方日志或站点公开的列表接口获取。综合类来源只收录标题或摘要提到 AI 的条目，每源每次最多保留 18 条。
+- **信息源。** [lib/feeds.mjs](lib/feeds.mjs) 配置 60 个来源，通过 RSS、Atom、GitHub 发布记录、官方日志或站点公开的列表接口获取。综合类来源只收录标题或摘要提到 AI 的条目，每源每次最多保留 18 条。
 - **资料库。** `data/cache.json` 保留近 30 天的记录和每个来源最近的一条，总量上限 5000。某个来源出错会保留历史数据。
 - **分层。** arXiv 论文列表、llama.cpp 的逐提交构建和各项目的补丁版本属于背景材料：可以搜索，研究也会读，但不进资讯列表和今日精选。
 - **编辑判断。** [lib/editor.mjs](lib/editor.mjs) 把近三天的新资讯分批交给模型，每条只判断一次：0 至 3 分的阅读价值、类型、中文标题、一句事实摘要和值得看的理由。2 分及以上才算值得看。这是模型的判断，可能看走眼，原文标题和摘录在详情里可以展开。
@@ -265,7 +265,7 @@ config/
   research-input.json  人工问题、判断和反馈
 lib/
   cognition/         感知、状态、证据、演进、周期、简报、发布
-  feeds.mjs          56 个信息源
+  feeds.mjs          60 个信息源
   rank.mjs           去重、分层与评分
   editor.mjs         编辑判断与同一事件合并
   daily.mjs、trending.mjs、hiring*.mjs、market.mjs

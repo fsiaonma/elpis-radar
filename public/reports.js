@@ -386,8 +386,8 @@ const reports = (() => {
           }
           <section class="panel issue-info">
             <h2>${icon('clock', 18)}出刊时间</h2>
-            <p>${issue.cutoff ? (stories[0].section ? '北京时间每天 08:00 截稿。行业热榜按社区热度和报道家数排序，模型与工程实践按 AI 编辑判断排序，两榜回看 48 小时；GitHub 热榜取自当天的 Trending 日榜。' : '北京时间每天 08:00 截稿，精选过去 24 小时的要闻。') : '历史日报按北京时间自然日汇总。'}${stories.some((i) => i.page) ? '点击标题在本站阅读，原文链接在每条下方。' : '点击标题可阅读原文。'}</p>
-            <p>本期生成于 ${stamp(issue.generatedAt)}</p>
+            <p>${issue.cutoff ? (stories[0].section ? '北京时间每天 08:00 截稿。行业热榜是最近 24 小时的社区热度和报道家数排名，每小时更新；模型与工程实践按 AI 编辑判断排序，回看 48 小时；GitHub 热榜取自当天的 Trending 日榜。' : '北京时间每天 08:00 截稿，精选过去 24 小时的要闻。') : '历史日报按北京时间自然日汇总。'}${stories.some((i) => i.page) ? '点击标题在本站阅读，原文链接在每条下方。' : '点击标题可阅读原文。'}</p>
+            <p>本期生成于 ${stamp(issue.generatedAt)}${issue.hotAt ? `，热榜更新于 ${stamp(issue.hotAt)}` : ''}</p>
             <a class="full" href="#trending">浏览开源热榜 ${icon('arrow', 15)}</a>
           </section>
         </aside>

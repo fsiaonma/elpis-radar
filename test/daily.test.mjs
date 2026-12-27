@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { replaceStories, updateDaily, boardsOf } from '../lib/daily.mjs';
 import { rank } from '../lib/rank.mjs';
+import { editorial } from '../lib/editor.mjs';
 
 const now = Date.parse('2026-12-16T08:00:00+08:00');
 const day = 86_400_000;
@@ -82,7 +83,7 @@ test('an edited issue is the top five of the industry, GitHub and engineering ra
   const judged = (n, type, extra = {}) =>
     row(n, { title: '第 ' + n + ' 条', worth: 2, type, why: '可以据此调整选型。', ...extra });
   const items = [
-    ...Array.from({ length: 7 }, (_, i) => judged(i, '行业', { hot: 0.9 - i / 10 })),
+    ...Array.from({ length: 7 }, (_, i) => judged(i, '行业', { hot: 0.9 - i / 10, publishedAt: '2026-12-15T12:00:00Z' })),
     ...Array.from({ length: 7 }, (_, i) => judged(i + 10, '实践')),
   ].map((item, i) => ({ id: String(i).padStart(18, '0'), score: 50, ...item }));
   const chart = {
@@ -110,6 +111,15 @@ test('an edited issue is the top five of the industry, GitHub and engineering ra
   assert.match(issue.stories[5].id, /^[0-9a-f]{18}$/);
   assert.equal(issue.overview, '行业热榜：第 0 条；第 1 条；第 2 条。另有 5 条GitHub 热榜、5 条模型与工程实践。');
   assert.equal(issue.releases, undefined);
+  // The hot part follows the next hours. The other parts stay, and what left is remembered.
+  const later = now + 3 * 3_600_000;
+  const news = { ...items[0], id: 'f'.repeat(18), url: 'https://example.org/late', sourceId: 'late', title: '刚刚爆发的事件', publishedAt: new Date(later - 1000).toISOString(), hot: 3 };
+  const [moved] = updateDaily({ items: [news, ...items], now: later, previous: [issue], chart });
+  assert.equal(moved.headline, '刚刚爆发的事件');
+  assert.deepEqual(moved.stories.slice(5), issue.stories.slice(5));
+  assert.deepEqual(moved.earlier.map((s) => s.id), [issue.stories[4].id]);
+  assert.equal(moved.hotAt, new Date(later).toISOString());
+  assert.equal(moved.generatedAt, issue.generatedAt);
   // A pick that cannot be written up gives its place to the next of its ranking.
   const lost = issue.stories[6];
   const swapped = replaceStories(issue, (id) => id === lost.id);
@@ -217,7 +227,22 @@ test('boards rank by heat apart from the edition and keep off what is unrelated 
     cutoff,
     [{ stories: [{ id: 'told' }] }],
   );
-  assert.deepEqual(boards.hot.map((s) => s.id), ['loud', 'wide', 'slight']);
+  // Nothing quiet fills the ranking up, and what the editor found useless stays off however loud.
+  assert.deepEqual(boards.hot.map((s) => s.id), ['loud', 'wide']);
   assert.equal(boards.hot[0].heatLabel, '知乎热榜 270万热度');
   assert.deepEqual(boards.craft.map((s) => s.id), ['quiet']);
+});
+
+test('heat from several lists adds up and keeps an older story current', () => {
+  const entry = (id, sourceId, extra) => ({ id, sourceId, sourceName: sourceId, title: id, url: 'https://example.org/' + id, summary: '', publishedAt: '2026-12-26T01:00:00Z', sources: [{ sourceId, url: 'https://example.org/' + id }], ...extra });
+  const judged = (same) => ({ s: 2, t: '行业', title: '同一件事', summary: '事实。', ...(same ? { same } : {}) });
+  const [row] = editorial(
+    [entry('a', 'media'), entry('b', 'zhihu', { heat: 600, publishedAt: '2026-12-27T10:00:00Z' }), entry('c', 'hackernews', { heat: 500 })],
+    { a: judged(), b: judged('a'), c: judged('a') },
+  );
+  assert.equal(row.hot, 3);
+  assert.equal(row.heatLabel, 'zhihu 600万热度');
+  assert.equal(row.hotAt, '2026-12-27T10:00:00Z');
+  assert.ok(!('hotBy' in row));
+  assert.deepEqual(boardsOf([row], Date.parse('2026-12-27T12:00:00Z')).hot.map((s) => s.id), ['a']);
 });
