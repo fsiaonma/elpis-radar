@@ -28,13 +28,13 @@
     "reserved": 0
    },
    "daily": {
-    "input": 25485,
-    "output": 6315,
+    "input": 31268,
+    "output": 7314,
     "reserved": 0
    },
    "article": {
-    "input": 101139,
-    "output": 43029,
+    "input": 103741,
+    "output": 44203,
     "reserved": 0
    },
    "brief": {
