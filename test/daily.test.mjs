@@ -238,14 +238,15 @@ test('boards rank by heat apart from the edition and keep off what is unrelated 
       row('quiet', { worth: 3, type: '模型' }),
       row('loud', { worth: 1, hot: 0.9, heatLabel: '知乎热榜 270万热度' }),
       row('wide', { outlets: 3 }),
-      row('gossip', { worth: 0, hot: 1 }),
+      row('unjudged', { worth: undefined, hot: 1 }),
+      row('slight', { worth: 0, hot: 0.5 }),
       row('told', { hot: 1 }),
       row('stale', { hot: 1, publishedAt: '2026-12-25T01:00:00Z' }),
     ],
     cutoff,
     [{ stories: [{ id: 'told' }] }],
   );
-  assert.deepEqual(boards.hot.map((s) => s.id), ['loud', 'wide']);
+  assert.deepEqual(boards.hot.map((s) => s.id), ['loud', 'wide', 'slight']);
   assert.equal(boards.hot[0].heatLabel, '知乎热榜 270万热度');
   assert.deepEqual(boards.craft.map((s) => s.id), ['quiet']);
 });
