@@ -1,5 +1,273 @@
 [
  {
+  "id": "programmer-career-20261227T192041Z",
+  "at": "2026-12-27T19:20:41.907Z",
+  "signals": [
+   {
+    "itemId": "e618944cc9afbcbba5",
+    "title": "一个外包程序员的 AI 自救实战",
+    "url": "https://juejin.cn/post/7722800244233355264"
+   },
+   {
+    "itemId": "6392b89e8828340ba0",
+    "title": "Anthropic工程师：做开源模型的人，根本不相信超级智能",
+    "url": "https://www.jiqizhixin.com/articles/2026-12-27-7"
+   },
+   {
+    "itemId": "0456f6fe24758ea686",
+    "title": "AI人才培养实效，听企业说｜一月孵化50+落地级AI应用，某头部互联网公司的AI人才培养答卷藏在一场内部创新大赛里",
+    "url": "https://www.infoq.cn/article/IZ65ce9PmI7pFefRUebh"
+   },
+   {
+    "itemId": "1dcbcec4ccb4d207db",
+    "title": "AI人才培养实效，听企业说｜一场培训撬动组织变革：某互联网企业的AI落地行动",
+    "url": "https://www.infoq.cn/article/DfofolV2FLrIJRLGOqW8"
+   },
+   {
+    "itemId": "ce49758467433321ff",
+    "title": "Cloudsmith 发布面向智能体技能治理的 AI 技能注册表",
+    "url": "https://www.infoq.cn/article/aBUev7R3SXzZWBYyreK4"
+   }
+  ],
+  "quarantined": 0,
+  "outcome": "updated",
+  "summary": "本轮新增三条客观事实：外包程序员实战证实AI降低编码门槛但无法替代问题发现、规则定义与结果验收；头部企业AI创新大赛明确将业务价值、用户体验等非技术维度与技术应用并列评审；企业AI培训目标已转向构建可落地的实践认知框架。J1获得三重支持，J2未获新证据。",
+  "evidence": [
+   "Eac34915393",
+   "Ebfff813651",
+   "Ed00e3b9c43",
+   "Ee4806f821e"
+  ],
+  "applied": [
+   {
+    "kind": "judgment",
+    "target": "J1",
+    "type": "reinforced",
+    "evolution": "V11"
+   },
+   {
+    "kind": "fact",
+    "target": "F6",
+    "type": "added"
+   },
+   {
+    "kind": "question",
+    "target": "Q11",
+    "type": "added"
+   },
+   {
+    "kind": "question",
+    "target": "Q12",
+    "type": "added"
+   },
+   {
+    "kind": "question",
+    "target": "Q13",
+    "type": "added"
+   }
+  ],
+  "rejected": [
+   {
+    "ref": "f1",
+    "kind": "fact",
+    "statement": "外包程序员通过AI实现三端开门系统，其工作重心明确落在问题识别、规则定义（状态机/限流/隐私边界）、关键API人工核验与结果兜底上，而非编码执行本身。",
+    "code": "REVIEW",
+    "reason": "复核未通过：statement 声称‘外包程序员通过AI实现三端开门系统’，但所有引文中无一处提及‘三端开门系统’或任何具体项目案例，属于无依据的具体化；Eac34915393 和 Ebfff813651 描述的是通用协作方式，Ed00e3b9c43 仅提API核验，均未证实‘工作重心明确落在……而非编码执行本身’这一因果性概括，属过度推断"
+   },
+   {
+    "ref": "f3",
+    "kind": "fact",
+    "statement": "企业AI培训已从术语普及转向构建可落地的实践认知框架，强调‘祛魅增信’与技术逻辑-业务价值对齐。",
+    "code": "REVIEW",
+    "reason": "复核未通过：statement 称‘企业AI培训已从术语普及转向构建可落地的实践认知框架’，但 Ee4806f821e 仅描述创新大赛评审标准，未涉及培训内容、阶段演进或‘祛魅增信’等表述，完全无对应信息，属虚构延伸"
+   }
+  ],
+  "review": "done",
+  "durationMs": 59424,
+  "tools": [
+   {
+    "tool": "read_source",
+    "ref": "S1"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S3"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S4"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S1"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S1"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S1"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S3"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S4"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S4"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S4"
+   },
+   {
+    "tool": "search_signals",
+    "query": "AI 培训 业务价值 权重"
+   },
+   {
+    "tool": "search_external",
+    "query": "AI training business value evaluation"
+   },
+   {
+    "tool": "search_external",
+    "query": "AI upskilling program business impact"
+   }
+  ],
+  "usage": {
+   "inputTokens": 64495,
+   "outputTokens": 2163,
+   "totalTokens": 66658
+  },
+  "elpis": {
+   "research": "ebaaff53-8c77-4b7c-bdb3-3facef20bb63",
+   "steps": [
+    {
+     "type": "plan",
+     "iteration": 1
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 2
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "record_evidence",
+     "ok": false
+    },
+    {
+     "type": "plan",
+     "iteration": 3
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "record_evidence",
+     "ok": false
+    },
+    {
+     "type": "plan",
+     "iteration": 4
+    },
+    {
+     "type": "skill",
+     "iteration": 4,
+     "name": "read_source",
+     "ok": false
+    },
+    {
+     "type": "plan",
+     "iteration": 5
+    },
+    {
+     "type": "skill",
+     "iteration": 5,
+     "name": "search_signals",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 6
+    },
+    {
+     "type": "skill",
+     "iteration": 6,
+     "name": "search_external",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 7
+    },
+    {
+     "type": "skill",
+     "iteration": 7,
+     "name": "search_external",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 8
+    },
+    {
+     "type": "final",
+     "iteration": 8
+    }
+   ],
+   "assertions": {
+    "pass": true
+   },
+   "review": "d078877d-0312-4a66-bbd1-b8d19a5bb532"
+  }
+ },
+ {
   "id": "programmer-career-20261226T164427Z",
   "at": "2026-12-26T16:44:27.732Z",
   "signals": [

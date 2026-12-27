@@ -534,5 +534,108 @@
    "ageDays": 1,
    "stale": false
   }
+ },
+ {
+  "id": "Eac34915393",
+  "url": "https://juejin.cn/post/7722800244233355264",
+  "title": "一个外包程序员的 AI 自救实战",
+  "sourceName": "掘金热榜",
+  "tier": "media",
+  "independence": "juejin.cn",
+  "publishedAt": "2026-12-27T19:20:41.907Z",
+  "quote": "AI 真正降低的，是写代码的门槛；但发现问题、定义规则、判断边界、对结果负责，这些仍然是你的工作，也是这个时代普通开发者最大的机会。",
+  "claim": "外包程序员实战表明，AI 降低了编码执行门槛，但问题发现、规则定义、边界判断与结果负责仍需人工完成",
+  "kind": "inference",
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   }
+  ],
+  "via": "signal",
+  "itemId": "e618944cc9afbcbba5",
+  "recordedAt": "2026-12-27T19:20:41.907Z",
+  "runId": "programmer-career-20261227T192041Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 0,
+   "stale": false
+  }
+ },
+ {
+  "id": "Ebfff813651",
+  "url": "https://juejin.cn/post/7722800244233355264",
+  "title": "一个外包程序员的 AI 自救实战",
+  "sourceName": "掘金热榜",
+  "tier": "media",
+  "independence": "juejin.cn",
+  "publishedAt": "2026-12-27T19:20:41.907Z",
+  "quote": "我会先把使用场景、三端职责、状态机、过期和限流规则、隐私边界讲给 AI，让它先给实现思路或任务拆分，确认方向后再生成代码。上下文越完整，返工越少。具体用哪款 AI 编程工具不是重点，这套\"先讲清楚问题和规则\"的协作方式在任何工具上都成立。",
+  "claim": "工程师与 AI 协作的关键环节是预先定义清晰的规则（如状态机、限流、隐私边界），而非直接让 AI 开始编码",
+  "kind": "fact",
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   }
+  ],
+  "via": "signal",
+  "itemId": "e618944cc9afbcbba5",
+  "recordedAt": "2026-12-27T19:20:41.907Z",
+  "runId": "programmer-career-20261227T192041Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 0,
+   "stale": false
+  }
+ },
+ {
+  "id": "Ed00e3b9c43",
+  "url": "https://juejin.cn/post/7722800244233355264",
+  "title": "一个外包程序员的 AI 自救实战",
+  "sourceName": "掘金热榜",
+  "tier": "media",
+  "independence": "juejin.cn",
+  "publishedAt": "2026-12-27T19:20:41.907Z",
+  "quote": "AI 会把代码写得像真的一样，但\"像真的\"不等于语义正确，关键外部 API 一定要人工验收。",
+  "claim": "AI 生成的代码存在语义错误风险，尤其在关键外部 API 调用上必须人工核对",
+  "kind": "fact",
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   }
+  ],
+  "via": "signal",
+  "itemId": "e618944cc9afbcbba5",
+  "recordedAt": "2026-12-27T19:20:41.907Z",
+  "runId": "programmer-career-20261227T192041Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 0,
+   "stale": false
+  }
+ },
+ {
+  "id": "Ee4806f821e",
+  "url": "https://www.infoq.cn/article/IZ65ce9PmI7pFefRUebh",
+  "title": "AI人才培养实效，听企业说｜一月孵化50+落地级AI应用，某头部互联网公司的AI人才培养答卷藏在一场内部创新大赛里",
+  "sourceName": "InfoQ 中文",
+  "tier": "media",
+  "independence": "infoq.cn",
+  "publishedAt": "2026-12-24T11:00:00.000Z",
+  "quote": "专家评审依据统一标准，从业务价值、技术应用、用户体验、可推广性、可拓展性五个维度对参赛课题进行综合打分。五个维度的权重分配，清晰地传递了一个信号： AI 项目不仅要技术可行，更要业务真正需要、用户用得顺手、后期能复制推广。",
+  "claim": "头部互联网公司内部 AI 创新大赛明确将业务价值、用户体验、可推广性等非技术维度置于与技术应用同等权重，强调 AI 项目需满足真实业务需求",
+  "kind": "fact",
+  "relations": [],
+  "via": "signal",
+  "itemId": "0456f6fe24758ea686",
+  "recordedAt": "2026-12-27T19:20:41.907Z",
+  "runId": "programmer-career-20261227T192041Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 3,
+   "stale": false
+  }
  }
 ]

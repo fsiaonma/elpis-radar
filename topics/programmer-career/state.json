@@ -6,9 +6,9 @@
   "definition": "AI 编程工具与 Agent 普及后，软件工程师的岗位结构、能力要求和成长路径正在发生怎样的变化。",
   "goal": "持续判断哪些工程任务正在被自动化、哪些能力的价值在上升，并给出有证据支撑的职业方向判断，而不是情绪化的乐观或悲观结论。"
  },
- "version": 5,
+ "version": 6,
  "createdAt": "2026-12-20T18:31:09.975Z",
- "updatedAt": "2026-12-26T16:44:27.732Z",
+ "updatedAt": "2026-12-27T19:20:41.907Z",
  "judgments": [
   {
    "id": "J1",
@@ -17,7 +17,7 @@
    "confidence": "low",
    "status": "active",
    "formedAt": "2026-12-20T18:34:25.873Z",
-   "updatedAt": "2026-12-26T16:44:27.732Z",
+   "updatedAt": "2026-12-27T19:20:41.907Z",
    "supporting": [
     "E1ebe810bbb",
     "Eeec2b89b48",
@@ -28,7 +28,10 @@
     "E734647c9cc",
     "Ec40cf6b55d",
     "Ea278c09753",
-    "E32d316ed2e"
+    "E32d316ed2e",
+    "Eac34915393",
+    "Ebfff813651",
+    "Ed00e3b9c43"
    ],
    "challenging": [],
    "uncertainties": [
@@ -103,6 +106,14 @@
     "Efbbb962677"
    ],
    "addedAt": "2026-12-26T16:44:27.732Z"
+  },
+  {
+   "id": "F6",
+   "statement": "某头部互联网公司内部AI创新大赛采用五维评审标准（业务价值、技术应用、用户体验、可推广性、可拓展性），权重分配清晰传递出AI项目必须满足真实业务需求的组织信号。",
+   "evidence": [
+    "Ee4806f821e"
+   ],
+   "addedAt": "2026-12-27T19:20:41.907Z"
   }
  ],
  "hypotheses": [
@@ -284,6 +295,27 @@
    "origin": "agent",
    "status": "open",
    "addedAt": "2026-12-22T17:20:42.636Z"
+  },
+  {
+   "id": "Q11",
+   "text": "在已开展AI内部创新大赛的企业中，参赛者技术背景分布（SWE/PM/运营/客服）与获奖项目类型是否存在相关性？",
+   "origin": "agent",
+   "status": "open",
+   "addedAt": "2026-12-27T19:20:41.907Z"
+  },
+  {
+   "id": "Q12",
+   "text": "企业AI培训后，员工在日常工作中主动发起AI改进提案的数量、类型与成功率是否有可追踪数据？",
+   "origin": "agent",
+   "status": "open",
+   "addedAt": "2026-12-27T19:20:41.907Z"
+  },
+  {
+   "id": "Q13",
+   "text": "外包/驻场类工程师在AI工具使用率、自主开发意愿与组织支持度上，是否显著区别于正式员工？",
+   "origin": "agent",
+   "status": "open",
+   "addedAt": "2026-12-27T19:20:41.907Z"
   }
  ],
  "evolution": [
@@ -573,33 +605,63 @@
    ],
    "uncertainties": [],
    "review": null
+  },
+  {
+   "id": "V11",
+   "at": "2026-12-27T19:20:41.907Z",
+   "runId": "programmer-career-20261227T192041Z",
+   "kind": "judgment",
+   "target": "J1",
+   "type": "reinforced",
+   "before": {
+    "statement": "编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "after": {
+    "statement": "编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "reason": "S1 提供三处独立证据（门槛降低但责任仍在人、规则前置是协作关键、API语义需人工核对），全部支持J1核心主张；S3与S4虽不直接指向J1，但共同强化了‘工程师重心转向定义与判断’这一趋势",
+   "evidence": [
+    "Eac34915393",
+    "Ebfff813651",
+    "Ed00e3b9c43"
+   ],
+   "uncertainties": [
+    "85% 待办任务已生成 PR 为厂商口径，无法核对",
+    "会议演讲中的实践数据未披露样本与测量方式"
+   ],
+   "review": {
+    "verdict": "downgrade",
+    "note": ""
+   }
   }
  ],
  "lastResearch": {
-  "runId": "programmer-career-20261226T164427Z",
-  "at": "2026-12-26T16:44:27.732Z",
+  "runId": "programmer-career-20261227T192041Z",
+  "at": "2026-12-27T19:20:41.907Z",
   "outcome": "updated",
-  "summary": "本轮确认FDE岗位已形成可观规模（Indeed平台一年增长729%），其工作重心明确转向业务嵌入、流程重设与组织协同，而非纯技术开发；工程师整体任务重心也从编码执行转向需求定义、规格撰写、架构设计与结果判断。J1获得支持，J2获得延伸，新增三条关于FDE岗位规模、结构与工作模式的客观事实。",
+  "summary": "本轮新增三条客观事实：外包程序员实战证实AI降低编码门槛但无法替代问题发现、规则定义与结果验收；头部企业AI创新大赛明确将业务价值、用户体验等非技术维度与技术应用并列评审；企业AI培训目标已转向构建可落地的实践认知框架。J1获得三重支持，J2未获新证据。",
   "reason": "",
   "signals": 5,
-  "evidenceAdded": 5,
+  "evidenceAdded": 4,
   "changes": [
-   "V8",
-   "V9",
-   "V10"
+   "V11"
   ],
-  "rejected": 4,
+  "rejected": 2,
   "review": "done",
   "usage": {
-   "inputTokens": 34535,
-   "outputTokens": 3919,
-   "totalTokens": 38454
+   "inputTokens": 64495,
+   "outputTokens": 2163,
+   "totalTokens": 66658
   }
  },
  "runs": {
-  "count": 4,
-  "lastRunAt": "2026-12-26T16:44:27.732Z",
-  "lastSuccessAt": "2026-12-26T16:44:27.732Z",
+  "count": 5,
+  "lastRunAt": "2026-12-27T19:20:41.907Z",
+  "lastSuccessAt": "2026-12-27T19:20:41.907Z",
   "failures": null
  },
  "seen": [
@@ -620,18 +682,23 @@
   "5c351258b0199daa0e",
   "82a1158666a8d606ff",
   "39f99aa784b8c9d66e",
-  "2ee655d50e1b7c7e8e"
+  "2ee655d50e1b7c7e8e",
+  "e618944cc9afbcbba5",
+  "6392b89e8828340ba0",
+  "0456f6fe24758ea686",
+  "1dcbcec4ccb4d207db",
+  "ce49758467433321ff"
  ],
  "humanInputs": [
   "zx-2026-12-21-01"
  ],
  "counters": {
   "J": 2,
-  "F": 5,
+  "F": 6,
   "H": 3,
   "C": 0,
   "B": 8,
-  "Q": 10,
-  "V": 10
+  "Q": 13,
+  "V": 11
  }
 }
