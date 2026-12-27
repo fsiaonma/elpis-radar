@@ -13,8 +13,8 @@
   "date": "2026-12-27",
   "modules": {
    "edit": {
-    "input": 16399,
-    "output": 4981,
+    "input": 19212,
+    "output": 6223,
     "reserved": 0
    },
    "research": {
@@ -23,13 +23,13 @@
     "reserved": 0
    },
    "trending": {
-    "input": 599,
-    "output": 23,
+    "input": 1354,
+    "output": 191,
     "reserved": 0
    },
    "daily": {
-    "input": 9976,
-    "output": 2121,
+    "input": 14921,
+    "output": 3165,
     "reserved": 0
    },
    "article": {
@@ -117,7 +117,12 @@
    "meta/astryx": "为构建 AI 代理界面提供可定制的开源设计系统",
    "RxinnotRstar/Rxinns-video-museum": "与程序员转向 AI 方向无关",
    "opendatalab/MinerU": "帮工程师将 PDF 和 Office 文档自动转成适配 AI 代理流程的 Markdown 或 JSON 格式",
-   "agegr/pi-web": "为使用 pi 编程代理的开发者提供网页界面"
+   "agegr/pi-web": "为使用 pi 编程代理的开发者提供网页界面",
+   "Panniantong/Agent-Reach": "Agent-Reach 帮程序员用一条命令行接入多个中文和海外主流平台，免 API 费用做网络搜索和内容读取",
+   "openai/whisper": "Whisper 帮程序员快速集成语音转文本能力，适用于会议记录、字幕生成等场景",
+   "HeyPuter/everything": "Everything 项目帮开发者参与从零构建开源软件生态，但当前未说明具体技术栈或可用模块",
+   "lusor-ai/lusor": "Lusor 帮 AI 工程师在云端规模化部署真实 iOS 和 Android 设备，用于移动端智能体测试与执行",
+   "NVIDIA/warp": "Warp 帮 Python 工程师用 GPU 加速物理仿真、机器人控制和机器学习计算"
   }
  }
 }
