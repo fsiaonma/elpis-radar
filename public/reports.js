@@ -361,7 +361,7 @@ const reports = (() => {
                 ${i.summary ? `<p>${esc(i.summary)}</p>` : ''}
                 ${i.why ? `<p class="angle"><b>${i.section ? '为什么值得看' : '为何关注'}</b> ${esc(i.why)}</p>` : ''}
                 ${i.impact ? `<p class="angle"><b>开发者影响</b> ${esc(i.impact)}</p>` : ''}
-                ${i.page ? `<p class="story-links"><a href="read/${i.id}.html">${i.article ? '阅读解读' : '查看摘要'}</a><a href="${esc(i.url)}" ${external}>原文 ${icon('external', 13)}</a></p>` : ''}
+                ${i.page ? `<p class="story-links"><a href="read/${i.id}.html">${i.article && !i.article.digest ? '阅读解读' : '查看摘要'}</a><a href="${esc(i.url)}" ${external}>原文 ${icon('external', 13)}</a></p>` : ''}
               </div>
             </section>`,
               )

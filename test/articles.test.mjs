@@ -260,3 +260,19 @@ test('only a page that keeps failing gives up its place, never a failure of the 
   assert.ok(unwritable(cache.articles, story(1).id));
   assert.ok(!unwritable(cache.articles, story(2).id));
 });
+
+test('a hot story whose page cannot be read is digested from excerpts', async () => {
+  const id = 'a'.repeat(18);
+  const story = { id, section: '行业热榜', title: '某公司发布新工具', originalSummary: '某公司发布了一款面向开发者的工具。', summary: '发布新工具。', url: 'https://example.org/x', sourceName: '热榜' };
+  const cache = { daily: [{ stories: [story] }] };
+  const asked = [];
+  const write = async (packet) => {
+    asked.push(packet);
+    return JSON.stringify({ title: '某公司发布开发者工具', lede: '某公司发布了一款面向开发者的工具，可以接进现有的编码流程，目前公开的信息只有这些，细节还需要看原文确认。', sections: [], points: [] });
+  };
+  const readPage = async () => ({ text: '请登录' });
+  const excerpts = async () => ({ urls: [], texts: ['另一家报道称，这款工具可以接进现有的编码流程，并且面向团队开放试用。'] });
+  assert.equal(await writeArticles({ cache, now: 0, write, readPage, excerpts }), 1);
+  assert.deepEqual(asked.map((p) => p.task), ['digest']);
+  assert.equal(cache.articles[id].digest, true);
+});
