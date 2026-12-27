@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { replaceStories, updateDaily } from '../lib/daily.mjs';
+import { replaceStories, updateDaily, boardsOf } from '../lib/daily.mjs';
 import { rank } from '../lib/rank.mjs';
 
 const now = Date.parse('2026-12-16T08:00:00+08:00');
@@ -225,4 +225,27 @@ test('a quiet day never gives one outlet a third story', () => {
     issue.stories.map((s) => s.sourceId).sort(),
     ['media', 'media', 'source-7', 'wire', 'wire'],
   );
+});
+
+test('boards rank by heat apart from the edition and keep off what is unrelated or already told', () => {
+  const cutoff = Date.parse('2026-12-28T00:00:00Z');
+  const row = (id, extra) => ({
+    id, sourceId: id, sourceName: id, title: id, url: 'https://example.org/' + id,
+    publishedAt: '2026-12-27T01:00:00Z', worth: 2, type: '行业', ...extra,
+  });
+  const boards = boardsOf(
+    [
+      row('quiet', { worth: 3, type: '模型' }),
+      row('loud', { worth: 1, hot: 0.9, heatLabel: '知乎热榜 270万热度' }),
+      row('wide', { outlets: 3 }),
+      row('gossip', { worth: 0, hot: 1 }),
+      row('told', { hot: 1 }),
+      row('stale', { hot: 1, publishedAt: '2026-12-25T01:00:00Z' }),
+    ],
+    cutoff,
+    [{ stories: [{ id: 'told' }] }],
+  );
+  assert.deepEqual(boards.hot.map((s) => s.id), ['loud', 'wide']);
+  assert.equal(boards.hot[0].heatLabel, '知乎热榜 270万热度');
+  assert.deepEqual(boards.craft.map((s) => s.id), ['quiet']);
 });

@@ -204,12 +204,13 @@ test('domestic sources read public JSON lists, keep AI stories and build reader 
   });
   assert.ok(status.every((s) => s.ok));
   assert.deepEqual(
-    items.map(({ url, publishedAt, summary }) => [url, publishedAt, summary]),
+    // The hot list is dated by when the question is on it, not by when it was asked.
+    items.map(({ url, publishedAt, summary, listed }) => [url, listed ? 'listed' : publishedAt, summary]),
     [
       ['https://www.jiqizhixin.com/articles/2026-12-21-3', '2026-12-21T03:03:00.000Z', '摘要…'],
       ['https://36kr.com/p/1', '2026-12-15T12:00:00.000Z', '测试 & 示例'],
       ['https://www.geekpark.net/news/375704', '2026-12-21T06:05:47.663Z', '旗舰慢下来。'],
-      ['https://www.zhihu.com/question/2116216257628353155', '2026-12-15T09:01:13.000Z', '报道'],
+      ['https://www.zhihu.com/question/2116216257628353155', 'listed', '报道'],
     ],
   );
 });
@@ -274,4 +275,18 @@ test('rate-limited Atom feed does not trigger a fallback storm', async (t) => {
   const { status } = await collect({ sources: ['codex', 'qwen'].map(src), concurrency: 1 });
   assert.ok(status.every((s) => !s.ok));
   assert.equal(fetch.mock.calls.length, 1);
+});
+
+test('community lists keep their heat and are dated by when they are listed', async (t) => {
+  reply(
+    t,
+    JSON.stringify({ data: [{ detail_text: '334 万热度', target: { type: 'question', url: 'https://api.zhihu.com/questions/1', title: '怎么看马斯克公开 Grok 训练细节？', created: 1700000000 } }] }),
+    JSON.stringify({ hits: [{ objectID: '9', title: 'Open models arrive', url: '', points: 895, num_comments: 3, created_at: '2026-12-01T00:00:00Z' }, { objectID: '10', title: 'An LLM in a laptop', points: 90, created_at: '2026-12-01T00:00:00Z' }] }),
+    JSON.stringify({ items: [{ full_name: 'the-shop/mitnc', description: 'MIT + NO CLAUDE', html_url: 'https://github.com/the-shop/mitnc', stargazers_count: 25000, created_at: '2026-12-19T00:00:00Z' }] }),
+  );
+  const before = Date.now();
+  const { items } = await collect({ sources: ['zhihu', 'hackernews', 'github-new'].map(src), concurrency: 1 });
+  assert.deepEqual(items.map((i) => [i.sourceId, i.heat, i.listed]), [['zhihu', 334, true], ['hackernews', 90, true], ['github-new', 25000, true]]);
+  assert.ok(items.every((i) => Date.parse(i.publishedAt) >= before));
+  assert.ok(items[2].velocity > 0);
 });
