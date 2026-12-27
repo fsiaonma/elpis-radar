@@ -1,0 +1,99 @@
+{
+ "date": "2026-12-27",
+ "format": 3,
+ "generatedAt": "2026-12-27T00:16:23.564Z",
+ "since": "2026-12-25T00:16:23.564Z",
+ "mode": "agent",
+ "revision": 1,
+ "headline": "FDE角色成为AI工程实践具象化载体",
+ "summary": "研究确认FDE（Foundation Developer Engineer）角色及其七动作闭环已在企业组织中真实落地，标志着AI时代的工程问题域从抽象判断转向具体岗位。该结论基于腾讯与Anthropic的覆盖率数据、工程师精力转向证据，以及S4/S6对FDE动作的系统描述。但FDE在招聘市场的真实分布、治理规则的归属团队等关键事实尚未验证。",
+ "sections": {
+  "changes": [
+   {
+    "text": "AI编程工具已覆盖超95%腾讯工程师与约90%组织，工程师精力系统性转向需求定义、规格撰写、架构设计、评审与结果判断；FDE工作模式明确为选对目标、重设流程、理清数据、明确解法、搭工作栈、校准AI、业务飞轮的七动作闭环。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "fact",
+      "id": "F4",
+      "evidence": [
+       "E32d316ed2e"
+      ]
+     },
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "fact",
+      "id": "F5",
+      "evidence": [
+       "Efbbb962677"
+      ]
+     }
+    ]
+   }
+  ],
+  "validated": [
+   {
+    "text": "编码Agent正接管跨仓库多步实现与样板代码，工程师价值重心转向让代码库可验证、事前规定行为并审查结果；但Agent产出在语义正确性和约束遵守上仍不可信。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V8",
+      "evidence": [
+       "E32d316ed2e"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "围绕Agent的约束、评测与集成已形成专门工程问题域，并在组织实践中具象化为FDE角色及其七动作闭环。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V9",
+      "evidence": [
+       "E32d316ed2e",
+       "E5ace8f3d2f",
+       "Efbbb962677"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "AI编程工具压缩初级练手任务，但对能定义问题、验收结果的工程师需求上升，FDE角色本质即定义问题与验收结果。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V10",
+      "evidence": [
+       "E32d316ed2e",
+       "E5ace8f3d2f",
+       "Efbbb962677"
+      ]
+     }
+    ]
+   }
+  ],
+  "revisit": [],
+  "disputes": [],
+  "career": [],
+  "live": []
+ },
+ "stats": {
+  "runs": 1,
+  "updated": 1,
+  "noUpdate": 0
+ },
+ "usage": {
+  "inputTokens": 1561,
+  "outputTokens": 663,
+  "totalTokens": 2224
+ }
+}
