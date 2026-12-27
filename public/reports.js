@@ -353,10 +353,10 @@ const reports = (() => {
             ${stories
               .map(
                 (i, index) => `${i.section && i.section !== stories[index - 1]?.section ? `<h3 class="edition-part">${esc(i.section)}</h3>` : ''}
-            <section class="brief-item${i.section === '头条' ? ' brief-lead' : ''}">
+            <section class="brief-item${i.section && index === 0 ? ' brief-lead' : ''}">
               <b class="brief-index">${rankText(index + 1)}</b>
               <div class="brief-text">
-                <div class="brief-meta">${source(i)}<span>${esc(i.type || i.category)}</span>${when(i.publishedAt) ? `<time datetime="${esc(i.publishedAt)}">${when(i.publishedAt)}</time>` : ''}${i.outlets > 1 ? `<span class="outlets">${i.outlets} 家报道</span>` : ''}${find(i.id) ? bookmark(i) : ''}</div>
+                <div class="brief-meta">${source(i)}<span>${esc(i.type || i.category)}</span>${when(i.publishedAt) ? `<time datetime="${esc(i.publishedAt)}">${when(i.publishedAt)}</time>` : ''}${i.outlets > 1 ? `<span class="outlets">${i.outlets} 家报道</span>` : ''}${i.heatLabel ? `<span class="outlets">${esc(i.heatLabel)}</span>` : ''}${find(i.id) ? bookmark(i) : ''}</div>
                 <h2>${i.page ? `<a href="read/${i.id}.html">${esc(i.title)}</a>` : `<a href="${esc(i.url)}" ${external}>${esc(i.title)} ${icon('external', 16)}</a>`}</h2>
                 ${i.summary ? `<p>${esc(i.summary)}</p>` : ''}
                 ${i.why ? `<p class="angle"><b>${i.section ? '为什么值得看' : '为何关注'}</b> ${esc(i.why)}</p>` : ''}
@@ -386,7 +386,7 @@ const reports = (() => {
           }
           <section class="panel issue-info">
             <h2>${icon('clock', 18)}出刊时间</h2>
-            <p>${issue.cutoff ? (stories[0].section ? '北京时间每天 08:00 截稿。AI 编辑逐条读过过去 24 小时的资讯，只留下对转向 AI 的程序员有用的内容，没有值得看的就少选。' : '北京时间每天 08:00 截稿，精选过去 24 小时的要闻。') : '历史日报按北京时间自然日汇总。'}${stories.some((i) => i.page) ? '点击标题在本站阅读，原文链接在每条下方。' : '点击标题可阅读原文。'}</p>
+            <p>${issue.cutoff ? (stories[0].section ? '北京时间每天 08:00 截稿。行业热榜按社区热度和报道家数排序，模型与工程实践按 AI 编辑判断排序，两榜回看 48 小时；GitHub 热榜取自当天的 Trending 日榜。' : '北京时间每天 08:00 截稿，精选过去 24 小时的要闻。') : '历史日报按北京时间自然日汇总。'}${stories.some((i) => i.page) ? '点击标题在本站阅读，原文链接在每条下方。' : '点击标题可阅读原文。'}</p>
             <p>本期生成于 ${stamp(issue.generatedAt)}</p>
             <a class="full" href="#trending">浏览开源热榜 ${icon('arrow', 15)}</a>
           </section>

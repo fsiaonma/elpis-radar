@@ -190,7 +190,7 @@ test('the news editor judges the feed inside the job and the morning edition is 
   assert.deepEqual(state.items.map((i) => i.worth).sort(), [1, 2, 3]);
   const [today, yesterday] = state.daily;
   assert.deepEqual(today.stories.map((s) => [s.title, s.section, s.why]), [
-    ['编程工具支持自动化审查', '头条', '可以对照自己的审查流程。'],
+    ['编程工具支持自动化审查', '模型与工程实践', '可以对照自己的审查流程。'],
   ]);
   assert.equal(yesterday.stories[0].title, '上期模型发布');
   // Verdicts are saved with the archive and not asked for again.
