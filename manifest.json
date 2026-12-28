@@ -14,13 +14,13 @@
   "date": "2026-12-28",
   "modules": {
    "edit": {
-    "input": 12888,
-    "output": 3790,
+    "input": 20155,
+    "output": 7130,
     "reserved": 0
    },
    "daily": {
-    "input": 17423,
-    "output": 3418,
+    "input": 23359,
+    "output": 4626,
     "reserved": 0
    },
    "research": {
@@ -34,8 +34,8 @@
     "reserved": 0
    },
    "article": {
-    "input": 40876,
-    "output": 17645,
+    "input": 48171,
+    "output": 20114,
     "reserved": 0
    },
    "brief": {
