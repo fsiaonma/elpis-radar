@@ -7,19 +7,20 @@
  },
  "updatedAt": "2026-12-27T19:20:41.907Z",
  "briefs": [
+  "2026-12-28",
   "2026-12-27"
  ],
  "ledger": {
   "date": "2026-12-28",
   "modules": {
    "edit": {
-    "input": 4602,
-    "output": 1064,
+    "input": 9007,
+    "output": 2480,
     "reserved": 0
    },
    "daily": {
-    "input": 5893,
-    "output": 1149,
+    "input": 11625,
+    "output": 2325,
     "reserved": 0
    },
    "research": {
@@ -30,6 +31,16 @@
    "trending": {
     "input": 639,
     "output": 43,
+    "reserved": 0
+   },
+   "article": {
+    "input": 36142,
+    "output": 15814,
+    "reserved": 0
+   },
+   "brief": {
+    "input": 1117,
+    "output": 622,
     "reserved": 0
    }
   }

@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-28",
+ "format": 3,
+ "generatedAt": "2026-12-28T01:33:52.204Z",
+ "since": "2026-12-27T00:16:23.564Z",
+ "mode": "agent",
+ "revision": 1,
+ "headline": "工程师重心转向定义与判断",
+ "summary": "研究确认编码Agent正接管多步实现与样板代码，但其产出在语义正确性和约束遵守上仍不可信，工程师价值重心已转向事前定义行为、设定验证规则与审查结果。该结论得到新佐证与事实支撑，但Agent是否真正降低交付门槛、能否扩展至非核心业务场景尚未证实。",
+ "sections": {
+  "changes": [
+   {
+    "text": "某头部互联网公司AI创新大赛采用五维评审标准，权重明确传递出AI项目必须满足真实业务需求的组织信号。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "fact",
+      "id": "F6",
+      "evidence": [
+       "Ee4806f821e"
+      ]
+     }
+    ]
+   }
+  ],
+  "validated": [
+   {
+    "text": "判断「编码Agent正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但Agent产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。」得到新的佐证。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V11",
+      "evidence": [
+       "Eac34915393",
+       "Ebfff813651",
+       "Ed00e3b9c43"
+      ]
+     }
+    ]
+   }
+  ],
+  "revisit": [],
+  "disputes": [],
+  "career": [],
+  "live": []
+ },
+ "stats": {
+  "runs": 1,
+  "updated": 1,
+  "noUpdate": 0
+ },
+ "usage": {
+  "inputTokens": 1117,
+  "outputTokens": 622,
+  "totalTokens": 1739
+ }
+}
