@@ -14,8 +14,8 @@
   "date": "2026-12-28",
   "modules": {
    "edit": {
-    "input": 20155,
-    "output": 7130,
+    "input": 22264,
+    "output": 8056,
     "reserved": 0
    },
    "daily": {
@@ -29,13 +29,13 @@
     "reserved": 0
    },
    "trending": {
-    "input": 639,
-    "output": 43,
+    "input": 1283,
+    "output": 91,
     "reserved": 0
    },
    "article": {
-    "input": 48171,
-    "output": 20114,
+    "input": 49870,
+    "output": 21204,
     "reserved": 0
    },
    "brief": {
@@ -124,7 +124,9 @@
    "HeyPuter/everything": "Everything 项目帮开发者参与从零构建开源软件生态，但当前未说明具体技术栈或可用模块",
    "lusor-ai/lusor": "Lusor 帮 AI 工程师在云端规模化部署真实 iOS 和 Android 设备，用于移动端智能体测试与执行",
    "NVIDIA/warp": "Warp 帮 Python 工程师用 GPU 加速物理仿真、机器人控制和机器学习计算",
-   "yushui2022/Moltskin-Browser": "帮 AI 工程师和自动化开发者解决多账号、反检测浏览器环境隔离问题，支持 Claude、GPT 等模型调用。"
+   "yushui2022/Moltskin-Browser": "帮 AI 工程师和自动化开发者解决多账号、反检测浏览器环境隔离问题，支持 Claude、GPT 等模型调用。",
+   "thisnick/agent-wechat": "帮想接入微信生态做 AI agent 的程序员提供桌面、命令行和 API 接口",
+   "BitterSecurity/Decepticon": "帮红队安全工程师实现自动化渗透测试任务"
   }
  }
 }
