@@ -12,36 +12,11 @@
   "2026-12-27"
  ],
  "ledger": {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "modules": {
    "edit": {
-    "input": 20362,
-    "output": 7572,
-    "reserved": 0
-   },
-   "daily": {
-    "input": 17368,
-    "output": 3517,
-    "reserved": 0
-   },
-   "article": {
-    "input": 70632,
-    "output": 22023,
-    "reserved": 0
-   },
-   "research": {
-    "input": 42090,
-    "output": 2121,
-    "reserved": 0
-   },
-   "brief": {
-    "input": 1072,
-    "output": 475,
-    "reserved": 0
-   },
-   "trending": {
-    "input": 777,
-    "output": 153,
+    "input": 3547,
+    "output": 1418,
     "reserved": 0
    }
   }
