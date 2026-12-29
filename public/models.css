@@ -1,5 +1,5 @@
 .mb { font-variant-numeric: tabular-nums; }
-.mb-head, .mb-stamp, .mb-info, .mb-filters, .mb-name, .mb-more, .mb-options {
+.mb-head, .mb-stamp, .mb-info, .mb-filters, .mb-name {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -25,7 +25,7 @@
 }
 .mb-tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-bottom: 1px solid var(--border);
   padding: 0 12px;
 }
@@ -45,10 +45,10 @@
   background: var(--green);
   border-radius: 3px;
 }
-.mb a:hover, .mb a[aria-current], .mb-active, .mb-value, .mb-more,
-.mb-info a, .mb-result button, .mb-options a[aria-current] { color: var(--accent); }
-.mb-filters, .mb-options { flex-wrap: wrap; padding: 20px 24px 0; gap: 8px; }
-.mb-filters button, .mb-options a {
+.mb a:hover, .mb a[aria-current], .mb-active, .mb-value,
+.mb-info a, .mb-result button { color: var(--accent); }
+.mb-filters { flex-wrap: wrap; padding: 20px 24px 0; gap: 8px; }
+.mb-filters button {
   padding: 5px 14px;
   border-radius: 20px;
   background: var(--soft);
@@ -56,7 +56,7 @@
   font-size: 13px;
   font-weight: 550;
 }
-.mb-filters button[aria-pressed=true], .mb-options a[aria-current], .mb-filters button:hover {
+.mb-filters button[aria-pressed=true], .mb-filters button:hover {
   background: var(--wash);
   color: var(--accent);
 }
@@ -65,7 +65,7 @@
 .mb-info details { margin: 0; }
 .mb-info details[open] { width: 100%; }
 .mb-info p { margin-top: 7px; }
-.mb-result, .mb-options { padding-block: 0 15px; overflow-wrap: anywhere; }
+.mb-result { padding-block: 0 15px; overflow-wrap: anywhere; }
 .mb-scroll { overflow-x: auto; }
 .mb table { border-collapse: separate; border-spacing: 0; width: 100%; white-space: nowrap; }
 .mb th, .mb td {
@@ -99,7 +99,6 @@
 .mb-name b { width: 23px; text-align: center; font-size: 12px; }
 .mb-name div { white-space: normal; overflow-wrap: anywhere; min-width: 175px; max-width: 285px; }
 .dark .mb-name img[src$="/openai.svg"] { filter: invert(1); }
-.mb-more { width: 100%; justify-content: center; padding: 18px; border-top: 1px solid var(--border); }
 .mb-foot, .mb-empty { text-align: center; padding: 18px; }
 .mb .mb-mobile-price, .mb-unit { display: none; }
 @media (max-width: 1100px) {
@@ -111,13 +110,12 @@
   .mb-head { margin-bottom: 14px; }
   .mb-head h1 { font-size: 20px; }
   .mb-stamp, .mb-foot { font-size: 12px; }
-  .mb-tabs { grid-template-columns: repeat(3, 1fr); padding: 6px; gap: 4px; }
-  .mb-tabs a { padding: 7px 0; font-size: 14px; }
+  .mb-tabs { grid-template-columns: 1.25fr 1.2fr repeat(3, 1fr); padding: 5px; gap: 2px; }
+  .mb-tabs a { padding: 9px 0; font-size: clamp(12px, 3.5vw, 14px); white-space: nowrap; }
   .mb-tabs a[aria-current] { background: var(--wash); border-radius: 8px; }
   .mb-tabs a[aria-current]::after { display: none; }
-  .mb-filters, .mb-options { padding-inline: 12px; gap: 5px; }
-  .mb-filters { padding-top: 14px; }
-  .mb-filters button, .mb-options a { padding: 5px 9px; font-size: 12px; }
+  .mb-filters { padding: 14px 12px 0; gap: 5px; }
+  .mb-filters button { padding: 5px 9px; font-size: 12px; }
   .mb-info, .mb-result { padding: 12px; font-size: 12px; }
   .mb th, .mb td { font-size: 13px; padding: 10px 8px; }
   .mb tr > :first-child { width: 38px; padding-inline: 5px; }

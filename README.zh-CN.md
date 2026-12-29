@@ -63,7 +63,7 @@ AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发
 - **最新资讯。** 默认只显示值得看的内容，按日期和类型（发布、模型、实践、观点、行业、招聘）分组，标题和摘要统一为中文，多家报道同一件事时合并成一条并标出家数。点「全部」可以看到其余内容。论文列表、逐提交构建和补丁版本只在搜索和来源页里出现。
 - **就业趋势。** 长期议题「AI 时代程序员的职业出路」的当前结论、置信度、正反两面的证据，以及判断变化的完整记录。
 - **程序员就业趋势。** 8 家海外公司和 6 家国内公司的在招职位按七类方向归类，加上 Indeed Hiring Lab 的软件开发招聘指数和分岗建议。
-- **[模型排行](https://fsiaonma.github.io/elpis-radar/#models)。** 分榜查看综合能力、UI 美感、编程、长任务、API 价格和新模型。综合分用 [Epoch AI ECI](https://epoch.ai/eci)，长任务用 [MirrorCode](https://epoch.ai/benchmarks/mirrorcode) 的完整软件复现成功率。网页设计偏好分、编程智能体指数和标准文本 API 价格取自 [OpenRouter](https://openrouter.ai/api/v1/models)。每百万 Token 以美元计，默认输入输出比例为 4∶1，也能按输入或输出单价排名。新模型随来源收录，缺测项不参与排名。
+- **[模型排行](https://fsiaonma.github.io/elpis-radar/#models)。** 分榜查看综合能力、UI 美感、编程、长任务和新模型。每榜展示前 30 款，搜索和筛选从全部模型中取前 30 款并保留总名次。综合分用 [Epoch AI ECI](https://epoch.ai/eci)，长任务用 [MirrorCode](https://epoch.ai/benchmarks/mirrorcode) 的完整软件复现成功率。网页设计偏好分、编程智能体指数和标准文本 API 价格取自 [OpenRouter](https://openrouter.ai/api/v1/models)。各榜随行列出输入、输出单价，按每百万 Token 计美元。新模型随来源收录，缺测项不参与排名。
 - **开源热榜。** 每小时记录一次 GitHub Trending 日榜，保留 24 次记录，显示与上次记录相比的星标变化。
 - **精选解读。** 行业热榜的条目读不到原文时仍保留排名，改用同一事件其他报道或公开摘要整理；另外两栏换成同一栏里的下一条。每天早上的精选生成后，`qwen4-max`（可用 `RADAR_ARTICLE_MODEL` 更换）逐条读原文页面，整理成一篇中文解读，发布为 `read/` 下的静态页面。文章里出现而原文没有的数字，所在句子会被删掉；照搬原文的段落会被丢弃；原文读不到的条目，站内页显示摘要和原文链接。
 - **分享。** 每期精选和每篇解读都可以在浏览器里生成分享海报，扫码回到对应页面。生成海报不调用模型。

@@ -86,17 +86,47 @@ test('each source retries independently and bad payloads never reset the last ob
   assert.ok(!recovered.long.failed && !recovered.api.failed);
 });
 
-test('ties, global ranks, unknown scores, newest and price ordering', () => {
+test('ties retain global ranks and missing scores are never ranked as zero', () => {
   const rows = [
-    { name: 'A', code: 50, input: 3, output: 2 },
-    { name: 'B', code: 50, input: 2, output: 12 },
-    { name: 'C', code: 0, input: 1, output: 4 },
+    { name: 'A', code: 50 },
+    { name: 'B', code: 50 },
+    { name: 'C', code: 0 },
     { name: 'C Preview', listed: 1700000000 },
   ];
-  const order = (key, sort, query = '') => Array.from(view.ranked(rows, key, sort, query).found);
-  assert.deepEqual(order('code').map((r) => r.rank), [1, 1, 3]);
-  assert.deepEqual(order('code', '', 'C').map((r) => r.rank), [3, undefined]);
-  assert.deepEqual(order('price').map((r) => r.name), ['C', 'A', 'B']);
-  assert.equal(order('price', 'output')[0].name, 'A');
-  assert.equal(order('newest')[0].name, 'C Preview');
+  assert.deepEqual(Array.from(view.ranked(rows, 'code').found, (r) => r.rank), [1, 1, 3]);
+  const filtered = view.ranked(rows, 'code', 'C');
+  assert.deepEqual(Array.from(filtered.found, (r) => r.rank), [3]);
+  assert.equal(filtered.pending[0].name, 'C Preview');
+  assert.equal(view.ranked(rows, 'newest').found[0].name, 'C Preview');
+});
+
+test('all five boards cap rows at 30, including after a family search', () => {
+  const rows = Array.from({ length: 65 }, (_, i) => ({
+    name: (i % 2 ? 'Alpha' : 'Beta') + i, overall: i, code: i, ui: i, long: i, listed: i + 1,
+  }));
+  for (const key of ['overall', 'ui', 'code', 'long', 'newest']) {
+    const { found } = view.ranked(rows, key);
+    assert.equal(found.length, 30);
+    assert.equal(found[0].name, 'Beta64');
+    assert.equal(found.at(-1).rank, 30);
+    const selected = view.ranked(rows, key, 'Alpha').found;
+    assert.equal(selected.length, 30);
+    assert.equal(selected[0].rank, 2);
+  }
+});
+
+test('no standalone price tab or load-more control, with inline rates and a missing result explanation', () => {
+  const ui = vm.runInNewContext(readFileSync('public/models.js', 'utf8') + '\nmodelBoards;', {
+    esc: String, stamp: String, DAY: 86400000,
+  });
+  const rows = Array.from({ length: 32 }, (_, i) => ({
+    name: 'Model ' + i, org: 'Example', overall: i, input: 1, output: 2,
+  }));
+  const status = { updated: null };
+  const board = { rows, status: { overall: status, long: status, api: status } };
+  const html = ui.render(board, 'overall', '');
+  assert.equal(html.match(/<tr><td>/g).length, 30);
+  assert.doesNotMatch(html, /#models\/(price|input|output)|data-more-models/);
+  assert.match(html, /\$1\.00 \/ \$2\.00/);
+  assert.match(ui.render(board, 'long', 'Model 31'), /Model 31暂无该项成绩/);
 });

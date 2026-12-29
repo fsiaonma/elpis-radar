@@ -870,11 +870,6 @@ document.addEventListener('click', (e) => {
     search.dispatchEvent(new Event('input'));
     return;
   }
-  if ('moreModels' in d) {
-    modelBoards.more();
-    screen();
-    return;
-  }
   if (d.projects) {
     reports.filter(d.projects);
     screen();
