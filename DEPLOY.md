@@ -54,6 +54,12 @@ Topic Agent 的研究与采集在同一条工作流中运行，步骤顺序是�
 - 线上只发布 `site/` 中的静态文件，不对外开放采集 API。浏览器在打开时和页面可见期间约每五分钟读取同一目录的 `latest.json`。读取失败会保留现有快照。关注和收藏由每个浏览器单独保存。
 - 资料库以近 30 天、每源最近记录和总量 5000 条为保留策略。Git 历史仍包含之前发布过的采集记录。
 
+## 模型排行
+
+每个半小时的首轮资讯采集并行读取 [Epoch AI ECI](https://epoch.ai/eci) 的两份 CSV 和 [OpenRouter Models API](https://openrouter.ai/api/v1/models)，无需模型密钥。上游自行决定发布评测的时间。CI 摘要列出五项覆盖量，网页「数据说明」列出各来源上次成功时间。来源故障、重复 ID 或某项数据量骤降至上次的一半以下时，保留该来源上一份数据，下一时段重试。
+
+`radar-data` 归档保存 `cache.json` 的 `models` 字段。旧归档或首次离线构建从 [models-seed.json](data/models-seed.json) 启动。此文件由 [updateModels](lib/models.mjs) 提取公开字段、换算单价并四舍五入，时间为实际采集时间。Epoch AI 的 ECI 和 MirrorCode 数据按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名使用。Design Arena 和 Artificial Analysis 的分数来自 OpenRouter 目录。离线发布不发起新请求。
+
 ## 本地验证
 
 在项目根目录执行 `npm ci` 安装依赖。

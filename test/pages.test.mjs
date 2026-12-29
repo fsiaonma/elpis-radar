@@ -169,6 +169,8 @@ test('all feeds failed or empty records leave previous deployment unchanged', as
     'latest.json',
     'logos',
     'mark.svg',
+    'models.css',
+    'models.js',
     'news',
     'read',
     'read.css',
@@ -217,4 +219,25 @@ test('unknown branch contents are preserved and rejected', async (t) => {
   );
   git(runner, 'push', '-q', 'origin', 'HEAD:refs/heads/radar-data');
   assert.throws(() => archive('restore', runner), /未知文件/);
+});
+
+test('model-only changes survive archive restore and offline builds without network calls', async (t) => {
+  const runner = await fixture(t);
+  const first = await runner('models');
+  archive('restore', first.runner);
+  const collector = feed(1);
+  const modelCollector = async ({ now }) => ({
+    overall: { updated: new Date(now).toISOString(), rows: [{ name: 'Test', org: 'Example', overall: 123 }] },
+  });
+  await makePages({ ...first, collector });
+  archive('save', first.runner);
+  const second = await runner('update');
+  archive('restore', second.runner);
+  const updated = await makePages({ ...second, collector, modelCollector, now: clock + 1800000 });
+  assert.equal(updated.models.rows[0].overall, 123);
+  archive('save', second.runner);
+  const third = await runner('offline');
+  archive('restore', third.runner);
+  const rebuilt = await makePages({ ...third, offline: true, modelCollector: () => assert.fail('offline') });
+  assert.deepEqual(rebuilt.models, updated.models);
 });

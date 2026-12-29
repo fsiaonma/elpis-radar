@@ -27,6 +27,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const assets = [
   'app.js',
   'style.css',
+  'models.js',
+  'models.css',
   'reports.js',
   'reports.css',
   'cognition-view.js',
@@ -137,6 +139,7 @@ export async function makePages({
   out = join(root, 'site'),
   seed = defaultData,
   collector,
+  modelCollector,
   trendingCollector,
   now = Date.now(),
   research = {},
@@ -173,6 +176,7 @@ export async function makePages({
     out: stage,
     env: {},
     collector,
+    modelCollector,
     trendingCollector,
     now,
   }));
@@ -223,6 +227,10 @@ export async function makePages({
   const failed = state.sources.filter((s) => !s.ok);
   const issue = state.daily[0];
   const chart = state.trending;
+  const board = state.models;
+  const modelNote = board ? ['overall', 'ui', 'code', 'long', 'input']
+    .map((key, i) => ['综合', 'UI', '编程', '长任务', 'API 报价'][i] + ' ' +
+      board.rows.filter((r) => Number.isFinite(r[key])).length).join(' · ') : '暂无记录';
   const message =
     '本轮采集 ' +
     state.received +
@@ -249,6 +257,7 @@ export async function makePages({
         (issue.hiringCn ? '国内在招样本 ' + issue.hiringCn.month + ' 条。' : '') +
         (issue.market ? '招聘指数截至 ' + issue.market.dates.at(-1) + '。' : '')
       : '暂无符合日期的日报。') +
+    '\n\n模型排行 · ' + modelNote +
     '\n\nGitHub 热榜 · ' +
     (chart?.error
       ? '获取失败，保留上次数据。'

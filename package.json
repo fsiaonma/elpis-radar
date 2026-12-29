@@ -27,7 +27,8 @@
   "dependencies": {
     "@fsiaonma/elpis": "3.0.0",
     "@nestjs/common": "^12.0.1",
-    "@nestjs/core": "^12.0.1"
+    "@nestjs/core": "^12.0.1",
+    "csv-parse": "6.1.0"
   },
   "devDependencies": {
     "@types/node": "22.20.2",

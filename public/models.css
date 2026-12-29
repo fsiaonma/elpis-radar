@@ -1,0 +1,132 @@
+.mb { font-variant-numeric: tabular-nums; }
+.mb-head, .mb-stamp, .mb-info, .mb-filters, .mb-name, .mb-more, .mb-options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mb-head, .mb-info { justify-content: space-between; }
+.mb-head { margin-bottom: 20px; }
+.mb-stamp, .mb-foot, .mb-info, .mb-result { font-size: 13px; color: var(--body); }
+.mb-stamp::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--wash);
+}
+.mb-stamp.stale::before { background: var(--muted); box-shadow: none; }
+.mb-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.mb-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border-bottom: 1px solid var(--border);
+  padding: 0 12px;
+}
+.mb-tabs a {
+  position: relative;
+  text-align: center;
+  padding: 18px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--body);
+}
+.mb-tabs a[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 22% -1px;
+  height: 3px;
+  background: var(--green);
+  border-radius: 3px;
+}
+.mb a:hover, .mb a[aria-current], .mb-active, .mb-value, .mb-more,
+.mb-info a, .mb-result button, .mb-options a[aria-current] { color: var(--accent); }
+.mb-filters, .mb-options { flex-wrap: wrap; padding: 20px 24px 0; gap: 8px; }
+.mb-filters button, .mb-options a {
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 550;
+}
+.mb-filters button[aria-pressed=true], .mb-options a[aria-current], .mb-filters button:hover {
+  background: var(--wash);
+  color: var(--accent);
+}
+.mb-info, .mb-result { padding: 16px 24px; }
+.mb-info { flex-wrap: wrap; }
+.mb-info details { margin: 0; }
+.mb-info details[open] { width: 100%; }
+.mb-info p { margin-top: 7px; }
+.mb-result, .mb-options { padding-block: 0 15px; overflow-wrap: anywhere; }
+.mb-scroll { overflow-x: auto; }
+.mb table { border-collapse: separate; border-spacing: 0; width: 100%; white-space: nowrap; }
+.mb th, .mb td {
+  padding: 12px 16px;
+  text-align: right;
+  border-top: 1px solid var(--border);
+  color: var(--body);
+}
+.mb thead th { background: var(--paper); font-size: 13px; font-weight: 550; }
+.mb tr > :first-child { text-align: center; width: 7%; }
+.mb tr > :nth-child(2) { text-align: left; }
+.mb tr > :last-child { padding-right: 26px; }
+.mb tbody th { color: var(--ink); font-weight: 630; }
+.mb tbody tr:hover { background: color-mix(in srgb, var(--wash) 52%, var(--bg)); }
+.mb .mb-active, .mb .mb-value { color: var(--accent); }
+.mb .mb-value { font-size: 16px; font-weight: 680; }
+.mb-meter { display: inline-block; width: 7vw; max-width: 96px; background: var(--soft); margin: 0 0 3px 14px; }
+.mb-meter, .mb-meter i { height: 6px; border-radius: 6px; }
+.mb-meter i { background: var(--green); display: block; }
+.mb small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.mb-rank {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.mb-rank.podium { background: var(--wash); color: var(--accent); }
+.mb tbody tr:first-child .podium { color: white; background: #008962; }
+.mb-name b { width: 23px; text-align: center; font-size: 12px; }
+.mb-name div { white-space: normal; overflow-wrap: anywhere; min-width: 175px; max-width: 285px; }
+.dark .mb-name img[src$="/openai.svg"] { filter: invert(1); }
+.mb-more { width: 100%; justify-content: center; padding: 18px; border-top: 1px solid var(--border); }
+.mb-foot, .mb-empty { text-align: center; padding: 18px; }
+.mb .mb-mobile-price, .mb-unit { display: none; }
+@media (max-width: 1100px) {
+  .mb th, .mb td { padding: 11px 10px; }
+  .mb-meter { display: none; }
+}
+@media (max-width: 760px) {
+  header nav { justify-content: space-between; gap: 0; }
+  .mb-head { margin-bottom: 14px; }
+  .mb-head h1 { font-size: 20px; }
+  .mb-stamp, .mb-foot { font-size: 12px; }
+  .mb-tabs { grid-template-columns: repeat(3, 1fr); padding: 6px; gap: 4px; }
+  .mb-tabs a { padding: 7px 0; font-size: 14px; }
+  .mb-tabs a[aria-current] { background: var(--wash); border-radius: 8px; }
+  .mb-tabs a[aria-current]::after { display: none; }
+  .mb-filters, .mb-options { padding-inline: 12px; gap: 5px; }
+  .mb-filters { padding-top: 14px; }
+  .mb-filters button, .mb-options a { padding: 5px 9px; font-size: 12px; }
+  .mb-info, .mb-result { padding: 12px; font-size: 12px; }
+  .mb th, .mb td { font-size: 13px; padding: 10px 8px; }
+  .mb tr > :first-child { width: 38px; padding-inline: 5px; }
+  .mb tr > :nth-child(n+4) { display: none; }
+  .mb .mb-mobile-price, .mb-unit { display: block; color: var(--body); font-weight: 400; }
+  .mb-unit { font-size: 12px; padding: 0 12px 12px; }
+  .mb tr > :nth-child(3) { padding-right: 12px; }
+  .mb-name div { min-width: 0; width: 100%; }
+  .mb tr > :nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+  .mb-name img, .mb-name b { display: none; }
+  .mb .mb-value { font-size: 14px; }
+}

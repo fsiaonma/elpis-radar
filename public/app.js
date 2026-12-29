@@ -665,8 +665,12 @@ function screen() {
     updated +
     (online ? icon('refresh', 14) : '') +
     '</button>';
+  const prompt = route === 'models' ? '搜索模型、厂商' : '搜索资讯、产品';
+  search.placeholder = prompt + '…';
+  search.setAttribute('aria-label', prompt);
   const study = route === 'topic' ? cognition.topic(detailId, edition) : '';
   root.innerHTML =
+    (route === 'models' && modelBoards.render(data.models, detailId, search.value)) ||
     study ||
     (route === 'daily'
       ? reports.daily()
@@ -817,11 +821,11 @@ function navigate() {
   try {
     value = decodeURIComponent(param || '');
   } catch {}
-  search.value = section === 'find' ? value : '';
+  search.value = section === 'find' ? value : section === 'models' && route === 'models' ? search.value : '';
   // Preserve the existing links to news and past editions. The site now follows one
   // topic, so the former overview, the brief and the other topics all open it. The
   // technology radar is gone and its links land on the news.
-  route = ['home', 'sources', 'saved', 'daily', 'trending'].includes(section)
+  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models'].includes(section)
     ? section
     : ['career', 'topic', 'insight', 'brief'].includes(section)
       ? 'topic'
@@ -861,6 +865,16 @@ document.addEventListener('click', (e) => {
     return;
   }
   const d = target.dataset;
+  if ('modelFilter' in d) {
+    search.value = search.value === d.modelFilter ? '' : d.modelFilter;
+    search.dispatchEvent(new Event('input'));
+    return;
+  }
+  if ('moreModels' in d) {
+    modelBoards.more();
+    screen();
+    return;
+  }
   if (d.projects) {
     reports.filter(d.projects);
     screen();
@@ -971,6 +985,11 @@ root.addEventListener('change', (e) => {
   }
 });
 search.addEventListener('input', () => {
+  if (route === 'models') {
+    screen();
+    window.scrollTo(0, 0);
+    return;
+  }
   reset();
   if (route !== 'saved') route = 'home';
   const hash = route === 'saved' ? '#saved' : search.value ? '#find/' + encodeURIComponent(search.value) : '#home';
@@ -1020,6 +1039,7 @@ function validSnapshot(next) {
   return (
     timestamp(next?.lastAttempt) &&
     reports.valid(next) &&
+    (!next.models || modelBoards.valid(next.models)) &&
     timestamp(next.lastSuccess) &&
     count(next.received) &&
     records(next.sources) &&

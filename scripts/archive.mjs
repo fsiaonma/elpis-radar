@@ -74,6 +74,7 @@ export function archive(command, dir = process.cwd()) {
       JSON.stringify(old.judgments) === JSON.stringify(state.judgments) &&
       JSON.stringify(old.employmentAttempts) === JSON.stringify(state.employmentAttempts) &&
       JSON.stringify(old.guideFailures) === JSON.stringify(state.guideFailures) &&
+      JSON.stringify(old.models) === JSON.stringify(state.models) &&
       JSON.stringify(old.trending) === JSON.stringify(state.trending) &&
       JSON.stringify(old.trendHistory) === JSON.stringify(state.trendHistory) &&
       JSON.stringify(outcomes(old)) === JSON.stringify(outcomes(state))

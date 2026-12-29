@@ -10,6 +10,7 @@ export interface BuildOptions {
   now?: number;
   env?: NodeJS.ProcessEnv;
   collector?: (options: { signal?: AbortSignal }) => Promise<unknown>;
+  modelCollector?: BuildOptions['trendingCollector'];
   trendingCollector?:
     | ((options: { previous?: unknown; now: number; signal?: AbortSignal }) => Promise<unknown>)
     | null;
