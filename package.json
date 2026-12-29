@@ -21,6 +21,7 @@
     "research": "npm run build:modules && node scripts/research.mjs",
     "brief": "npm run build:modules && node scripts/research.mjs --brief",
     "verify:elpis": "node scripts/verify-elpis.cjs",
+    "verify:impact": "node scripts/check-impact.cjs",
     "verify:business": "node scripts/business/check.cjs"
   },
   "dependencies": {
