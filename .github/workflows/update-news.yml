@@ -42,7 +42,12 @@ jobs:
         run: node scripts/archive.mjs restore
       - name: Restore what each Topic Agent concluded in earlier runs
         run: node scripts/cognition-archive.mjs restore
+      # For a static-only release, rebuild from restored archives without collection or model credentials.
+      - name: Rebuild static site from the last successful archives
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[static-only]')
+        run: node scripts/pages.mjs --offline
       - name: Collect news, update hourly GitHub trends and publish a daily digest after 08:00 Beijing time
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[static-only]')
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RADAR_DAILY_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
@@ -53,10 +58,12 @@ jobs:
           RADAR_RESEARCH_MODEL: ${{ vars.RADAR_RESEARCH_MODEL }}
         run: node scripts/pages.mjs
       - name: Persist changes on the separate radar-data branch
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[static-only]')
         run: node scripts/archive.mjs save
       # One commit per research pass on radar-cognition. The push is fast-forward only, so a
       # run that started from an older state fails here and nothing is published from it.
       - name: Persist the updated cognition, evidence and run records
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[static-only]')
         run: node scripts/cognition-archive.mjs save
       - name: Package static files only
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
