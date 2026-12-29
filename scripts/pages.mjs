@@ -36,6 +36,7 @@ const assets = [
   'read.js',
   'read.css',
   'index.html',
+  'business.html',
   'mark.svg',
   'art',
   'logos',

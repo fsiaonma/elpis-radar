@@ -8,7 +8,7 @@
 
 [![Workflow](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml/badge.svg)](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml)
 ![Node.js 22.12 or later](https://img.shields.io/badge/node-%E2%89%A5%2022.12-09ae78)
-[![Built on Elpis 2.2.0](https://img.shields.io/badge/built%20on-Elpis%202.2.0-09ae78)](https://github.com/fsiaonma/elpis)
+[![Built on Elpis 3.0.0](https://img.shields.io/badge/built%20on-Elpis%203.0.0-09ae78)](https://github.com/fsiaonma/elpis)
 ![60 sources](https://img.shields.io/badge/sources-60-09ae78)
 ![No server, no database](https://img.shields.io/badge/runs%20on-GitHub%20Actions%20%2B%20Pages-09ae78)
 
@@ -19,6 +19,23 @@
 <a href="https://fsiaonma.github.io/elpis-radar/#career"><img src="docs/screenshots/topic.jpg" alt="AI Radar topic page with its current conclusions, confidence and evidence" width="900"></a>
 
 </div>
+
+## Elpis 3.0.0 · Merge duplicate news links
+
+News ingestion → URL normalization → ranking
+
+Two links to a story, one with tracking parameters. Tracking parameters and fragments do not split a story. Keep the first observation time.
+
+[`radar.rank`](https://fsiaonma.github.io/elpis-radar/business.html) · [Rules](sdd/elpis-3/business.md) · [Implementation](lib/rank.mjs) · [Replay](scripts/business/replay.cjs)
+
+From the repository root with Node.js 22.12+ and `@fsiaonma/elpis@3.0.0`, run the following checks. The replay uses synthetic data and a fixed model. It covers denial and answer correction. Production access and model quality need separate verification.
+
+```sh
+npm ci --ignore-scripts
+npm run build:modules
+npm run verify:impact
+npm run verify:business
+```
 
 ## Overview
 
