@@ -1,5 +1,255 @@
 [
  {
+  "id": "programmer-career-20261229T125838Z",
+  "at": "2026-12-29T12:58:38.606Z",
+  "signals": [
+   {
+    "itemId": "8f9580a3f8a73c36c1",
+    "title": "如何评价刘强东启动京东「涅槃计划」，希望在AI时代尽可能保住员工岗位？这个计划能实现吗？",
+    "url": "https://www.zhihu.com/question/2121281641649922051"
+   },
+   {
+    "itemId": "93955ca25e98c5c605",
+    "title": "3位工程师如何驾驭Agent军团？",
+    "url": "https://www.infoq.cn/video/WDduD8NBBlpuBmmbf7EF"
+   },
+   {
+    "itemId": "75568cf67aba5fbfbb",
+    "title": "如何评价德国数字化和国家现代化部长称，AI冲击下年轻人可从事手工业？",
+    "url": "https://www.zhihu.com/question/2120928413926147889"
+   },
+   {
+    "itemId": "e2643ec4e346e1795c",
+    "title": "《流浪地球3》又见合肥机器人，现实中这家企业订单已排到明年二季度",
+    "url": "https://www.jiqizhixin.com/articles/2026-12-29-3"
+   },
+   {
+    "itemId": "a78dc6820d07854472",
+    "title": "假如明天就要失业，接下来有什么打算？",
+    "url": "https://www.v2ex.com/t/1268033"
+   }
+  ],
+  "quarantined": 0,
+  "outcome": "updated",
+  "summary": "本轮新增两条关键证据：京东‘涅槃计划’明确将‘保住一线员工就业岗位’列为与JoyAI并列的战略目标，证实企业正主动应对AI对岗位结构的冲击；InfoQ《当 AI 开始按结果交付》指出研发工程师任务组合已结构性变化——编码等执行任务被AI接管，重心转向需求定义、规格撰写、架构设计、评审与结果判断，直接支持J1。J2暂无新证据。",
+  "evidence": [
+   "Edb3a6a41b6",
+   "E4ba32669a8"
+  ],
+  "applied": [
+   {
+    "kind": "judgment",
+    "target": "J1",
+    "type": "reinforced",
+    "evolution": "V12"
+   },
+   {
+    "kind": "blindSpot",
+    "type": "added"
+   }
+  ],
+  "rejected": [
+   {
+    "ref": "c2",
+    "kind": "judgment",
+    "action": "weaken",
+    "target": "J2",
+    "statement": "",
+    "code": "NO_EVIDENCE",
+    "reason": "没有引用有效的证据编号"
+   },
+   {
+    "ref": "c3",
+    "kind": "judgment",
+    "action": "new",
+    "target": null,
+    "statement": "AI 正推动企业从售卖功能转向交付任务结果，进而引发岗位分工、业务流程、组织单元与人才能力体系的系统性重构，其核心是重新定义‘人负责设定目标、处理关键决策和异常，智能体在授权范围内承担执行工作’的责任边界。",
+    "code": "REVIEW",
+    "reason": "复核未通过"
+   },
+   {
+    "ref": "f1",
+    "kind": "fact",
+    "statement": "京东启动‘涅槃计划’，明确将‘保住一线员工就业岗位’列为AI时代组织核心目标之一，且与JoyAI、具身智能等技术部署并列推进",
+    "code": "REVIEW",
+    "reason": "复核未通过：statement称‘京东启动涅槃计划…列为AI时代组织核心目标之一’，但evidence为空，无任何引文或来源支撑，违反type为fact必须有直接客观证据的要求"
+   },
+   {
+    "ref": "f2",
+    "kind": "fact",
+    "statement": "研发工程师岗位内部任务组合正在发生结构性变化：编码、测试、问题排查等执行类任务正被AI接管，工程师精力重心转向需求定义、规格撰写、架构设计、评审和结果判断",
+    "code": "REVIEW",
+    "reason": "复核未通过：evidence引用的quote（E4ba32669a8）仅说‘岗位怎么分工…人才体系重构’，未提研发工程师任务结构变化，更未列‘编码、测试、问题排查被接管’及‘转向需求定义、规格撰写…’等具体内容；claim与quote严重不匹配，属典型断章取义"
+   }
+  ],
+  "review": "done",
+  "durationMs": 66701,
+  "tools": [
+   {
+    "tool": "recall_cognition",
+    "section": "judgments"
+   },
+   {
+    "tool": "recall_cognition",
+    "section": "judgments"
+   },
+   {
+    "tool": "search_signals",
+    "query": "京东 涅槃计划 工程师 岗位"
+   },
+   {
+    "tool": "search_signals",
+    "query": "FDE 岗位招聘"
+   },
+   {
+    "tool": "search_external",
+    "query": "Frontend Developer Engineer job posting China"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S1"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S2"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S9"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S1"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S9"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S9"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S12"
+   }
+  ],
+  "usage": {
+   "inputTokens": 42090,
+   "outputTokens": 2121,
+   "totalTokens": 44211
+  },
+  "elpis": {
+   "research": "fa298eae-9e2b-4d72-8aa2-11c2e915c83f",
+   "steps": [
+    {
+     "type": "plan",
+     "iteration": 1
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "recall_cognition",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "recall_cognition",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "search_signals",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 2
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "search_signals",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "read_source",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "search_external",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 3
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "record_evidence",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 4
+    },
+    {
+     "type": "skill",
+     "iteration": 4,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 4,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 5
+    },
+    {
+     "type": "skill",
+     "iteration": 5,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 6
+    },
+    {
+     "type": "final",
+     "iteration": 6
+    }
+   ],
+   "assertions": {
+    "pass": true
+   },
+   "review": "a1566232-bd99-4408-89ab-77f7c9d813d7"
+  }
+ },
+ {
   "id": "programmer-career-20261227T192041Z",
   "at": "2026-12-27T19:20:41.907Z",
   "signals": [

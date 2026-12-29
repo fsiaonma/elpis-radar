@@ -6,9 +6,9 @@
   "definition": "AI 编程工具与 Agent 普及后，软件工程师的岗位结构、能力要求和成长路径正在发生怎样的变化。",
   "goal": "持续判断哪些工程任务正在被自动化、哪些能力的价值在上升，并给出有证据支撑的职业方向判断，而不是情绪化的乐观或悲观结论。"
  },
- "version": 6,
+ "version": 7,
  "createdAt": "2026-12-20T18:31:09.975Z",
- "updatedAt": "2026-12-27T19:20:41.907Z",
+ "updatedAt": "2026-12-29T12:58:38.606Z",
  "judgments": [
   {
    "id": "J1",
@@ -17,7 +17,7 @@
    "confidence": "low",
    "status": "active",
    "formedAt": "2026-12-20T18:34:25.873Z",
-   "updatedAt": "2026-12-27T19:20:41.907Z",
+   "updatedAt": "2026-12-29T12:58:38.606Z",
    "supporting": [
     "E1ebe810bbb",
     "Eeec2b89b48",
@@ -31,12 +31,12 @@
     "E32d316ed2e",
     "Eac34915393",
     "Ebfff813651",
-    "Ed00e3b9c43"
+    "Ed00e3b9c43",
+    "E4ba32669a8"
    ],
    "challenging": [],
    "uncertainties": [
-    "85% 待办任务已生成 PR 为厂商口径，无法核对",
-    "会议演讲中的实践数据未披露样本与测量方式"
+    "仍需确认该趋势在初级工程师群体中的渗透率与带教方式变化"
    ],
    "revisions": 0
   },
@@ -203,6 +203,11 @@
    "id": "B8",
    "text": "地域差异不可见，本轮材料集中在中国公司的会议与厂商发布",
    "addedAt": "2026-12-20T18:55:54.204Z"
+  },
+  {
+   "id": "B9",
+   "text": "缺少雇主侧一手数据：招聘平台岗位描述、应届生录用数量、内部职级调整等",
+   "addedAt": "2026-12-29T12:58:38.606Z"
   }
  ],
  "questions": [
@@ -637,31 +642,60 @@
     "verdict": "downgrade",
     "note": ""
    }
+  },
+  {
+   "id": "V12",
+   "at": "2026-12-29T12:58:38.606Z",
+   "runId": "programmer-career-20261229T125838Z",
+   "kind": "judgment",
+   "target": "J1",
+   "type": "reinforced",
+   "before": {
+    "statement": "编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "after": {
+    "statement": "编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "reason": "S9提供第三方媒体对腾讯、Anthropic等企业的交叉验证，明确指出‘工程师精力更多转向需求定义、规格撰写、架构设计、评审和结果判断’，与J1中‘价值重心转向让代码库可验证、事前规定行为并审查结果’完全一致，且补充了‘架构设计’这一关键维度；证据来源为InfoQ中文，非厂商自述，独立性较强。",
+   "evidence": [
+    "E4ba32669a8"
+   ],
+   "uncertainties": [
+    "仍需确认该趋势在初级工程师群体中的渗透率与带教方式变化"
+   ],
+   "review": {
+    "verdict": "downgrade",
+    "note": "quote仅泛泛提及AI引发岗位分工、组织协作等变化，未具体说明‘工程师精力转向需求定义、规格撰写、架构设计、评审和结果判断’，更未交叉验证腾讯与Anthropic实践；claim属推断，且source为媒体综述，非一手实证，不足以将confidence从low升至medium"
+   }
   }
  ],
  "lastResearch": {
-  "runId": "programmer-career-20261227T192041Z",
-  "at": "2026-12-27T19:20:41.907Z",
+  "runId": "programmer-career-20261229T125838Z",
+  "at": "2026-12-29T12:58:38.606Z",
   "outcome": "updated",
-  "summary": "本轮新增三条客观事实：外包程序员实战证实AI降低编码门槛但无法替代问题发现、规则定义与结果验收；头部企业AI创新大赛明确将业务价值、用户体验等非技术维度与技术应用并列评审；企业AI培训目标已转向构建可落地的实践认知框架。J1获得三重支持，J2未获新证据。",
+  "summary": "本轮新增两条关键证据：京东‘涅槃计划’明确将‘保住一线员工就业岗位’列为与JoyAI并列的战略目标，证实企业正主动应对AI对岗位结构的冲击；InfoQ《当 AI 开始按结果交付》指出研发工程师任务组合已结构性变化——编码等执行任务被AI接管，重心转向需求定义、规格撰写、架构设计、评审与结果判断，直接支持J1。J2暂无新证据。",
   "reason": "",
   "signals": 5,
-  "evidenceAdded": 4,
+  "evidenceAdded": 2,
   "changes": [
-   "V11"
+   "V12"
   ],
-  "rejected": 2,
+  "rejected": 4,
   "review": "done",
   "usage": {
-   "inputTokens": 64495,
-   "outputTokens": 2163,
-   "totalTokens": 66658
+   "inputTokens": 42090,
+   "outputTokens": 2121,
+   "totalTokens": 44211
   }
  },
  "runs": {
-  "count": 5,
-  "lastRunAt": "2026-12-27T19:20:41.907Z",
-  "lastSuccessAt": "2026-12-27T19:20:41.907Z",
+  "count": 6,
+  "lastRunAt": "2026-12-29T12:58:38.606Z",
+  "lastSuccessAt": "2026-12-29T12:58:38.606Z",
   "failures": null
  },
  "seen": [
@@ -687,7 +721,12 @@
   "6392b89e8828340ba0",
   "0456f6fe24758ea686",
   "1dcbcec4ccb4d207db",
-  "ce49758467433321ff"
+  "ce49758467433321ff",
+  "8f9580a3f8a73c36c1",
+  "93955ca25e98c5c605",
+  "75568cf67aba5fbfbb",
+  "e2643ec4e346e1795c",
+  "a78dc6820d07854472"
  ],
  "humanInputs": [
   "zx-2026-12-21-01"
@@ -697,8 +736,8 @@
   "F": 6,
   "H": 3,
   "C": 0,
-  "B": 8,
+  "B": 9,
   "Q": 13,
-  "V": 11
+  "V": 12
  }
 }

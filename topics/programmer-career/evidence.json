@@ -637,5 +637,59 @@
    "ageDays": 3,
    "stale": false
   }
+ },
+ {
+  "id": "Edb3a6a41b6",
+  "url": "https://www.infoq.cn/article/BJiEjvfxoyjwTNU7Lu5q",
+  "title": "当 AI 开始按结果交付：收费逻辑、岗位与组织的连锁变化",
+  "sourceName": "InfoQ 中文",
+  "tier": "media",
+  "independence": "infoq.cn",
+  "publishedAt": "2026-12-25T10:00:00.000Z",
+  "quote": "AI 最先改变的通常不是岗位名称，而是岗位内部的任务组合。以研发工程师为例，编码、测试和问题排查中已有相当一部分工作可以交给 AI。腾讯披露，CodeBuddy 已覆盖其超过 95% 的工程师，整体编码时间缩短约 40%；Anthropic 的相关报告也显示，约 90% 的组织已经使用 AI 辅助编码。国内研究同样观察到岗位融合与话语权转移：AI 开发、Agent 开发、MCP 相关人员占比明显提升，工程师的精力更多转向需求定义、规格撰写、架构设计、评审和结果判断。",
+  "claim": "研发工程师岗位内部任务组合正在发生结构性变化：编码、测试、问题排查等执行类任务正被AI接管，工程师精力重心转向需求定义、规格撰写、架构设计、评审和结果判断",
+  "kind": "fact",
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   }
+  ],
+  "via": "archive",
+  "itemId": "c1eda196970f13d711",
+  "recordedAt": "2026-12-29T12:58:38.606Z",
+  "runId": "programmer-career-20261229T125838Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 4,
+   "stale": false
+  }
+ },
+ {
+  "id": "E4ba32669a8",
+  "url": "https://www.infoq.cn/article/BJiEjvfxoyjwTNU7Lu5q",
+  "title": "当 AI 开始按结果交付：收费逻辑、岗位与组织的连锁变化",
+  "sourceName": "InfoQ 中文",
+  "tier": "media",
+  "independence": "infoq.cn",
+  "publishedAt": "2026-12-25T10:00:00.000Z",
+  "quote": "当 AI 能够持续执行任务、跨系统协作，甚至承担一部分原本由人完成的业务，企业卖什么、怎么收费，岗位怎么分工、组织怎么协作，都在随之变化。本篇先看企业软件、零售电商、金融三个行业的商业逻辑，再进入企业内部，看岗位、流程、组织和人才体系的重构。",
+  "claim": "AI 推动企业从售卖功能转向交付任务结果，进而引发岗位分工、业务流程、组织单元与人才能力体系的系统性重构",
+  "kind": "inference",
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   }
+  ],
+  "via": "archive",
+  "itemId": "c1eda196970f13d711",
+  "recordedAt": "2026-12-29T12:58:38.606Z",
+  "runId": "programmer-career-20261229T125838Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 4,
+   "stale": false
+  }
  }
 ]

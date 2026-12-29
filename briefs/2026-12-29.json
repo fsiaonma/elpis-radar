@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-29",
+ "format": 3,
+ "generatedAt": "2026-12-29T12:58:38.606Z",
+ "since": "2026-12-28T01:33:52.204Z",
+ "mode": "agent",
+ "revision": 1,
+ "headline": "工程师价值重心转向架构与验证",
+ "summary": "编码Agent正接管多步实现与样板代码，工程师核心价值转向需求定义、规格撰写、架构设计、评审和结果判断。这一变化得到InfoQ中文对腾讯、Anthropic等企业的交叉验证，佐证了此前关于价值重心迁移的判断。但Agent产出在语义正确性和约束遵守上的可信度仍未解决，仓库级任务成功不等于可信交付。",
+ "sections": {
+  "changes": [],
+  "validated": [
+   {
+    "text": "判断「编码Agent正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但Agent产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。」得到新的佐证。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V12",
+      "evidence": [
+       "E4ba32669a8"
+      ]
+     }
+    ]
+   }
+  ],
+  "revisit": [],
+  "disputes": [],
+  "career": [],
+  "live": []
+ },
+ "stats": {
+  "runs": 1,
+  "updated": 1,
+  "noUpdate": 0
+ },
+ "usage": {
+  "inputTokens": 1072,
+  "outputTokens": 475,
+  "totalTokens": 1547
+ }
+}

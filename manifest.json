@@ -1,12 +1,13 @@
 {
  "schema": 1,
  "usage": {
-  "date": "2026-12-28",
-  "tokens": 66658,
+  "date": "2026-12-29",
+  "tokens": 44211,
   "runs": 1
  },
- "updatedAt": "2026-12-27T19:20:41.907Z",
+ "updatedAt": "2026-12-29T12:58:38.606Z",
  "briefs": [
+  "2026-12-29",
   "2026-12-28",
   "2026-12-27"
  ],
@@ -14,8 +15,8 @@
   "date": "2026-12-29",
   "modules": {
    "edit": {
-    "input": 11842,
-    "output": 4703,
+    "input": 18844,
+    "output": 7192,
     "reserved": 0
    },
    "daily": {
@@ -24,8 +25,23 @@
     "reserved": 0
    },
    "article": {
-    "input": 66755,
-    "output": 19544,
+    "input": 70632,
+    "output": 22023,
+    "reserved": 0
+   },
+   "research": {
+    "input": 42090,
+    "output": 2121,
+    "reserved": 0
+   },
+   "brief": {
+    "input": 1072,
+    "output": 475,
+    "reserved": 0
+   },
+   "trending": {
+    "input": 777,
+    "output": 153,
     "reserved": 0
    }
   }
@@ -111,7 +127,12 @@
    "NVIDIA/warp": "Warp 帮 Python 工程师用 GPU 加速物理仿真、机器人控制和机器学习计算",
    "yushui2022/Moltskin-Browser": "帮 AI 工程师和自动化开发者解决多账号、反检测浏览器环境隔离问题，支持 Claude、GPT 等模型调用。",
    "thisnick/agent-wechat": "帮想接入微信生态做 AI agent 的程序员提供桌面、命令行和 API 接口",
-   "BitterSecurity/Decepticon": "帮红队安全工程师实现自动化渗透测试任务"
+   "BitterSecurity/Decepticon": "帮红队安全工程师实现自动化渗透测试任务",
+   "shinyobjectz/raea": "为前端和全栈工程师提供用 React 和 TypeScript 编写视频、3D 和游戏渲染逻辑的本地 AI 引擎",
+   "infiniflow/ragflow": "面向 AI 代理的 RAG 引擎，将检索增强生成能力扩展为上下文基础设施",
+   "mattpocock/skills": "面向实际工程场景的 AI 代理技能模板集合，源自作者日常使用的 .agents 目录",
+   "pbakaus/impeccable": "为编码代理设计的术语体系，用于指导生成、审查输出与拦截低质 AI 产物",
+   "NousResearch/hermes-agent": "支持渐进式演化的 AI 代理框架，适配开发者从简单任务到复杂工作流的成长路径"
   }
  }
 }
