@@ -1,0 +1,40 @@
+[
+  {
+    "id": "radar.rank",
+    "purpose": "合并同一新闻的跟踪链接",
+    "contract": "{ target: \"feed-01\" } → { stories, firstSeen }",
+    "implementation": "lib/rank.mjs#rank",
+    "entries": [
+      "lib/store.mjs"
+    ],
+    "skills": [
+      "check-radar"
+    ],
+    "rules": "sdd/elpis-3/business.md",
+    "evidence": "sdd/elpis-3/business.md#decision",
+    "verify": "scripts/business/check.cjs",
+    "analysis": {
+      "sources": [
+        "lib",
+        "app"
+      ],
+      "knowledge": [
+        {
+          "category": "business_rule",
+          "title": "合并同一新闻的跟踪链接",
+          "quote": "跟踪参数和锚点不产生新条目"
+        },
+        {
+          "category": "decision",
+          "title": "限定验收输入",
+          "quote": "只选择 feed-01"
+        },
+        {
+          "category": "business_scenario",
+          "title": "对照业务字段",
+          "quote": "assert.deepEqual(actual, expected)"
+        }
+      ]
+    }
+  }
+]

@@ -19,10 +19,13 @@
     "pages": "npm run build:modules && node scripts/pages.mjs",
     "pages:offline": "npm run build:modules && node scripts/pages.mjs --offline",
     "research": "npm run build:modules && node scripts/research.mjs",
-    "brief": "npm run build:modules && node scripts/research.mjs --brief"
+    "brief": "npm run build:modules && node scripts/research.mjs --brief",
+    "verify:elpis": "node scripts/verify-elpis.cjs",
+    "verify:impact": "node scripts/check-impact.cjs",
+    "verify:business": "node scripts/business/check.cjs && node scripts/business/replay.cjs"
   },
   "dependencies": {
-    "@fsiaonma/elpis": "2.2.0",
+    "@fsiaonma/elpis": "3.0.0",
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1"
   },

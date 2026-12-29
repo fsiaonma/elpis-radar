@@ -1,0 +1,1 @@
+{"version":1,"items":[{"id":"radar.rank","snapshot":"a162cd155c16a106abd6e45f812fd8c257e36effe5c258bd0bb85c089a5ad389","imports":[{"from":"lib/store.mjs","claimId":"dep-1","line":5}],"knowledge":[{"category":"business_rule","title":"合并同一新闻的跟踪链接","line":3},{"category":"decision","title":"限定验收输入","line":10},{"category":"business_scenario","title":"对照业务字段","line":12}]}]}

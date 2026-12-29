@@ -8,7 +8,7 @@
 
 [![工作流](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml/badge.svg)](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml)
 ![Node.js 22.12 或更高](https://img.shields.io/badge/node-%E2%89%A5%2022.12-09ae78)
-[![基于 Elpis 2.2.0](https://img.shields.io/badge/built%20on-Elpis%202.2.0-09ae78)](https://github.com/fsiaonma/elpis)
+[![基于 Elpis 3.0.0](https://img.shields.io/badge/built%20on-Elpis%203.0.0-09ae78)](https://github.com/fsiaonma/elpis)
 ![60 个信息源](https://img.shields.io/badge/sources-60-09ae78)
 ![无服务器、无数据库](https://img.shields.io/badge/runs%20on-GitHub%20Actions%20%2B%20Pages-09ae78)
 
@@ -19,6 +19,23 @@
 <a href="https://fsiaonma.github.io/elpis-radar/#career"><img src="docs/screenshots/topic.jpg" alt="AI Radar 议题页：当前结论、置信度和证据" width="900"></a>
 
 </div>
+
+## Elpis 3.0.0 · 合并同一新闻的跟踪链接
+
+资讯入库 → 链接归一化 → 去重排序
+
+同一篇新闻，带跟踪参数和不带参数的链接各一条。跟踪参数和锚点不产生新条目。保留最早发现时间，改变业务参数则保留两条。
+
+[`radar.rank`](https://fsiaonma.github.io/elpis-radar/business.html) · [业务依据](sdd/elpis-3/business.md) · [业务实现](lib/rank.mjs) · [运行回放](scripts/business/replay.cjs)
+
+在本仓库根目录使用 Node.js 22.12+ 和 `@fsiaonma/elpis@3.0.0`。合成数据与固定模型用于验证授权拒绝和回答修复。生产授权和模型质量需要另行验证。
+
+```sh
+npm ci --ignore-scripts
+npm run build:modules
+npm run verify:impact
+npm run verify:business
+```
 
 ## 简介
 

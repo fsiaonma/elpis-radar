@@ -160,6 +160,7 @@ test('all feeds failed or empty records leave previous deployment unchanged', as
   assert.deepEqual((await readdir(opts.out)).sort(), [
     'app.js',
     'art',
+    'business.html',
     'cognition-view.js',
     'cognition.css',
     'cognition.js',
@@ -184,6 +185,17 @@ test('all feeds failed or empty records leave previous deployment unchanged', as
   assert.ok(!js.includes('<script>'));
   await writeFile(join(opts.out, 'latest.json'), '{}');
   await assert.rejects(validate(opts.out), /不一致/);
+});
+
+test('offline rebuild includes the business example without changing the stored feed', async (t) => {
+  const runner = await fixture(t);
+  const opts = await runner('static');
+  await makePages({ ...opts, collector: feed(7) });
+  const cache = join(opts.dir, 'cache.json');
+  const before = await readFile(cache, 'utf8');
+  await makePages({ ...opts, offline: true });
+  assert.equal(await readFile(cache, 'utf8'), before);
+  execFileSync(process.execPath, ['scripts/check-site.cjs', opts.out]);
 });
 
 test('unknown branch contents are preserved and rejected', async (t) => {
