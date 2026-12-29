@@ -20,7 +20,8 @@
     "pages:offline": "npm run build:modules && node scripts/pages.mjs --offline",
     "research": "npm run build:modules && node scripts/research.mjs",
     "brief": "npm run build:modules && node scripts/research.mjs --brief",
-    "verify:elpis": "node scripts/verify-elpis.cjs"
+    "verify:elpis": "node scripts/verify-elpis.cjs",
+    "verify:business": "node scripts/business/check.cjs"
   },
   "dependencies": {
     "@fsiaonma/elpis": "3.0.0",

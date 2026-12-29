@@ -1,0 +1,17 @@
+[
+  {
+    "id": "radar.rank",
+    "purpose": "合并同一新闻的跟踪链接",
+    "contract": "{ target: \"feed-01\" } → { stories, firstSeen }",
+    "implementation": "lib/rank.mjs#rank",
+    "entries": [
+      "lib/store.mjs"
+    ],
+    "skills": [
+      "check-radar"
+    ],
+    "rules": "sdd/elpis-3/business.md",
+    "evidence": "sdd/elpis-3/business.md#decision",
+    "verify": "scripts/business/check.cjs"
+  }
+]
