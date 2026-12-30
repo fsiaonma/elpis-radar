@@ -691,5 +691,63 @@
    "ageDays": 4,
    "stale": false
   }
+ },
+ {
+  "id": "E6000c1d30d",
+  "url": "https://www.infoq.cn/article/1tObez0eIqwVvO0rCCQq",
+  "title": "一个销冠 Agent 项目，看清 FDE 怎么干活",
+  "sourceName": "InfoQ 中文",
+  "tier": "media",
+  "independence": "infoq.cn",
+  "publishedAt": "2026-12-25T07:00:00.000Z",
+  "quote": "FDE（Forward Deployed Engineer，前沿部署工程师），指的是深入客户现场、把 AI 真正交付进业务的角色。",
+  "claim": "FDE 的核心定义是深入客户现场、将 AI 落地进真实业务",
+  "kind": "fact",
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   }
+  ],
+  "via": "archive",
+  "itemId": "88611578d322f03e44",
+  "recordedAt": "2026-12-30T17:55:21.288Z",
+  "runId": "programmer-career-20261230T175521Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 5,
+   "stale": false
+  }
+ },
+ {
+  "id": "Ecb4af9b6cc",
+  "url": "https://www.infoq.cn/article/1tObez0eIqwVvO0rCCQq",
+  "title": "一个销冠 Agent 项目，看清 FDE 怎么干活",
+  "sourceName": "InfoQ 中文",
+  "tier": "media",
+  "independence": "infoq.cn",
+  "publishedAt": "2026-12-25T07:00:00.000Z",
+  "quote": "回看整个项目，FDE 的工作模式可以概括成七个动作： 选对目标、重设流程、理清数据、明确解法、搭工作栈、校准 AI、业务飞轮 ——飞轮一转，又回到第一步重新选目标。这七个动作是一条业务落地的闭环，不是一张打勾的清单。",
+  "claim": "FDE 的工作模式是包含七个动作的业务落地闭环，强调持续迭代而非一次性交付",
+  "kind": "fact",
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   },
+   {
+    "judgment": "J2",
+    "stance": "supports"
+   }
+  ],
+  "via": "archive",
+  "itemId": "88611578d322f03e44",
+  "recordedAt": "2026-12-30T17:55:21.288Z",
+  "runId": "programmer-career-20261230T175521Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 5,
+   "stale": false
+  }
  }
 ]

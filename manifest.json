@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "usage": {
-  "date": "2026-12-29",
-  "tokens": 44211,
+  "date": "2026-12-31",
+  "tokens": 26313,
   "runs": 1
  },
- "updatedAt": "2026-12-29T12:58:38.606Z",
+ "updatedAt": "2026-12-30T17:55:21.288Z",
  "briefs": [
   "2026-12-30",
   "2026-12-29",
@@ -13,26 +13,26 @@
   "2026-12-27"
  ],
  "ledger": {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "modules": {
    "edit": {
-    "input": 19574,
-    "output": 6550,
-    "reserved": 0
-   },
-   "daily": {
-    "input": 17911,
-    "output": 3416,
+    "input": 6458,
+    "output": 3201,
     "reserved": 0
    },
    "article": {
-    "input": 88002,
-    "output": 26070,
+    "input": 2462,
+    "output": 972,
     "reserved": 0
    },
-   "brief": {
-    "input": 1072,
-    "output": 515,
+   "research": {
+    "input": 24173,
+    "output": 2140,
+    "reserved": 0
+   },
+   "trending": {
+    "input": 865,
+    "output": 227,
     "reserved": 0
    }
   }
@@ -123,7 +123,14 @@
    "infiniflow/ragflow": "面向 AI 代理的 RAG 引擎，将检索增强生成能力扩展为上下文基础设施",
    "mattpocock/skills": "面向实际工程场景的 AI 代理技能模板集合，源自作者日常使用的 .agents 目录",
    "pbakaus/impeccable": "为编码代理设计的术语体系，用于指导生成、审查输出与拦截低质 AI 产物",
-   "NousResearch/hermes-agent": "支持渐进式演化的 AI 代理框架，适配开发者从简单任务到复杂工作流的成长路径"
+   "NousResearch/hermes-agent": "支持渐进式演化的 AI 代理框架，适配开发者从简单任务到复杂工作流的成长路径",
+   "cursor/plugins": "Cursor 插件规范及官方插件，帮 AI 编程工具使用者扩展编辑器能力",
+   "OpenBMB/VoxCPM": "VoxCPM2 是无需 tokenizer 的多语言语音生成模型，帮开发者实现创意语音设计与高保真声音克隆",
+   "coreyhaines31/marketingskills": "面向 Claude Code 和 AI 代理的营销技能指南，帮工程师补足 CRO、SEO、增长工程等实战能力",
+   "firecrawl/firecrawl": "Firecrawl 提供网页与知识库接入能力，帮 AI 代理开发者解决实时信息获取与外部数据连接问题",
+   "obra/superpowers": "Superpowers 是面向软件开发的智能体技能框架与方法论，帮工程师构建可复用、可组合的代理能力",
+   "physicsdolphin/nv-uefi-unlocker": "NVIDIA GPU UEFI 解锁工具，面向系统底层开发，与 AI 编程或模型工程无直接关联",
+   "togg53192-cmd/jailbreaks": "Jailbreak 列表，属安全研究范畴，与 AI 工程实践和岗位转型无关"
   }
  }
 }

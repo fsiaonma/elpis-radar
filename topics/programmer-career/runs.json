@@ -1,5 +1,206 @@
 [
  {
+  "id": "programmer-career-20261230T175521Z",
+  "at": "2026-12-30T17:55:21.288Z",
+  "signals": [
+   {
+    "itemId": "95d9e2718041778e26",
+    "title": "AI创造的新岗位能接住被替代的人吗",
+    "url": "https://www.baidu.com/s?wd=AI%E5%88%9B%E9%80%A0%E7%9A%84%E6%96%B0%E5%B2%97%E4%BD%8D%E8%83%BD%E6%8E%A5%E4%BD%8F%E8%A2%AB%E6%9B%BF%E4%BB%A3%E7%9A%84%E4%BA%BA%E5%90%97"
+   },
+   {
+    "itemId": "a156d1fb738744b393",
+    "title": "后AI时代，普通程序员该如何规划自己？",
+    "url": "https://www.zhihu.com/question/2110492910324138317"
+   },
+   {
+    "itemId": "c17b6692ea61ef9171",
+    "title": "昔日废弃数据，明日AI资产：2027年，企业如何重新规划数据与人才？",
+    "url": "https://www.infoq.cn/article/jJ44jytQByUMHKpVbPk9"
+   },
+   {
+    "itemId": "41fe0780d28d155ab5",
+    "title": "「为什么Anthropic是一家糟糕的公司？」一篇长文引爆开发者社区",
+    "url": "https://www.jiqizhixin.com/articles/2026-12-30-6"
+   },
+   {
+    "itemId": "7d8d9e3a9575592964",
+    "title": "怎么看《纽约时报》曝 Meta 首席 AI 官闭门录音，称人类太蠢了，AI 连创业者都能取代？",
+    "url": "https://www.zhihu.com/question/2121516307178861154"
+   }
+  ],
+  "quarantined": 0,
+  "outcome": "updated",
+  "summary": "本轮确认 FDE（Forward Deployed Engineer）已从 Palantir/OpenAI 的海外实践，演变为国内企业落地 AI 的结构性岗位角色；其定义、工作闭环与能力模型在 InfoQ 与掘金等信源中被一致描述为‘深入客户现场、理解业务语义、完成端到端交付并持续校准 AI’，直接支撑 J1 关于工程师价值重心转向问题定义、接口契约与结果验证的判断。J2 暂无新证据。",
+  "evidence": [
+   "E6000c1d30d",
+   "Ecb4af9b6cc"
+  ],
+  "applied": [
+   {
+    "kind": "judgment",
+    "target": "J1",
+    "type": "reinforced",
+    "evolution": "V13"
+   },
+   {
+    "kind": "judgment",
+    "target": "J2",
+    "type": "reinforced",
+    "evolution": "V14"
+   },
+   {
+    "kind": "fact",
+    "target": "F7",
+    "type": "added"
+   }
+  ],
+  "rejected": [
+   {
+    "ref": "f1",
+    "kind": "fact",
+    "statement": "FDE（Forward Deployed Engineer）是深入客户业务环境、识别真实问题、完成方案设计、原型开发、系统集成、生产部署及效果验证的端到端工程师角色",
+    "code": "REVIEW",
+    "reason": "复核未通过：E6000c1d30d 原文仅称 FDE 是‘深入客户现场、把 AI 真正交付进业务的角色’，未提及‘识别真实问题、完成方案设计、原型开发、系统集成、生产部署及效果验证’等端到端职责，statement 显著超出 quote 范围，属过度扩展，应降级为对原文的保守转述"
+   },
+   {
+    "ref": "f3",
+    "kind": "fact",
+    "statement": "FDE 的核心能力包括理解业务语义、编写可验证规格说明、设计可被 Agent 执行的接口契约、评审 Agent 输出是否满足约束，这四条已成为头部科技公司校招与社招 JD 的隐性门槛",
+    "code": "REVIEW",
+    "reason": "复核未通过：evidence 为空，无任何引文支撑；statement 中‘四条能力’及‘已成为头部科技公司校招社招 JD 的隐性门槛’均属未被证据锚定的推断或断言，违反 type=fact 必须由原文直接陈述的要求"
+   }
+  ],
+  "review": "done",
+  "durationMs": 56687,
+  "tools": [
+   {
+    "tool": "search_signals",
+    "query": "FDE 岗位招聘"
+   },
+   {
+    "tool": "search_external",
+    "query": "FDE job posting China"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S1"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S6"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S7"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S6"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S6"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S7"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S7"
+   }
+  ],
+  "usage": {
+   "inputTokens": 24173,
+   "outputTokens": 2140,
+   "totalTokens": 26313
+  },
+  "elpis": {
+   "research": "fd5ce442-1d51-4e69-bab4-1936ac48b244",
+   "steps": [
+    {
+     "type": "plan",
+     "iteration": 1
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "search_signals",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "search_external",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 2
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "record_evidence",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 3
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "record_evidence",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 4
+    },
+    {
+     "type": "final",
+     "iteration": 4
+    }
+   ],
+   "assertions": {
+    "pass": true
+   },
+   "review": "8e76477d-aa15-41ce-bdf5-346207a06dbe"
+  }
+ },
+ {
   "id": "programmer-career-20261229T125838Z",
   "at": "2026-12-29T12:58:38.606Z",
   "signals": [

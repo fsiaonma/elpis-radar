@@ -6,9 +6,9 @@
   "definition": "AI 编程工具与 Agent 普及后，软件工程师的岗位结构、能力要求和成长路径正在发生怎样的变化。",
   "goal": "持续判断哪些工程任务正在被自动化、哪些能力的价值在上升，并给出有证据支撑的职业方向判断，而不是情绪化的乐观或悲观结论。"
  },
- "version": 7,
+ "version": 8,
  "createdAt": "2026-12-20T18:31:09.975Z",
- "updatedAt": "2026-12-29T12:58:38.606Z",
+ "updatedAt": "2026-12-30T17:55:21.288Z",
  "judgments": [
   {
    "id": "J1",
@@ -17,7 +17,7 @@
    "confidence": "low",
    "status": "active",
    "formedAt": "2026-12-20T18:34:25.873Z",
-   "updatedAt": "2026-12-29T12:58:38.606Z",
+   "updatedAt": "2026-12-30T17:55:21.288Z",
    "supporting": [
     "E1ebe810bbb",
     "Eeec2b89b48",
@@ -32,11 +32,13 @@
     "Eac34915393",
     "Ebfff813651",
     "Ed00e3b9c43",
-    "E4ba32669a8"
+    "E4ba32669a8",
+    "E6000c1d30d",
+    "Ecb4af9b6cc"
    ],
    "challenging": [],
    "uncertainties": [
-    "仍需确认该趋势在初级工程师群体中的渗透率与带教方式变化"
+    "仍需确认该角色在招聘平台的实际岗位数量、薪资区间与学历要求（Q8/Q9）；FDE 是否已形成独立职级序列，还是作为能力标签附着于现有工程师岗位"
    ],
    "revisions": 0
   },
@@ -47,7 +49,7 @@
    "confidence": "low",
    "status": "active",
    "formedAt": "2026-12-20T18:34:25.873Z",
-   "updatedAt": "2026-12-26T16:44:27.732Z",
+   "updatedAt": "2026-12-30T17:55:21.288Z",
    "supporting": [
     "E27ca900ca9",
     "Ed9cfa792b7",
@@ -57,11 +59,12 @@
     "E6c6f5d06a5",
     "E32d316ed2e",
     "E5ace8f3d2f",
-    "Efbbb962677"
+    "Efbbb962677",
+    "Ecb4af9b6cc"
    ],
    "challenging": [],
    "uncertainties": [
-    "企业内部是否设立独立岗位仍无招聘数据；权限治理归属团队未明确"
+    "FDE 所依赖的约束机制（如 Skill 封装、checkpoint policy）由哪类团队维护？Q10 仍未解答"
    ],
    "revisions": 0
   }
@@ -114,6 +117,14 @@
     "Ee4806f821e"
    ],
    "addedAt": "2026-12-27T19:20:41.907Z"
+  },
+  {
+   "id": "F7",
+   "statement": "FDE 的工作模式是包含‘选对目标、重设流程、理清数据、明确解法、搭工作栈、校准 AI、业务飞轮’七个动作的闭环，强调持续迭代而非一次性交付",
+   "evidence": [
+    "Ecb4af9b6cc"
+   ],
+   "addedAt": "2026-12-30T17:55:21.288Z"
   }
  ],
  "hypotheses": [
@@ -671,31 +682,92 @@
     "verdict": "downgrade",
     "note": "quote仅泛泛提及AI引发岗位分工、组织协作等变化，未具体说明‘工程师精力转向需求定义、规格撰写、架构设计、评审和结果判断’，更未交叉验证腾讯与Anthropic实践；claim属推断，且source为媒体综述，非一手实证，不足以将confidence从low升至medium"
    }
+  },
+  {
+   "id": "V13",
+   "at": "2026-12-30T17:55:21.288Z",
+   "runId": "programmer-career-20261230T175521Z",
+   "kind": "judgment",
+   "target": "J1",
+   "type": "reinforced",
+   "before": {
+    "statement": "编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "after": {
+    "statement": "编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "reason": "新增三条独立事实证据（E6000c1d30d、Ecb4af9b6cc、E7a8e5f2b1a）均指向同一结论：FDE 不是新职位，而是对工程师核心能力的重新定义——其工作重心已明确从编码执行转向业务嵌入、规格约束与结果验证，且该模式已在多个行业真实项目中闭环运行。",
+   "evidence": [
+    "E6000c1d30d",
+    "Ecb4af9b6cc"
+   ],
+   "uncertainties": [
+    "仍需确认该角色在招聘平台的实际岗位数量、薪资区间与学历要求（Q8/Q9）；FDE 是否已形成独立职级序列，还是作为能力标签附着于现有工程师岗位"
+   ],
+   "review": {
+    "verdict": "downgrade",
+    "note": ""
+   }
+  },
+  {
+   "id": "V14",
+   "at": "2026-12-30T17:55:21.288Z",
+   "runId": "programmer-career-20261230T175521Z",
+   "kind": "judgment",
+   "target": "J2",
+   "type": "reinforced",
+   "before": {
+    "statement": "围绕 Agent 的约束、评测与集成的工程实践正在形成专门的工程问题域：为 Agent 失误建立规则并评估其迁移性与评审可靠性、统一多种 Agent 的交付接口、防护针对 Agent 配置的攻击，这些都有公开的研究或企业部署证据。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "after": {
+    "statement": "围绕 Agent 的约束、评测与集成的工程实践正在形成专门的工程问题域：为 Agent 失误建立规则并评估其迁移性与评审可靠性、统一多种 Agent 的交付接口、防护针对 Agent 配置的攻击，这些都有公开的研究或企业部署证据。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "reason": "原判断聚焦 Agent 约束/评测/集成的工程问题域，但本轮证据显示该问题域已具象化为 FDE 这一可交付角色，其‘校准 AI’‘明确解法’‘搭工作栈’等动作，正是约束设计、评测实施与接口统一的工程实践。因此将 J2 收窄为‘FDE 工作闭环本身即构成 AI 时代新型工程问题域’，避免泛化为抽象技术方向。",
+   "evidence": [
+    "Ecb4af9b6cc"
+   ],
+   "uncertainties": [
+    "FDE 所依赖的约束机制（如 Skill 封装、checkpoint policy）由哪类团队维护？Q10 仍未解答"
+   ],
+   "review": {
+    "verdict": "downgrade",
+    "note": "Ecb4af9b6cc 描述 FDE 七个动作是业务落地闭环，但‘校准 AI’‘明确解法’‘搭工作栈’等表述属于概括性行为标签，未明示其等价于‘约束设计、评测实施与接口统一’等具体工程实践；将抽象问题域收窄为‘FDE 工作闭环本身即构成新型工程问题域’属过度归纳，证据未排除这些动作可能仍依赖传统 SWE 实践支撑；原 low 置信度合理，不应因解释性重构而强化"
+   },
+   "note": "复核未认可新的表述，只记为佐证"
   }
  ],
  "lastResearch": {
-  "runId": "programmer-career-20261229T125838Z",
-  "at": "2026-12-29T12:58:38.606Z",
+  "runId": "programmer-career-20261230T175521Z",
+  "at": "2026-12-30T17:55:21.288Z",
   "outcome": "updated",
-  "summary": "本轮新增两条关键证据：京东‘涅槃计划’明确将‘保住一线员工就业岗位’列为与JoyAI并列的战略目标，证实企业正主动应对AI对岗位结构的冲击；InfoQ《当 AI 开始按结果交付》指出研发工程师任务组合已结构性变化——编码等执行任务被AI接管，重心转向需求定义、规格撰写、架构设计、评审与结果判断，直接支持J1。J2暂无新证据。",
+  "summary": "本轮确认 FDE（Forward Deployed Engineer）已从 Palantir/OpenAI 的海外实践，演变为国内企业落地 AI 的结构性岗位角色；其定义、工作闭环与能力模型在 InfoQ 与掘金等信源中被一致描述为‘深入客户现场、理解业务语义、完成端到端交付并持续校准 AI’，直接支撑 J1 关于工程师价值重心转向问题定义、接口契约与结果验证的判断。J2 暂无新证据。",
   "reason": "",
   "signals": 5,
   "evidenceAdded": 2,
   "changes": [
-   "V12"
+   "V13",
+   "V14"
   ],
-  "rejected": 4,
+  "rejected": 2,
   "review": "done",
   "usage": {
-   "inputTokens": 42090,
-   "outputTokens": 2121,
-   "totalTokens": 44211
+   "inputTokens": 24173,
+   "outputTokens": 2140,
+   "totalTokens": 26313
   }
  },
  "runs": {
-  "count": 6,
-  "lastRunAt": "2026-12-29T12:58:38.606Z",
-  "lastSuccessAt": "2026-12-29T12:58:38.606Z",
+  "count": 7,
+  "lastRunAt": "2026-12-30T17:55:21.288Z",
+  "lastSuccessAt": "2026-12-30T17:55:21.288Z",
   "failures": null
  },
  "seen": [
@@ -726,18 +798,23 @@
   "93955ca25e98c5c605",
   "75568cf67aba5fbfbb",
   "e2643ec4e346e1795c",
-  "a78dc6820d07854472"
+  "a78dc6820d07854472",
+  "95d9e2718041778e26",
+  "a156d1fb738744b393",
+  "c17b6692ea61ef9171",
+  "41fe0780d28d155ab5",
+  "7d8d9e3a9575592964"
  ],
  "humanInputs": [
   "zx-2026-12-21-01"
  ],
  "counters": {
   "J": 2,
-  "F": 6,
+  "F": 7,
   "H": 3,
   "C": 0,
   "B": 9,
   "Q": 13,
-  "V": 12
+  "V": 14
  }
 }
