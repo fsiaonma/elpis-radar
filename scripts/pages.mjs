@@ -26,6 +26,7 @@ import { publicDir, defaultData } from '../lib/store.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const assets = [
   'app.js',
+  'freshness.js',
   'style.css',
   'models.js',
   'models.css',

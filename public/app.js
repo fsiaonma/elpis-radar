@@ -590,7 +590,9 @@ function sources() {
     ok +
     ' / ' +
     data.sources.length +
-    ' 个来源成功响应。采集失败时保留历史内容。</p>' +
+    ' 个来源成功响应。采集失败时保留历史内容。' +
+    (/^[a-f0-9]{40}$/.test(data.sourceRevision) ? '发布版本 ' + data.sourceRevision.slice(0, 8) : '') +
+    '</p>' +
     tabs() +
     '<div class="sources">' +
     subset
@@ -621,7 +623,11 @@ function sources() {
     '</div>'
   );
 }
+function refreshAge() {
+  showFreshness($('freshness'), data.lastSuccess);
+}
 function screen() {
+  refreshAge();
   document.querySelectorAll('nav a').forEach((a) => {
     const on = a.hash === '#' + (route === 'topic' ? 'career' : route);
     a.classList.toggle('current', on);
@@ -658,7 +664,7 @@ function screen() {
     mirrorFailed ||
     !sourceCount() ||
     !data.lastSuccess ||
-    Date.now() - time(data.lastSuccess) > DAY
+    !$('freshness').hidden
       ? 'off'
       : '') +
     '"></span>' +
@@ -1178,6 +1184,9 @@ reader.addEventListener('close', () => {
   }
 });
 navigate();
+// Refresh the warning even if the server keeps returning the same snapshot.
+setInterval(refreshAge, 30000);
+document.addEventListener('visibilitychange', refreshAge);
 if (live) poll(1000);
 if (mirror) {
   void checkMirror();

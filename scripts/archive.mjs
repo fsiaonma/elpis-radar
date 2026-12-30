@@ -15,12 +15,27 @@ function check(data) {
     !Array.isArray(state?.items) ||
     !state.items.length ||
     !Array.isArray(state.status) ||
-    !state.lastSuccess
+    !state.status.some((s) => s?.ok) ||
+    !Number.isFinite(Date.parse(state.lastSuccess))
   )
     throw new Error('归档缺少有效采集结果。');
   return state;
 }
-export function archive(command, dir = process.cwd()) {
+const slot = (ms) => Math.floor(ms / 1800000);
+export function publication(dir, now, offline = false) {
+  const file = join(dir, '.radar/cache.json');
+  if (!existsSync(file)) {
+    if (offline) throw new Error('缺少可恢复的资讯归档。');
+    return 'collect';
+  }
+  const state = check(readFileSync(file, 'utf8'));
+  const last = Date.parse(state.lastSuccess);
+  if (last > now) throw new Error('归档日期在未来。');
+  if (offline) return 'offline';
+  return slot(last) === slot(now) ? 'skip' : 'collect';
+}
+
+export function archive(command, dir = process.cwd(), recordWindow = false) {
   const files = join(dir, '.radar');
   const git = (args, input) =>
     execFileSync('git', args, {
@@ -68,6 +83,7 @@ export function archive(command, dir = process.cwd()) {
     const old = check(git(['show', base + ':cache.json']));
     const outcomes = (x) => x.status.map((s) => [s.id, s.ok, s.count, s.error]);
     if (
+      (!recordWindow || slot(Date.parse(old.lastSuccess)) === slot(Date.parse(state.lastSuccess))) &&
       JSON.stringify(old.items) === JSON.stringify(state.items) &&
       JSON.stringify(old.daily) === JSON.stringify(state.daily) &&
       JSON.stringify(old.articles) === JSON.stringify(state.articles) &&
@@ -96,4 +112,10 @@ export function archive(command, dir = process.cwd()) {
   git(['push', 'origin', commit + ':' + ref]);
   console.log('已保存归档 ' + commit.slice(0, 8));
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) archive(process.argv[2]);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv[2] === 'decide') {
+    const mode = publication(process.cwd(), Date.now(), process.env.STATIC_ONLY === 'true');
+    console.error('本轮发布方式 ' + mode);
+    process.stdout.write('mode=' + mode + '\n');
+  } else archive(process.argv[2], process.cwd(), process.argv.includes('--record-window'));
+}

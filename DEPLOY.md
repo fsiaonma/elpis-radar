@@ -22,7 +22,7 @@ git push -u origin main
 
 ## Elpis 与模型配置
 
-工作流检出 AI Radar，在仓库根目录执行 `npm ci`，从 npm 安装锁定的 [Elpis 2.2.0](https://www.npmjs.com/package/@fsiaonma/elpis/v/2.2.0)，然后编译并测试本站。升级框架时，先确认新版本已发布，再执行 `npm install --save-exact @fsiaonma/elpis@版本号`，通过测试后一起提交 `package.json` 和 `package-lock.json`。只有 `main` 上的工作流允许写入数据分支和发布 Pages。
+工作流检出 AI Radar，在仓库根目录执行 `npm ci`，从 npm 安装锁定的 [Elpis 3.0.0](https://www.npmjs.com/package/@fsiaonma/elpis/v/3.0.0)，然后编译并测试本站。升级框架时，先确认新版本已发布，再执行 `npm install --save-exact @fsiaonma/elpis@版本号`，通过测试后一起提交 `package.json` 和 `package-lock.json`。只有 `main` 上的工作流允许写入数据分支和发布 Pages。
 
 要生成就业解读和程序员指南，在 AI Radar 仓库的 **Settings → Secrets and variables → Actions** 新建仓库密钥 `DASHSCOPE_API_KEY`。使用可访问 [北京地域千问接口](https://help.aliyun.com/zh/model-studio/base-url) 的密钥。只有采集步骤将它映射为 `RADAR_DAILY_API_KEY`。没有密钥也能采集并发布基础日报及就业图表。
 
@@ -73,3 +73,9 @@ npm run pages
 `pages:offline` 用已有归档生成静态站。后者真实访问公开来源，写入本地 `.radar/` 和 `site/`，不会推送 Git。使用本机 Node 服务时运行 `npm start`。Git 克隆后第一次直接打开 HTML 前先运行 `npm run build` 生成本机快照。
 
 参考 [GitHub Pages 发布方式](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)、[自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) 和 [定时任务限制](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
+
+## 半小时窗口和恢复
+
+线上调度只使用 update-news.yml。按 UTC 整点与半点划分窗口，读取 radar-data 中最后成功时间，同一窗口的普通重试跳过采集、两次存档和 Pages 发布。新窗口采集成功即登记成功时间，即使没有新条目。信息源页可对照检出版本与采集时间。连续 60 分钟未成功时，打开的页面本地提示过期，读到新数据后自动解除。
+
+归档成功和发布成功分别核对。如果在写入归档后发布失败，先查原 Actions 运行与部署记录。核实两份归档后可重试失败的发布作业，或用带 `[static-only]` 的新提交显式重建。离线重建缺资讯归档时拒绝发布。不要为补发再启动采集进程。用 `npm run build:modules` 与 `node --test test/pages.test.mjs` 在本地裸库和临时目录验证。

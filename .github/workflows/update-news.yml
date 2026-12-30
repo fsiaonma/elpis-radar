@@ -22,6 +22,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Up to two Topic Agents research per run, each with its own time limit.
+    outputs:
+      mode: ${{ steps.window.outputs.mode }}
     timeout-minutes: 50
     permissions:
       contents: write
@@ -42,12 +44,19 @@ jobs:
         run: node scripts/archive.mjs restore
       - name: Restore what each Topic Agent concluded in earlier runs
         run: node scripts/cognition-archive.mjs restore
+      - name: Reject bad archives and skip a completed half-hour
+        id: window
+        env:
+          STATIC_ONLY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[static-only]') }}
+        run: |
+          node scripts/archive.mjs decide >> "$GITHUB_OUTPUT"
+          echo "RADAR_SOURCE_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       # For a static-only release, rebuild from restored archives without collection or model credentials.
       - name: Rebuild static site from the last successful archives
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[static-only]')
+        if: steps.window.outputs.mode == 'offline'
         run: node scripts/pages.mjs --offline
       - name: Collect news, update hourly GitHub trends and publish a daily digest after 08:00 Beijing time
-        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[static-only]')
+        if: steps.window.outputs.mode == 'collect'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RADAR_DAILY_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
@@ -58,14 +67,15 @@ jobs:
           RADAR_RESEARCH_MODEL: ${{ vars.RADAR_RESEARCH_MODEL }}
         run: node scripts/pages.mjs
       - name: Persist changes on the separate radar-data branch
-        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[static-only]')
-        run: node scripts/archive.mjs save
+        if: steps.window.outputs.mode == 'collect'
+        run: node scripts/archive.mjs save --record-window
       # One commit per research pass on radar-cognition. The push is fast-forward only, so a
       # run that started from an older state fails here and nothing is published from it.
       - name: Persist the updated cognition, evidence and run records
-        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[static-only]')
+        if: steps.window.outputs.mode == 'collect'
         run: node scripts/cognition-archive.mjs save
       - name: Package static files only
+        if: steps.window.outputs.mode == 'collect' || steps.window.outputs.mode == 'offline'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
@@ -73,6 +83,7 @@ jobs:
 
   deploy:
     needs: collect
+    if: needs.collect.outputs.mode == 'collect' || needs.collect.outputs.mode == 'offline'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

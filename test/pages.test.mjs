@@ -165,6 +165,7 @@ test('all feeds failed or empty records leave previous deployment unchanged', as
     'cognition.css',
     'cognition.js',
     'cognition.json',
+    'freshness.js',
     'index.html',
     'latest.json',
     'logos',
@@ -240,4 +241,60 @@ test('model-only changes survive archive restore and offline builds without netw
   archive('restore', third.runner);
   const rebuilt = await makePages({ ...third, offline: true, modelCollector: () => assert.fail('offline') });
   assert.deepEqual(rebuilt.models, updated.models);
+});
+
+test('one successful collection per half-hour, bad archive blocked, offline recovery preserves items', async (t) => {
+  const { publication } = await import('../scripts/archive.mjs');
+  const fixtureRunner = await fixture(t);
+  const opts = await fixtureRunner('window');
+  archive('restore', opts.runner);
+  assert.equal(publication(opts.runner, clock), 'collect');
+  const good = await makePages({ ...opts, collector: feed(9) });
+  archive('save', opts.runner);
+  const retry = await fixtureRunner('retry');
+  archive('restore', retry.runner);
+  assert.equal(publication(retry.runner, clock + 1799999), 'skip');
+  assert.equal(publication(retry.runner, clock + 1800000), 'collect');
+  assert.equal(publication(retry.runner, clock, true), 'offline');
+  const file = join(retry.dir, 'cache.json');
+  const bytes = await readFile(file);
+  for (const broken of [{ lastSuccess: 'bad-date' }, { items: [] }, { status: [] }]) {
+    await writeFile(file, JSON.stringify({ ...JSON.parse(bytes), ...broken }));
+    assert.throws(() => publication(retry.runner, clock, true), /归档/);
+  }
+  await writeFile(file, bytes);
+  let calls = 0;
+  const unexpected = async () => { calls++; throw Error('unexpected external work'); };
+  const rebuilt = await makePages({ ...retry, offline: true, collector: unexpected,
+    modelCollector: unexpected, trendingCollector: unexpected, research: { ask: unexpected } });
+  assert.equal(calls, 0);
+  assert.deepEqual(await readFile(file), bytes);
+  assert.equal(rebuilt.lastSuccess, good.lastSuccess);
+  assert.equal(rebuilt.sources.length, good.sources.length);
+  assert.deepEqual(rebuilt.daily.map((d) => d.date), good.daily.map((d) => d.date));
+  assert.deepEqual(rebuilt.items.map((i) => [i.id, i.title]), good.items.map((i) => [i.id, i.title]));
+});
+
+test('reader warns after two missed updates and clears the warning on fresh data', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const render = runInNewContext((await readFile('public/freshness.js', 'utf8')) + '\nshowFreshness;');
+  const box = {};
+  const success = new Date(clock).toISOString();
+  render(box, success, clock + 3599999);
+  assert.equal(box.hidden, true);
+  render(box, success, clock + 3600000);
+  assert.equal(box.hidden, false);
+  assert.match(box.textContent, /过期.*12\/16 00:00/);
+  render(box, new Date(clock + 3600000).toISOString(), clock + 3600001);
+  assert.equal(box.hidden, true);
+  assert.equal(box.textContent, '');
+});
+
+test('both artifact upload and Pages deployment require an explicit publish decision', async () => {
+  const workflow = await readFile('.github/workflows/update-news.yml', 'utf8');
+  assert.match(workflow, /archive\.mjs decide >> "\$GITHUB_OUTPUT"/);
+  assert.match(workflow, /mode: \$\{\{ steps\.window\.outputs\.mode \}\}/);
+  assert.match(workflow, /archive\.mjs save --record-window/);
+  assert.match(workflow, /Package static files only\s+if: steps\.window\.outputs\.mode == 'collect' \|\| steps\.window\.outputs\.mode == 'offline'/);
+  assert.match(workflow, /needs: collect\s+if: needs\.collect\.outputs\.mode == 'collect' \|\| needs\.collect\.outputs\.mode == 'offline'/);
 });

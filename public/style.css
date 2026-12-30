@@ -30,6 +30,13 @@
   --bar: #161b1f;
   --shadow: none;
 }
+#freshness {
+  margin-top: 14px;
+  padding: 9px 14px;
+  border-left: 3px solid #d97706;
+  background: var(--bg);
+  color: var(--ink);
+}
 * {
   box-sizing: border-box;
 }
