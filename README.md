@@ -84,8 +84,8 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 | Page | What it shows |
 |---|---|
 | [Today's picks](https://fsiaonma.github.io/elpis-radar/#daily) | The daily digest and past issues |
-| [Job trends](https://fsiaonma.github.io/elpis-radar/#career) | The career topic's conclusions and evidence, with hiring data and per-role advice |
 | [Open source trending](https://fsiaonma.github.io/elpis-radar/#trending) | The hourly GitHub Trending record |
+| [Job trends](https://fsiaonma.github.io/elpis-radar/#career) | The career topic's conclusions and evidence, with hiring data and per-role advice |
 | [Cognition snapshot](https://fsiaonma.github.io/elpis-radar/cognition.json) · [Markdown index](https://fsiaonma.github.io/elpis-radar/news/index.md) | The same results as JSON and Markdown |
 
 ## Quick Start
