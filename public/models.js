@@ -10,11 +10,13 @@ const modelBoards = (() => {
     code: ['写代码', '编程指数', 'Artificial Analysis · Coding Agent Index',
       'https://artificialanalysis.ai/methodology/coding-agents-benchmarking',
       '考察代码库理解、功能实现、修复和终端操作，成绩也受智能体配置影响。'],
+    writing: ['写文章', '写作分', 'Arena · Creative Writing', 'https://arena.ai/leaderboard/chat/text/creative-writing',
+      '根据创意写作匿名盲评排名，采用风格校正分。评测不限中文，未单独核验文章事实。'],
     long: ['长任务', '长任务', 'Epoch AI × METR · MirrorCode', 'https://epoch.ai/benchmarks/mirrorcode',
       '用独立复现完整软件的成功率衡量长任务能力，限软件工程场景。'],
     newest: ['新模型', '发布日期', 'Epoch AI · OpenRouter', router, '按 Epoch AI 记录的发布日期倒序，缺失时用 OpenRouter 上架日期并注明。'],
   };
-  const metrics = ['overall', 'ui', 'code', 'long'];
+  const metrics = ['overall', 'ui', 'code', 'writing', 'long'];
   const families = ['GPT', 'Claude', 'Gemini', 'DeepSeek', 'GLM', 'Qwen', '豆包', 'Grok', 'Kimi', 'MiniMax'];
   const logos = { GPT: 'openai', Claude: 'claude-color', Gemini: 'gemini-color', DeepSeek: 'deepseek-color',
     Qwen: 'qwen-color', Kimi: 'kimi-color' };
@@ -23,14 +25,17 @@ const modelBoards = (() => {
   const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}&nbsp;↗</a>`;
   const normalize = (s) => s.toLowerCase().replace(/[\s_-]/g, '');
   function familyOf(row) {
-    if (/^bytedance-seed\//.test(row.id) || /^doubao/i.test(row.name)) return '豆包';
+    if (/^bytedance-seed\//.test(row.id) || /^(doubao|dola seed)/i.test(row.name)) return '豆包';
     return families.find((f) => row.name.toLowerCase().startsWith(f.toLowerCase())) || '';
   }
   function valid(board) {
     return Array.isArray(board?.rows) && ['overall', 'long', 'api'].every((key) => {
       const source = board.status?.[key];
       return source && (source.updated === null || Number.isFinite(Date.parse(source.updated)));
-    }) && board.rows.every((r) => r && typeof r.name === 'string' && typeof r.org === 'string' &&
+    }) && (!board.status.writing || board.status.writing.updated === null ||
+      Number.isFinite(Date.parse(board.status.writing.updated))) && board.rows.every((r) => r && typeof r.name === 'string' && typeof r.org === 'string' &&
+      (r.writing == null || (Number.isSafeInteger(r.writingRank) && r.writingRank > 0)) &&
+      (!r.writingName || typeof r.writingName === 'string') &&
       (!r.released || /^\d{4}-\d\d-\d\d$/.test(r.released)) &&
       (r.listed == null || (r.listed > 0 && r.listed < 1e10)) &&
       (!r.id || /^[\w.-]+\/[\w.-]+$/.test(r.id)) &&
@@ -41,17 +46,19 @@ const modelBoards = (() => {
   function ranked(rows, key, query = '') {
     const needle = normalize(query);
     const matches = (r) => [r.name, r.org, r.id, r.family, names[r.family]].some((v) => v && normalize(v).includes(needle));
-    const candidates = rows.map((r) => ({
+    const candidates = rows.filter((r) => key === 'writing' || !r.writingOnly).map((r) => ({
       ...r,
+      name: key === 'writing' && r.writingName ? r.writingName : r.name,
       family: familyOf(r),
       value: key === 'newest' ? (r.released ? Date.parse(r.released) : r.listed * 1000) : r[key],
     }));
     const ordered = candidates.filter((r) => Number.isFinite(r.value))
-      .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name));
+      .sort((a, b) => key === 'writing' ? a.writingRank - b.writingRank :
+        b.value - a.value || a.name.localeCompare(b.name));
     let rank = 0;
     ordered.forEach((r, i) => {
       if (r.value !== ordered[i - 1]?.value) rank = i + 1;
-      r.rank = rank;
+      r.rank = key === 'writing' ? r.writingRank : rank;
     });
     // Preserve global ranks when a family or model is selected.
     const found = (needle ? ordered.filter(matches) : ordered).slice(0, limit);
@@ -69,7 +76,7 @@ const modelBoards = (() => {
   }
 
   const score = (n, key) => !Number.isFinite(n) ? '—' :
-    key === 'long' ? n.toFixed(1) + '%' : key === 'overall' ? n.toFixed(2) : String(n);
+    key === 'long' ? n.toFixed(1) + '%' : ['overall', 'writing'].includes(key) ? n.toFixed(2) : String(n);
   function row(r, key, max, others) {
     const main =
       key === 'newest' ? day(r.value) + (r.released ? '' : '<small>上架</small>') : score(r.value, key);
@@ -77,9 +84,11 @@ const modelBoards = (() => {
     const meter = max > 0 && metrics.includes(key)
       ? `<span class="mb-meter"><i style="width:${100 * r.value / max}%"></i></span>` : '';
     return `<tr><td><span class="mb-rank${r.rank <= 3 ? ' podium' : ''}">${r.rank}</span></td>
-      <th scope="row">${identity(r)}${r.input != null ? '<small class="mb-mobile-price">' + prices + '</small>' : ''}</th>
+      <th scope="row">${identity(r)}${r.writingRank && key !== 'writing' ? '<small class="mb-mobile-writing">写文章 · 第 ' + r.writingRank + ' 名</small>' : ''}${r.input != null ? '<small class="mb-mobile-price">' + prices + '</small>' : ''}</th>
       <td class="mb-value">${main}${meter}</td>
-      ${others.map((k) => `<td>${score(r[k], k)}</td>`).join('')}
+      ${others.map((k) => k === 'writing' && r.writingRank
+        ? `<td><a href="#models/writing" title="${esc(r.writingName || r.name)}">第 ${r.writingRank} 名<small>${score(r.writing, k)} 分</small></a></td>`
+        : `<td>${score(r[k], k)}</td>`).join('')}
       <td>${prices}</td>
     </tr>`;
   }
@@ -91,15 +100,15 @@ const modelBoards = (() => {
     const { found, pending, max } = ranked(ok ? board.rows : [], key, query);
     const missing = pending.length === 1 ? esc(pending[0].name) : pending.length + ' 款模型';
     const reason = key === 'newest' ? '暂无发布日期或上架时间' : '暂无该项成绩';
-    const current = ok && board.status[['overall', 'long'].includes(key) ? key : 'api'];
+    const current = ok && board.status[['overall', 'writing', 'long'].includes(key) ? key : 'api'];
     const stale = !current?.updated || current.failed || Date.now() - Date.parse(current.updated) > DAY;
     const status = !current?.updated ? '等待采集' : (stale ? '上次成功 ' : '采集于 ') + stamp(current.updated);
     const others = metrics.filter((k) => k !== key);
     const tabs = Object.entries(boards).map(([k, [name]]) =>
       `<a href="#models/${k}"${k === key ? ' aria-current="page"' : ''}>${name}</a>`).join('');
     const filters = ['', ...families].map((s) => `<button data-model-filter="${s}" aria-pressed="${query === s}">${s || '全部'}</button>`).join('');
-    const timeInfo = ok ? [['overall', '综合'], ['long', '长任务'], ['api', 'UI、编程与报价']].map(([k, name]) =>
-      name + ' ' + stamp(board.status[k].updated) + (board.status[k].failed ? '（更新失败）' : '')).join(' · ') : '';
+    const timeInfo = ok ? [['overall', '综合'], ['long', '长任务'], ['writing', '写文章'], ['api', 'UI、编程与报价']].map(([k, name]) =>
+      name + ' ' + stamp(board.status[k]?.updated) + (board.status[k]?.failed ? '（更新失败）' : '')).join(' · ') : '';
     const warning = ok && Object.values(board.status).some((s) => s.failed || !s.updated || Date.now() - Date.parse(s.updated) > DAY);
     return `<section class="mb">
       <div class="mb-head"><h1>模型排行榜</h1>
@@ -107,11 +116,12 @@ const modelBoards = (() => {
       <div class="mb-card">
         <div class="mb-tabs" role="group" aria-label="切换榜单">${tabs}</div>
         <div class="mb-filters" role="group" aria-label="筛选模型系列">${filters}</div>
-        <div class="mb-info"><span>${link(url, source)} · 前 ${limit} 款　${description}</span>
+        <div class="mb-info"><span>${link(url, source)}${key === 'writing' && current?.published ? ' · ' + esc(current.published) : ''} · 前 ${limit} 款　${description}</span>
           <details><summary>数据说明${warning ? ' · 部分未更新' : ''}</summary>
             <p>计划每半小时同步。北京时间采集，评测机构各自更新。 ${timeInfo}</p>
             <p>综合分与长任务取自 ${link(epoch, 'Epoch AI')}（${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}），UI 与编程取自 ${link(router, 'OpenRouter')} 收录的 Design Arena 网页盲评和 Artificial Analysis 编程智能体指数。各列独立计分，不能直接相加。</p>
-            <p>仅匹配同厂商同名版本。每榜展示前 ${limit} 款。搜索和筛选从全部模型中取前 ${limit} 款，保留总名次。同分并列，缺测用 — 表示。模型名可链接到对应 API。</p>
+            <p>写文章采用 ${link('https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset', 'Arena 官方数据集')}（CC BY 4.0）的创意写作榜。按原榜名次展示各推理设置，分数保留两位小数。其他榜单列出同型号匹配到的最高写作名次。</p>
+            <p>仅匹配同厂商同名版本。每榜展示前 ${limit} 款。搜索和筛选从全部模型中取前 ${limit} 款，保留总名次。写作榜沿用原名次，其余榜单同分并列。缺测用 — 表示。模型名可链接到对应 API。</p>
             <p>报价为 OpenRouter 标准文本接口的美元标价，每百万 Token 计费。* 表示分档或分时定价，未计缓存、批量、工具等费用。实际账单以服务商为准。</p>
           </details></div>
         <div class="mb-unit">API 输入 / 输出 · 美元 / 百万 Token</div>
@@ -119,7 +129,7 @@ const modelBoards = (() => {
         ${found.length ? `<div class="mb-scroll" tabindex="0" role="region" aria-label="${label}排行，可横向滚动">
           <table aria-label="${label}排行榜"><thead><tr><th>排名</th><th>模型 / 厂商</th>
           <th class="mb-active">${title} ↓</th>
-          ${others.map((k) => `<th><a href="#models/${k}">${boards[k][1]}</a></th>`).join('')}
+          ${others.map((k) => `<th><a href="#models/${k}">${k === 'writing' ? '写文章' : boards[k][1]}</a></th>`).join('')}
           <th>API 输入 / 输出<small>美元 / 百万 Token</small></th></tr></thead>
           <tbody>${found.map((r) => row(r, key, max, others)).join('')}</tbody></table></div>`
           : pending.length ? `<p class="mb-empty">来源公布数据后，模型会自动参与排名。</p>`

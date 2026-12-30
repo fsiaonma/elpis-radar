@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { catalogRows, epochRows, modelSnapshot, updateModels } from '../lib/models.mjs';
+import { catalogRows, epochRows, modelSnapshot, updateModels, writingResults } from '../lib/models.mjs';
 
 const view = vm.runInNewContext(readFileSync('public/models.js', 'utf8') + '\nmodelBoards;');
 const entry = (i) => ({
@@ -68,7 +68,7 @@ test('each source retries independently and bad payloads never reset the last ob
   };
   const before = await updateModels({ now, fetchImpl });
   await updateModels({ now: now + 1000, previous: before, fetchImpl });
-  assert.equal(calls, 3);
+  assert.equal(calls, 4);
   const failed = await updateModels({
     now: now + 1800000, previous: before, fetchImpl: async (url) => {
       if (url.includes('openrouter')) return new Response(JSON.stringify({ data: models.map((m) => ({ ...m, benchmarks: {} })) }));
@@ -100,11 +100,11 @@ test('ties retain global ranks and missing scores are never ranked as zero', () 
   assert.equal(view.ranked(rows, 'newest').found[0].name, 'C Preview');
 });
 
-test('all five boards cap rows at 30, including after a family search', () => {
+test('all six boards cap rows at 30, including after a family search', () => {
   const rows = Array.from({ length: 65 }, (_, i) => ({
-    name: (i % 2 ? 'Alpha' : 'Beta') + i, overall: i, code: i, ui: i, long: i, listed: i + 1,
+    name: (i % 2 ? 'Alpha' : 'Beta') + i, overall: i, code: i, ui: i, writing: i, writingRank: 65 - i, long: i, listed: i + 1,
   }));
-  for (const key of ['overall', 'ui', 'code', 'long', 'newest']) {
+  for (const key of ['overall', 'ui', 'code', 'writing', 'long', 'newest']) {
     const { found } = view.ranked(rows, key);
     assert.equal(found.length, 30);
     assert.equal(found[0].name, 'Beta64');
@@ -120,13 +120,53 @@ test('no standalone price tab or load-more control, with inline rates and a miss
     esc: String, stamp: String, DAY: 86400000,
   });
   const rows = Array.from({ length: 32 }, (_, i) => ({
-    name: 'Model ' + i, org: 'Example', overall: i, input: 1, output: 2,
+    name: 'Model ' + i, org: 'Example', overall: i, input: 1, output: 2, writing: 1300, writingRank: i + 1,
   }));
   const status = { updated: null };
   const board = { rows, status: { overall: status, long: status, api: status } };
   const html = ui.render(board, 'overall', '');
   assert.equal(html.match(/<tr><td>/g).length, 30);
   assert.doesNotMatch(html, /#models\/(price|input|output)|data-more-models/);
+  assert.match(html, /href="#models\/writing">写文章/);
+  assert.match(html, /第 32 名<small>1300.00 分/);
   assert.match(html, /\$1\.00 \/ \$2\.00/);
   assert.match(ui.render(board, 'long', 'Model 31'), /Model 31暂无该项成绩/);
+});
+
+test('Arena ranks keep separate configurations, version suffixes, original order and publication date', () => {
+  const item = (model_name, rank) => ({
+    model_name, organization: 'example', rank, rating: 1444.42 - Number(rank) / 1000,
+    category: 'creative_writing', leaderboard_publish_date: '2026-01-02',
+  });
+  const writing = writingResults([
+    item('Test-1', 2n), item('Test-1 (High)', 1n), item('Test-1 Preview (High)', 3n),
+    { ...item('Test-2', 1n), category: 'overall' },
+  ]);
+  const board = modelSnapshot({ writing, api: { rows: catalog([entry(1), entry(2)]) } });
+  assert.equal(board.status.writing.published, '2026-01-02');
+  assert.equal(board.rows[0].writingRank, 1);
+  assert.equal(board.rows[1].writing, undefined);
+  assert.ok(view.valid(board));
+  const results = view.ranked(board.rows, 'writing').found;
+  assert.deepEqual(Array.from(results, (r) => r.name), ['Test-1 (High)', 'Test-1', 'Test-1 Preview (High)']);
+  assert.equal(results[0].input, 0.015);
+  assert.equal(results[2].input, undefined);
+  assert.equal(view.ranked(board.rows, 'newest').found.length, 2);
+  assert.throws(() => writingResults([item('Test', 2n)]), /Incomplete/);
+  assert.throws(() => writingResults([item('Test', 1n), { ...item('Test 2', 2n), rating: null }]), /Invalid/);
+});
+
+test('damaged Parquet preserves the last successful writing board without affecting the other sources', async () => {
+  const now = Date.parse('2026-01-03T00:00:00Z');
+  const recent = { checked: new Date(now).toISOString() };
+  const writing = { rows: [{ name: 'Test', org: 'Example', writingRank: 1, writing: 1234 }], updated: '2026-01-01T00:00:00Z' };
+  const urls = [];
+  const next = await updateModels({ previous: { api: recent, overall: recent, long: recent, writing }, now,
+    fetchImpl: async (url) => { urls.push(url); return new Response('bad file'); },
+  });
+  assert.equal(urls.length, 1);
+  assert.match(urls[0], /text_style_control/);
+  assert.equal(next.writing.failed, true);
+  assert.deepEqual(next.writing.rows, writing.rows);
+  assert.equal(next.writing.updated, writing.updated);
 });

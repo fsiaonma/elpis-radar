@@ -56,9 +56,9 @@ Topic Agent 的研究与采集在同一条工作流中运行，步骤顺序是�
 
 ## 模型排行
 
-每个半小时的首轮资讯采集并行读取 [Epoch AI ECI](https://epoch.ai/eci) 的两份 CSV 和 [OpenRouter Models API](https://openrouter.ai/api/v1/models)，无需模型密钥。上游自行决定发布评测的时间。CI 摘要列出五项覆盖量，网页「数据说明」列出各来源上次成功时间。来源故障、重复 ID 或某项数据量骤降至上次的一半以下时，保留该来源上一份数据，下一时段重试。
+每个半小时的首轮资讯采集并行读取 [Epoch AI ECI](https://epoch.ai/eci) 的两份 CSV、[Arena 官方公开数据集](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) 和 [OpenRouter Models API](https://openrouter.ai/api/v1/models)，无需模型密钥。上游自行决定发布评测的时间。CI 摘要列出六项覆盖量，网页「数据说明」列出各来源上次成功时间。来源故障、重复 ID 或某项数据量骤降至上次的一半以下时，保留该来源上一份数据，下一时段重试。
 
-`radar-data` 归档保存 `cache.json` 的 `models` 字段。旧归档或首次离线构建从 [models-seed.json](data/models-seed.json) 启动。此文件由 [updateModels](lib/models.mjs) 提取公开字段、换算单价并四舍五入，时间为实际采集时间。Epoch AI 的 ECI 和 MirrorCode 数据按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名使用。Design Arena 和 Artificial Analysis 的分数来自 OpenRouter 目录。离线发布不发起新请求。
+`radar-data` 归档保存 `cache.json` 的 `models` 字段。旧归档或首次离线构建从 [models-seed.json](data/models-seed.json) 启动。此文件由 [updateModels](lib/models.mjs) 提取公开字段、换算单价并四舍五入，时间为实际采集时间。Epoch AI 的 ECI 和 MirrorCode 数据按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名使用。写文章取自 Arena（CC BY 4.0）的 text_style_control/latest，仅提取 creative_writing 分类，保留原榜名次和发布日期，按厂商和型号关联。Design Arena 和 Artificial Analysis 的分数来自 OpenRouter 目录。离线发布不发起新请求。
 
 ## 本地验证
 

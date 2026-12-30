@@ -228,8 +228,8 @@ export async function makePages({
   const issue = state.daily[0];
   const chart = state.trending;
   const board = state.models;
-  const modelNote = board ? ['overall', 'ui', 'code', 'long', 'input']
-    .map((key, i) => ['综合', 'UI', '编程', '长任务', 'API 报价'][i] + ' ' +
+  const modelNote = board ? ['overall', 'ui', 'code', 'writing', 'long', 'input']
+    .map((key, i) => ['综合', 'UI', '编程', '写文章', '长任务', 'API 报价'][i] + ' ' +
       board.rows.filter((r) => Number.isFinite(r[key])).length).join(' · ') : '暂无记录';
   const message =
     '本轮采集 ' +
