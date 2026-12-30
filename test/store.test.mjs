@@ -210,3 +210,26 @@ test('upgrade the current legacy edition exactly once, keep its original stories
   assert.deepEqual(next.daily[0].stories, first.daily[0].stories);
   assert.equal(calls, 1);
 });
+
+test('invalid rows cannot refresh or overwrite the last valid feed', async (t) => {
+  const options = await workspace(t);
+  const previous = await build({ ...options, collector: fixture([item]) });
+  const rejected = [
+    { ...item, title: '  ' },
+    { ...item, sourceId: 'unknown' },
+    { ...item, url: 'javascript:alert(1)' },
+    { ...item, publishedAt: '2027-12-01' },
+  ];
+  for (const collector of [fixture(rejected), fixture([item], false)]) {
+    const failed = await build({ ...options, now: instant + 3600000, collector });
+    assert.equal(failed.lastSuccess, previous.lastSuccess);
+    assert.equal(failed.received, 0);
+    assert.deepEqual(failed.items.map((i) => [i.id, i.title]), previous.items.map((i) => [i.id, i.title]));
+    assert.deepEqual(failed.daily, previous.daily);
+  }
+  const next = { ...item, url: 'https://example.test/next', title: '新版服务上线' };
+  const mixed = await build({ ...options, now: instant + 5400000, collector: fixture([next, ...rejected]) });
+  assert.equal(mixed.received, 1);
+  assert.equal(mixed.lastSuccess, new Date(instant + 5400000).toISOString());
+  assert.deepEqual(mixed.items.map((i) => i.title).sort(), [item.title, next.title].sort());
+});
