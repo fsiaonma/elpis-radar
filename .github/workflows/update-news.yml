@@ -8,6 +8,11 @@ on:
     - cron: '0 * * * *'
     - cron: '30 * * * *'
   workflow_dispatch:
+    inputs:
+      without_models:
+        description: Refresh public feeds without providing model credentials
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -55,8 +60,13 @@ jobs:
       - name: Rebuild static site from the last successful archives
         if: steps.window.outputs.mode == 'offline'
         run: node scripts/pages.mjs --offline
+      - name: Recover public feeds without model credentials
+        if: steps.window.outputs.mode == 'collect' && inputs.without_models == true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/pages.mjs
       - name: Collect news, update hourly GitHub trends and publish a daily digest after 08:00 Beijing time
-        if: steps.window.outputs.mode == 'collect'
+        if: steps.window.outputs.mode == 'collect' && inputs.without_models != true
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RADAR_DAILY_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}

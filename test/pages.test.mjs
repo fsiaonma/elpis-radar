@@ -298,3 +298,15 @@ test('both artifact upload and Pages deployment require an explicit publish deci
   assert.match(workflow, /Package static files only\s+if: steps\.window\.outputs\.mode == 'collect' \|\| steps\.window\.outputs\.mode == 'offline'/);
   assert.match(workflow, /needs: collect\s+if: needs\.collect\.outputs\.mode == 'collect' \|\| needs\.collect\.outputs\.mode == 'offline'/);
 });
+
+test('manual feed recovery uses the same window without exposing model keys or adding a timer', async () => {
+  const workflow = await readFile('.github/workflows/update-news.yml', 'utf8');
+  assert.match(workflow, /workflow_dispatch:\s+inputs:\s+without_models:[\s\S]*type: boolean\s+default: false/);
+  assert.deepEqual([...workflow.matchAll(/- cron: '([^']+)'/g)].map((m) => m[1]), ['0 * * * *', '30 * * * *']);
+  const collect = workflow.split('      - name: ').filter((s) => /run: node scripts\/pages\.mjs\s*$/.test(s));
+  assert.equal(collect.length, 2);
+  const recovery = collect.find((step) => step.includes('inputs.without_models == true'));
+  assert.match(recovery, /if: steps.window.outputs.mode == 'collect' && inputs.without_models == true/);
+  assert.doesNotMatch(recovery, /secrets\.|API_KEY/);
+  assert.match(collect.find((s) => s.includes('secrets.')), /if: steps.window.outputs.mode == 'collect' && inputs.without_models != true/);
+});
