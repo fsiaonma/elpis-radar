@@ -16,8 +16,8 @@
   "date": "2026-12-31",
   "modules": {
    "edit": {
-    "input": 6458,
-    "output": 3201,
+    "input": 7752,
+    "output": 3265,
     "reserved": 0
    },
    "article": {
