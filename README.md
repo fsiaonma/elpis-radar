@@ -62,7 +62,7 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 ## Features
 
 - **Today's picks.** Published every day at 08:00 Beijing time in three parts of 5 items each: industry hot list (heat on Zhihu, Baidu, Toutiao, Juejin, V2EX and Hacker News plus outlet count over the last 24 hours, refreshed hourly), GitHub hot list (the day's Trending chart, AI projects first), and models and engineering practice (ranked by the editor). The engineering list looks back 48 hours. Both news lists skip what earlier issues told, and take at most 2 items per source in a part. 30 issues are kept and each can be downloaded as Markdown.
-- **Latest news.** Shows only what is worth reading by default, grouped by date and kind (release, model, practice, opinion, industry, hiring). Titles and summaries are in Chinese, and several outlets covering one event become one entry with the number of outlets. "All" shows the rest. Paper listings, per-commit builds and patch releases appear only in search and on source pages.
+- **More news.** Shows only what is worth reading by default, grouped by date and kind (release, model, practice, opinion, industry, hiring). Titles and summaries are in Chinese, and several outlets covering one event become one entry with the number of outlets. "All" shows the rest. Paper listings, per-commit builds and patch releases appear only in search and on source pages.
 - **Job trends.** The current conclusions of the long-running topic "programmer careers in the AI era", with confidence, supporting and opposing evidence, and the full record of how the judgment changed.
 - **Programmer job trends.** Open roles at 8 overseas and 6 Chinese companies sorted into seven directions, the Indeed Hiring Lab software development index, and per-role advice.
 - **[Model rankings](https://fsiaonma.github.io/elpis-radar/#models).** Compare the [Epoch AI Capabilities Index](https://epoch.ai/eci), Design Arena website preferences, Artificial Analysis coding agent scores, [Arena creative writing](https://arena.ai/leaderboard/chat/text/creative-writing) preferences, and [MirrorCode](https://epoch.ai/benchmarks/mirrorcode) long-running software tasks. The [OpenRouter catalog](https://openrouter.ai/api/v1/models) supplies design and coding scores and standard text API prices in USD per million tokens. The writing board keeps each reasoning setting and its official rank. Other boards show the best matched writing rank. Missing results remain unranked. Each board shows the top 30 with input and output prices alongside. Searches cover the full catalog and return up to 30 results with their original ranks. New models appear as the sources list them.
@@ -75,6 +75,7 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 | Today's picks | Open source trending |
 |:---:|:---:|
 | [![Today's picks](docs/screenshots/daily.jpg)](https://fsiaonma.github.io/elpis-radar/#daily) | [![Open source trending](docs/screenshots/trending.jpg)](https://fsiaonma.github.io/elpis-radar/#trending) |
+| [More news](https://fsiaonma.github.io/elpis-radar/#home) | What the editor found worth reading, grouped by date and kind, with a switch to everything |
 
 ## Live Site
 
@@ -83,7 +84,6 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 | Page | What it shows |
 |---|---|
 | [Today's picks](https://fsiaonma.github.io/elpis-radar/#daily) | The daily digest and past issues |
-| [Latest news](https://fsiaonma.github.io/elpis-radar/#home) | What the editor found worth reading, grouped by date and kind, with a switch to everything |
 | [Job trends](https://fsiaonma.github.io/elpis-radar/#career) | The career topic's conclusions and evidence, with hiring data and per-role advice |
 | [Open source trending](https://fsiaonma.github.io/elpis-radar/#trending) | The hourly GitHub Trending record |
 | [Cognition snapshot](https://fsiaonma.github.io/elpis-radar/cognition.json) · [Markdown index](https://fsiaonma.github.io/elpis-radar/news/index.md) | The same results as JSON and Markdown |

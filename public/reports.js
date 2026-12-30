@@ -316,7 +316,7 @@ const reports = (() => {
     if (!issue)
       return editions.length
         ? blank('这期精选未收录', '这里可以回看最近 30 期精选。', '#daily', '阅读最新一期')
-        : blank('今日精选', '暂时没有已发布的精选，先浏览最新资讯。', '#home', '查看资讯');
+        : blank('今日精选', '暂时没有已发布的精选。', '#home', '查看更多资讯');
     const { date: day, stories } = issue;
     const releases = (Array.isArray(issue.releases) ? issue.releases : []).filter(
       (r) => r && typeof r.title === 'string' && urlOK(r.url),

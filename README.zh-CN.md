@@ -41,7 +41,7 @@ npm run verify:business
 
 AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发者，尤其是正在转向 AI 应用开发的程序员。
 
-它每小时采集 60 个来源的资讯。一位 AI 编辑逐条判断每条资讯对转向 AI 的程序员有没有用，最新资讯默认只显示值得看的，今日精选也从中选出。这些资讯同时是研究的原料：长期议题由 Topic Agent 负责，它读新资讯、核对原文、和自己已有的判断对比，只在证据足够时更新认知，并把每次变化连同证据记录下来。
+它每小时采集 60 个来源的资讯。一位 AI 编辑逐条判断每条资讯对转向 AI 的程序员有没有用，「更多资讯」默认只显示值得看的，今日精选也从中选出。这些资讯同时是研究的原料：长期议题由 Topic Agent 负责，它读新资讯、核对原文、和自己已有的判断对比，只在证据足够时更新认知，并把每次变化连同证据记录下来。
 
 整套系统只用 GitHub：Actions 定时运行，认知状态存在仓库的 `radar-cognition` 分支，Pages 发布静态站，Secrets 保管模型密钥。没有服务器和数据库。
 
@@ -60,7 +60,7 @@ AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发
 ## 功能
 
 - **今日精选。** 每天北京时间 08:00 出刊。分三栏，每栏 5 条：行业热榜（最近 24 小时按知乎、百度、今日头条、掘金、V2EX、Hacker News 热度和报道家数排序，每小时更新，只收编辑判断与 AI 开发有关的内容）、GitHub 热榜（当天 Trending 日榜，AI 项目优先）、模型与工程实践（按编辑判断排序）。模型与工程实践回看 48 小时；往期已选的不再重复，同一来源每栏最多 2 条。保留 30 期，每期可下载 Markdown。
-- **最新资讯。** 默认只显示值得看的内容，按日期和类型（发布、模型、实践、观点、行业、招聘）分组，标题和摘要统一为中文，多家报道同一件事时合并成一条并标出家数。点「全部」可以看到其余内容。论文列表、逐提交构建和补丁版本只在搜索和来源页里出现。
+- **更多资讯。** 默认只显示值得看的内容，按日期和类型（发布、模型、实践、观点、行业、招聘）分组，标题和摘要统一为中文，多家报道同一件事时合并成一条并标出家数。点「全部」可以看到其余内容。论文列表、逐提交构建和补丁版本只在搜索和来源页里出现。
 - **就业趋势。** 长期议题「AI 时代程序员的职业出路」的当前结论、置信度、正反两面的证据，以及判断变化的完整记录。
 - **程序员就业趋势。** 8 家海外公司和 6 家国内公司的在招职位按七类方向归类，加上 Indeed Hiring Lab 的软件开发招聘指数和分岗建议。
 - **[模型排行](https://fsiaonma.github.io/elpis-radar/#models)。** 分榜查看综合能力、UI 美感、编程、写文章、长任务和新模型。每榜展示前 30 款，搜索和筛选从全部模型中取前 30 款并保留总名次。综合分用 [Epoch AI ECI](https://epoch.ai/eci)，长任务用 [MirrorCode](https://epoch.ai/benchmarks/mirrorcode) 的完整软件复现成功率。写文章采用 [Arena 创意写作盲评](https://arena.ai/leaderboard/chat/text/creative-writing) 的风格校正排名，同一型号的不同推理设置独立参榜，其他榜单显示匹配到的最高写作名次。网页设计偏好分、编程智能体指数和标准文本 API 价格取自 [OpenRouter](https://openrouter.ai/api/v1/models)。各榜随行列出输入、输出单价，按每百万 Token 计美元。新模型随来源收录，缺测项不参与排名。
@@ -72,6 +72,7 @@ AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发
 | 今日精选 | 开源热榜 |
 |:---:|:---:|
 | [![今日精选](docs/screenshots/daily.jpg)](https://fsiaonma.github.io/elpis-radar/#daily) | [![开源热榜](docs/screenshots/trending.jpg)](https://fsiaonma.github.io/elpis-radar/#trending) |
+| [更多资讯](https://fsiaonma.github.io/elpis-radar/#home) | 编辑判断值得看的资讯，按日期和类型分组，可切换到全部 |
 
 ## 在线站点
 
@@ -80,7 +81,6 @@ AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发
 | 页面 | 内容 |
 |---|---|
 | [今日精选](https://fsiaonma.github.io/elpis-radar/#daily) | 每日精选和往期 |
-| [最新资讯](https://fsiaonma.github.io/elpis-radar/#home) | 编辑判断值得看的资讯，按日期和类型分组，可切换到全部 |
 | [就业趋势](https://fsiaonma.github.io/elpis-radar/#career) | 职业议题的结论与证据，含招聘数据和分岗建议 |
 | [开源热榜](https://fsiaonma.github.io/elpis-radar/#trending) | 每小时的 GitHub Trending 记录 |
 | [认知快照](https://fsiaonma.github.io/elpis-radar/cognition.json) · [Markdown 索引](https://fsiaonma.github.io/elpis-radar/news/index.md) | 同一份结果的 JSON 和 Markdown |
@@ -247,7 +247,7 @@ GitHub Actions 计划在每小时整点和半点运行。先采集并去重，�
 3. 可选：新建仓库密钥 `DASHSCOPE_API_KEY`（百炼北京地域），启用编辑判断、日报解读和议题研究。研究要换用其他服务时，设置密钥 `RADAR_RESEARCH_API_KEY` 以及变量 `RADAR_RESEARCH_BASE_URL` 和 `RADAR_RESEARCH_MODEL`。
 4. 在 **Actions → AI Radar** 查看首次运行。站点地址通常是 `https://OWNER.github.io/REPO/`。
 
-没有密钥也能采集并发布就业图表和按推荐分选出的基础日报（没有编辑判断时，最新资讯显示全部内容），并展示随项目提供的 `data/cognition-seed` 中的认知。公开仓库意味着网站、源码、资讯归档和认知状态均可公开访问。
+没有密钥也能采集并发布就业图表和按推荐分选出的基础日报（没有编辑判断时，「更多资讯」显示全部内容），并展示随项目提供的 `data/cognition-seed` 中的认知。公开仓库意味着网站、源码、资讯归档和认知状态均可公开访问。
 
 ## 可靠性与安全
 

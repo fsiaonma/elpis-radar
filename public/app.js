@@ -678,7 +678,7 @@ function screen() {
         ? reports.trending()
         : route === 'sources'
             ? sources()
-            : (h ? '<div class="sectiontitle"><h1>最新资讯</h1>' + sync + '</div>' : '') +
+            : (h ? '<div class="sectiontitle"><h1>更多资讯</h1>' + sync + '</div>' : '') +
               changes +
               '<div class="layout">' +
               feed() +
