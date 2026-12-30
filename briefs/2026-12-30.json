@@ -1,0 +1,97 @@
+{
+ "date": "2026-12-30",
+ "format": 3,
+ "generatedAt": "2026-12-30T02:07:19.224Z",
+ "since": "2026-12-29T02:07:19.224Z",
+ "mode": "agent",
+ "revision": 1,
+ "headline": "工程师价值重心转向架构与验证",
+ "summary": "研究确认工程师的核心价值正从写代码转向需求定义、规格撰写、架构设计、评审和结果判断，编码Agent已接管多步实现与样板工作。该结论得到InfoQ中文对腾讯、Anthropic等企业的交叉验证。但Agent产出的语义正确性与约束遵守仍不可信，可信交付尚未达成，相关能力边界尚无量化证据。",
+ "sections": {
+  "changes": [],
+  "validated": [
+   {
+    "text": "判断「编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。」得到新的佐证。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V12",
+      "evidence": [
+       "E4ba32669a8"
+      ]
+     }
+    ]
+   }
+  ],
+  "revisit": [],
+  "disputes": [],
+  "career": [
+   {
+    "text": "如果工程师的价值重心持续转向架构设计与规格撰写，那么主动参与系统抽象层定义、编写可测试契约而非仅实现逻辑，将更可能提升长期职业适应性。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V12",
+      "evidence": [
+       "E4ba32669a8"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "如果评审与结果判断成为关键能力，那么培养对AI输出的偏差识别、约束合规性检查及失败归因能力，将比单纯提升编码速度更具区分度。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V12",
+      "evidence": [
+       "E4ba32669a8"
+      ]
+     }
+    ]
+   }
+  ],
+  "live": [
+   {
+    "text": "企业AI培训后，员工主动发起AI改进提案的数量、类型与成功率是否构成可衡量的职业能力新指标？",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "question",
+      "id": "Q12",
+      "evidence": []
+     }
+    ]
+   },
+   {
+    "text": "外包/驻场类工程师在AI工具使用率、自主开发意愿与组织支持度上，是否显著区别于正式员工？这会影响AI时代技术能力分布的公平性判断吗？",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "question",
+      "id": "Q13",
+      "evidence": []
+     }
+    ]
+   }
+  ]
+ },
+ "stats": {
+  "runs": 1,
+  "updated": 1,
+  "noUpdate": 0
+ },
+ "usage": {
+  "inputTokens": 1072,
+  "outputTokens": 515,
+  "totalTokens": 1587
+ }
+}

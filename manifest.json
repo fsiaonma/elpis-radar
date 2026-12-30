@@ -7,6 +7,7 @@
  },
  "updatedAt": "2026-12-29T12:58:38.606Z",
  "briefs": [
+  "2026-12-30",
   "2026-12-29",
   "2026-12-28",
   "2026-12-27"
@@ -15,18 +16,23 @@
   "date": "2026-12-30",
   "modules": {
    "edit": {
-    "input": 4901,
-    "output": 1542,
+    "input": 7551,
+    "output": 2716,
     "reserved": 0
    },
    "daily": {
-    "input": 5697,
-    "output": 1093,
+    "input": 11816,
+    "output": 2207,
     "reserved": 0
    },
    "article": {
-    "input": 1275,
-    "output": 290,
+    "input": 75577,
+    "output": 23666,
+    "reserved": 0
+   },
+   "brief": {
+    "input": 1072,
+    "output": 515,
     "reserved": 0
    }
   }
