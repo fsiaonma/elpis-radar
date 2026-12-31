@@ -1,0 +1,73 @@
+{
+ "date": "2026-12-31",
+ "format": 3,
+ "generatedAt": "2026-12-31T00:15:19.847Z",
+ "since": "2026-12-30T00:15:19.847Z",
+ "mode": "agent",
+ "revision": 1,
+ "headline": "FDE成为可交付的闭环工程角色",
+ "summary": "研究确认FDE不再只是抽象概念，而是包含七个明确动作、已在多个行业真实项目中闭环运行的可交付角色。这一变化基于对工程师价值重心转移和Agent工程问题域具象化的双重验证。但FDE在不同用工形态下的实践差异及组织层面的AI改进落地效果，目前仍缺乏实证数据。",
+ "sections": {
+  "changes": [
+   {
+    "text": "FDE的工作模式被确认为包含‘选对目标、重设流程、理清数据、明确解法、搭工作栈、校准 AI、业务飞轮’七个动作的闭环，强调持续迭代而非一次性交付。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "fact",
+      "id": "F7",
+      "evidence": [
+       "Ecb4af9b6cc"
+      ]
+     }
+    ]
+   }
+  ],
+  "validated": [
+   {
+    "text": "判断「编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。」得到新的佐证。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V13",
+      "evidence": [
+       "E6000c1d30d",
+       "Ecb4af9b6cc"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "判断「围绕 Agent 的约束、评测与集成的工程实践正在形成专门的工程问题域」已收窄为「FDE 工作闭环本身即构成 AI 时代新型工程问题域」，该结论获得新佐证。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V14",
+      "evidence": [
+       "Ecb4af9b6cc"
+      ]
+     }
+    ]
+   }
+  ],
+  "revisit": [],
+  "disputes": [],
+  "career": [],
+  "live": []
+ },
+ "stats": {
+  "runs": 1,
+  "updated": 1,
+  "noUpdate": 0
+ },
+ "usage": {
+  "inputTokens": 1340,
+  "outputTokens": 625,
+  "totalTokens": 1965
+ }
+}
