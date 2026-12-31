@@ -243,7 +243,7 @@ Both limits apply before each request. A module cannot spend another module's un
 
 [Deployment guide (Chinese)](DEPLOY.md) · [Workflow](.github/workflows/update-news.yml)
 
-GitHub Actions is scheduled on the hour and the half hour. It collects and deduplicates news and saves changes to the `radar-data` branch. Research is then triggered by relevant new items, human input or the Monday review, and its result is saved to the `radar-cognition` branch. The static site is published only after every check passes. Scheduled runs can be delayed.
+One GitHub Actions schedule checks at minutes 7, 22, 37 and 52 of each hour. The second check in each UTC half-hour can pick up a missed collection. If the archive already shows a success for the current window, the run skips installation, collection, research and publication. When due, the workflow collects and deduplicates news and saves changes to the `radar-data` branch. Research is then triggered by relevant new items, human input or the Monday review, and its result is saved to the `radar-cognition` branch. The static site is published only after every check passes. Scheduled runs can be delayed.
 
 To run your own copy:
 

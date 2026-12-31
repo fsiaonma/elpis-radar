@@ -240,7 +240,7 @@ flowchart LR
 
 [部署与验证指南](DEPLOY.md) · [GitHub Actions 工作流](.github/workflows/update-news.yml)
 
-GitHub Actions 计划在每小时整点和半点运行。先采集并去重，把变化保存到 `radar-data` 分支；随后按相关重要新资讯、人工输入或周一复查触发研究，结果保存到 `radar-cognition` 分支；全部校验通过后才发布静态站。定时运行可能延迟。
+GitHub Actions 只设一条计划，每小时第 7、22、37、52 分检查。每个半小时有两次机会，首轮漏触发或采集失败时可在第二次补上。当窗已有成功归档就跳过安装、采集、研究和发布。需要更新时先采集并去重，把变化保存到 `radar-data` 分支；随后按相关重要新资讯、人工输入或周一复查触发研究，结果保存到 `radar-cognition` 分支；全部校验通过后才发布静态站。定时运行可能延迟。
 
 部署自己的一份：
 

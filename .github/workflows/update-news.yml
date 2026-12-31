@@ -1,12 +1,10 @@
 name: AI Radar
-run-name: "AI Radar · ${{ github.event_name }} · collect, research and publish"
+run-name: "AI Radar · ${{ github.event_name }} · check the current half-hour"
 
 on:
   schedule:
-    # Hourly project observation, with the second news run available for retries.
-    # The first successful run after 00:00 UTC also creates the Beijing morning digest.
-    - cron: '0 * * * *'
-    - cron: '30 * * * *'
+    # One scheduler, two opportunities per UTC half-hour. The archive decides whether work is due.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       without_models:
@@ -41,14 +39,8 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - name: Install dependencies from the npm lockfile
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Test parsers, deduplication, snapshots and the cognition gates
-        run: npm test
       - name: Restore the last successful archive
         run: node scripts/archive.mjs restore
-      - name: Restore what each Topic Agent concluded in earlier runs
-        run: node scripts/cognition-archive.mjs restore
       - name: Reject bad archives and skip a completed half-hour
         id: window
         env:
@@ -56,6 +48,15 @@ jobs:
         run: |
           node scripts/archive.mjs decide >> "$GITHUB_OUTPUT"
           echo "RADAR_SOURCE_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Install dependencies from the npm lockfile
+        if: steps.window.outputs.mode == 'collect' || steps.window.outputs.mode == 'offline'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test parsers, deduplication, snapshots and the cognition gates
+        if: steps.window.outputs.mode == 'collect' || steps.window.outputs.mode == 'offline'
+        run: npm test
+      - name: Restore what each Topic Agent concluded in earlier runs
+        if: steps.window.outputs.mode == 'collect' || steps.window.outputs.mode == 'offline'
+        run: node scripts/cognition-archive.mjs restore
       # For a static-only release, rebuild from restored archives without collection or model credentials.
       - name: Rebuild static site from the last successful archives
         if: steps.window.outputs.mode == 'offline'

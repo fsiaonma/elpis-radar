@@ -302,13 +302,60 @@ test('both artifact upload and Pages deployment require an explicit publish deci
 test('manual feed recovery uses the same window without exposing model keys or adding a timer', async () => {
   const workflow = await readFile('.github/workflows/update-news.yml', 'utf8');
   assert.match(workflow, /workflow_dispatch:\s+inputs:\s+without_models:[\s\S]*type: boolean\s+default: false/);
-  assert.deepEqual([...workflow.matchAll(/- cron: '([^']+)'/g)].map((m) => m[1]), ['0 * * * *', '30 * * * *']);
   const collect = workflow.split('      - name: ').filter((s) => /run: node scripts\/pages\.mjs\s*$/.test(s));
   assert.equal(collect.length, 2);
   const recovery = collect.find((step) => step.includes('inputs.without_models == true'));
   assert.match(recovery, /if: steps.window.outputs.mode == 'collect' && inputs.without_models == true/);
   assert.doesNotMatch(recovery, /secrets\.|API_KEY/);
   assert.match(collect.find((s) => s.includes('secrets.')), /if: steps.window.outputs.mode == 'collect' && inputs.without_models != true/);
+});
+
+test('only one clock checks twice per window, with no install or publication on a completed slot', async () => {
+  const dir = '.github/workflows';
+  const workflows = await Promise.all((await readdir(dir)).filter(f => /\.ya?ml$/.test(f))
+    .map(f => readFile(join(dir, f), 'utf8')));
+  const workflow = await readFile(join(dir, 'update-news.yml'), 'utf8');
+  const crons = workflows.flatMap(text => [...text.matchAll(/^\s*-\s*cron:\s*['"]?([^'"\n]+)/gm)].map(m => m[1]));
+  assert.deepEqual(crons, ['7,22,37,52 * * * *']);
+  assert.match(workflow, /concurrency:\s+group: radar-pages\s+cancel-in-progress: false/);
+  const steps = workflow.split('      - name: ').slice(1);
+  const restore = steps.findIndex(s => s.includes('node scripts/archive.mjs restore'));
+  const decide = steps.findIndex(s => s.includes('node scripts/archive.mjs decide'));
+  assert.ok(restore >= 0 && decide > restore);
+  for (const command of ['npm ci ', 'npm test', 'node scripts/cognition-archive.mjs restore']) {
+    const index = steps.findIndex(s => s.includes(command));
+    assert.ok(index > decide, command);
+    assert.match(steps[index], /if: steps\.window\.outputs\.mode == 'collect' \|\| steps\.window\.outputs\.mode == 'offline'/);
+  }
+  for (const command of ['node scripts/archive.mjs save', 'node scripts/cognition-archive.mjs save']) {
+    const step = steps.find(s => s.includes(command));
+    assert.match(step, /if: steps\.window\.outputs\.mode == 'collect'\s+run:/);
+  }
+});
+
+test('a missed or failed check can recover, a delayed duplicate cannot repeat a successful slot', async t => {
+  const { publication } = await import('../scripts/archive.mjs');
+  const create = await fixture(t);
+  const { runner, dir } = await create('cadence');
+  await mkdir(dir);
+  const file = join(dir, 'cache.json');
+  const at = minutes => clock + minutes * 60000;
+  const save = minutes => writeFile(file, JSON.stringify({
+    lastSuccess: new Date(at(minutes)).toISOString(), items: [{ id: 1 }], status: [{ ok: true }],
+  }));
+  await save(-8);
+  // No archive advance if the first check is never delivered or collection fails.
+  assert.equal(publication(runner, at(7)), 'collect');
+  assert.equal(publication(runner, at(22)), 'collect');
+  await save(22);
+  assert.equal(publication(runner, at(29)), 'skip');
+  // A delayed run actually collected at :31. Both later checks now belong to its slot.
+  assert.equal(publication(runner, at(31)), 'collect');
+  await save(31);
+  assert.equal(publication(runner, at(37)), 'skip');
+  assert.equal(publication(runner, at(52)), 'skip');
+  assert.equal(publication(runner, at(52), true), 'offline');
+  assert.equal(publication(runner, at(67)), 'collect');
 });
 
 test('Pages operator guides agree with the active meter and its module limits', async () => {
