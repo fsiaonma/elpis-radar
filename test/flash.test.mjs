@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { classify, collectFlash, listings, posts, resets } from '../lib/flash.mjs';
+import { builders, classify, collectFlash, listings, posts, resets } from '../lib/flash.mjs';
 import { runFlash } from '../scripts/flash.mjs';
 
 const now = Date.parse('2026-05-02T10:00:00Z');
@@ -34,6 +34,18 @@ test('public timelines require both an allowed account and the matching X post l
   assert.match(rows[0].text, /First line/);
   assert.throws(() => posts(raw, { other: 'Other' }));
   assert.throws(() => resets(resetFeed({ ...event, id: '0' })));
+});
+
+test('independent X feed checks account and post ID before matching an RSS event', () => {
+  const tweet = { id, url, createdAt: ts, text: 'Example post' };
+  const raw = JSON.stringify({ generatedAt: ts, x: [
+    { handle: 'example_user', tweets: [tweet, { ...tweet, id: '1' }] },
+    { handle: 'other', tweets: [tweet] },
+  ] });
+  const result = builders(raw, { example_user: 'Example' });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, 'x-' + id);
+  assert.deepEqual(builders(raw, { other: 'Other' }), []);
 });
 
 test('recognises five event types, does not promote a simple model mention', () => {

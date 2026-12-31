@@ -63,7 +63,7 @@ export async function runFlash(mode, dir = process.cwd(), collect = collectFlash
   } else throw new Error('未知快讯模式');
   const { sources, items, checkedAt } = result.snapshot;
   console.log(checkedAt, items.length + ' 条快讯');
-  for (const source of sources) console.log((source.ok ? 'OK ' : '::warning::未响应 ') + source.name);
+  for (const s of sources) console.log(s.ok ? 'OK ' + s.name : '::warning::' + s.name + ' · ' + s.reason);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await runFlash(process.argv[2]);
