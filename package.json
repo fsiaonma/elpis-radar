@@ -12,6 +12,7 @@
     "start": "npm run build:modules && node server.mjs",
     "dev": "npm start",
     "collect": "npm run build:modules && node update.mjs",
+    "flash": "node scripts/flash.mjs",
     "daily": "npm run build:modules && node update.mjs --daily",
     "trending": "npm run build:modules && node update.mjs --trending",
     "build": "npm run build:modules && node update.mjs --offline",

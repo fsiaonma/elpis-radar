@@ -85,6 +85,10 @@ jobs:
       - name: Persist the updated cognition, evidence and run records
         if: steps.window.outputs.mode == 'collect'
         run: node scripts/cognition-archive.mjs save
+      - name: Include the latest public flash snapshot for offline fallback
+        if: steps.window.outputs.mode == 'collect' || steps.window.outputs.mode == 'offline'
+        continue-on-error: true
+        run: node scripts/flash.mjs --bundle
       - name: Package static files only
         if: steps.window.outputs.mode == 'collect' || steps.window.outputs.mode == 'offline'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

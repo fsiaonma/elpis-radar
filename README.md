@@ -41,7 +41,7 @@ npm run verify:business
 
 AI Radar is built on [Elpis](https://github.com/fsiaonma/elpis) for developers, and especially for programmers moving into AI application work.
 
-It collects news from 60 sources every hour. An AI editor judges each item for its use to a programmer moving into AI. The news list shows only what is worth reading by default, and the daily picks are chosen from it. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
+It checks 60 news sources every half hour. An AI editor judges each item for its use to a programmer moving into AI. The news list shows only what is worth reading by default, and the daily picks are chosen from it. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
 
 The whole system runs on GitHub alone. Actions runs it on a schedule, the cognition state lives on the `radar-cognition` branch, Pages publishes the static site, and Secrets holds the model key. There is no server and no database.
 
@@ -243,7 +243,9 @@ Both limits apply before each request. A module cannot spend another module's un
 
 [Deployment guide (Chinese)](DEPLOY.md) · [Workflow](.github/workflows/update-news.yml)
 
-One GitHub Actions schedule checks at minutes 7, 22, 37 and 52 of each hour. The second check in each UTC half-hour can pick up a missed collection. If the archive already shows a success for the current window, the run skips installation, collection, research and publication. When due, the workflow collects and deduplicates news and saves changes to the `radar-data` branch. Research is then triggered by relevant new items, human input or the Monday review, and its result is saved to the `radar-cognition` branch. The static site is published only after every check passes. Scheduled runs can be delayed.
+[Radar Flash](.github/workflows/flash.yml) checks public X syndication, reset announcements, model listings, offers, price drops and incidents on its own five-minute schedule. The homepage reads the public `radar-flash` branch independently of the Pages build. Coverage depends on upstream feeds and GitHub scheduling. Run `npm run flash` locally for a single check.
+
+The regular news schedule checks at minutes 7, 22, 37 and 52 of each hour. The second check in each UTC half-hour can pick up a missed collection. If the archive already shows a success for the current window, the run skips installation, collection, research and publication. When due, the workflow collects and deduplicates news and saves changes to the `radar-data` branch. Research is then triggered by relevant new items, human input or the Monday review, and its result is saved to the `radar-cognition` branch. The static site is published only after every check passes. Scheduled runs can be delayed.
 
 To run your own copy:
 

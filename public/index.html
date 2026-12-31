@@ -15,14 +15,16 @@
     <link rel="stylesheet" href="cognition.css?v=7" />
     <link rel="stylesheet" href="share.css?v=4" />
     <link rel="stylesheet" href="models.css?v=3" />
+    <link rel="stylesheet" href="flash.css?v=1" />
     <script defer src="snapshot.js"></script>
     <script defer src="cognition.js"></script>
     <script defer src="cognition-view.js?v=9"></script>
     <script defer src="share.js?v=6"></script>
     <script defer src="reports.js?v=16"></script>
     <script defer src="models.js?v=3"></script>
-    <script defer src="freshness.js?v=1"></script>
-    <script defer src="app.js?v=17"></script>
+    <script defer src="freshness.js?v=2"></script>
+    <script defer src="flash.js?v=1"></script>
+    <script defer src="app.js?v=18"></script>
   </head>
   <body>
     <header>
@@ -61,6 +63,7 @@
         </div>
       </div>
     </header>
+    <section id="flash" class="wrap" aria-label="实时快讯" hidden></section>
     <p id="freshness" class="wrap" role="alert" hidden></p>
     <main id="root" class="wrap"></main>
     <dialog id="reader" aria-labelledby="article-title"></dialog>

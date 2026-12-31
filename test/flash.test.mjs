@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { classify, collectFlash, listings, posts, resets } from '../lib/flash.mjs';
+import { runFlash } from '../scripts/flash.mjs';
+
+const now = Date.parse('2026-05-02T10:00:00Z');
+const ts = '2026-05-02T08:30:00Z';
+const id = '1000000000000000001';
+const url = 'https://x.com/example_user/status/' + id;
+const event = { id, ts, url, source: 'example_user', summary: 'Usage limits will reset tomorrow.' };
+const resetFeed = row => JSON.stringify({ products: { codex: { events: [row] }, claude: { events: [] } } });
+const statusFeed = (status, time = ts) => JSON.stringify({ incidents: [
+  { id: 'case1', name: 'Elevated errors', status, created_at: ts, updated_at: time, incident_updates: [{ body: status }] },
+] });
+const only = (match, data) => async url => {
+  if (url.includes(match)) return data;
+  throw new Error('unavailable');
+};
+
+test('public timelines require both an allowed account and the matching X post link', () => {
+  const item = '<item><title>@example_user: news</title><link>' + url + '</link><pubDate>' + ts +
+    '</pubDate><description>First line. We will reset rate limits tomorrow.</description></item>';
+  const raw = '<rss>' + item.replace('x.com', 'x.com.example.org').repeat(80) +
+    item.replace('example_user:', 'other:') + item + '</rss>';
+  const rows = posts(raw, { example_user: 'Example' });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].status, '已预告');
+  assert.equal(rows[0].type, '额度重置');
+  assert.equal(rows[0].url, url);
+  assert.match(rows[0].text, /First line/);
+  assert.throws(() => posts(raw, { other: 'Other' }));
+  assert.throws(() => resets(resetFeed({ ...event, id: '0' })));
+});
+
+test('recognises five event types, does not promote a simple model mention', () => {
+  for (const [title, type] of [
+    ['Usage limits will reset tomorrow', '额度重置'], ['Introducing GPT-7', '模型发布'],
+    ['Try the new agent for free', '免费活动'], ['API prices dropped by 20%', '降价'],
+    ['Service disruption', '服务故障'], ['新模型限时免费开放', '免费活动'], ['How I work with GPT-7', undefined],
+  ]) assert.equal(classify(title), type);
+});
+
+test('deduplicates posts, keeps original text, never equates announcement with delivery', async () => {
+  const full = 'First line. ' + event.summary;
+  const previous = { version: 1, checkedAt: ts, items: [
+    { ...resets(resetFeed(event))[0], title: full, type: '人物动态', text: full, firstSeenAt: ts },
+  ] };
+  const scan = (previous, changes) => collectFlash({ previous, now, load: only('whenreset', resetFeed({ ...event, ...changes })) });
+  const { snapshot } = await scan(previous, {});
+  assert.equal(snapshot.items.length, 1);
+  assert.equal(snapshot.items[0].text, full);
+  assert.equal(snapshot.items[0].firstSeenAt, ts);
+  assert.equal(snapshot.items[0].status, '已预告');
+  const next = await scan(snapshot, { delivered_at: '2026-05-02T09:00:00Z' });
+  assert.equal(next.snapshot.items[0].status, '已确认到账');
+  assert.equal((await scan(next.snapshot, {})).snapshot.items[0].status, '已确认到账');
+});
+
+test('a status change replaces the incident in place, stale data and failed scans cannot erase it', async () => {
+  const scan = (previous, status, time) => collectFlash({ previous, now, load: only('status.claude', statusFeed(status, time)) });
+  const first = await scan(null, 'investigating');
+  assert.equal(first.snapshot.items[0].status, '调查中');
+  const resolved = await scan(first.snapshot, 'resolved', '2026-05-02T09:00:00Z');
+  const stale = await scan(resolved.snapshot, 'identified');
+  assert.equal(stale.snapshot.items.length, 1);
+  assert.equal(stale.snapshot.items[0].status, '已恢复');
+  assert.equal(stale.snapshot.items[0].firstSeenAt, first.snapshot.items[0].firstSeenAt);
+  assert.equal(stale.snapshot.sources.filter(s => s.ok).length, 1);
+  await assert.rejects(collectFlash({ previous: stale.snapshot, now, load: only('none', '') }), /所有快讯源失败/);
+  await assert.rejects(scan(null, 'investigating', '2027-01-01'), /无可发布快讯/);
+});
+
+test('new listings create a price baseline, subsequent cuts fire once, bad prices never look free', () => {
+  const models = (prompt, completion = '0.000005') => JSON.stringify({ data: [
+    { id: 'sample/chat', name: 'Sample', created: now / 1000 - 600, pricing: { prompt, completion } },
+  ] });
+  const base = listings(models('0.000002'), {}, now);
+  assert.deepEqual(base.items.map(i => i.type), ['模型发布']);
+  const cut = listings(models('0.000001'), base.prices, now);
+  assert.equal(cut.items[1].type, '降价');
+  assert.match(cut.items[1].title, /\$2 → \$1/);
+  assert.equal(listings(models('0.000001'), cut.prices, now).items.length, 1);
+  assert.equal(listings(models('0', '0'), cut.prices, now).items[1].type, '免费活动');
+  assert.throws(() => listings(models(''), base.prices, now));
+});
+
+test('independent runners publish only the flash branch and bundle only public events', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'flash-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  git(root, 'init', '-q', '--bare', 'remote.git');
+  for (const [i, state] of ['investigating', 'resolved'].entries()) {
+    const dir = join(root, 'runner-' + i);
+    git(root, 'init', '-q', dir);
+    git(dir, 'remote', 'add', 'origin', join(root, 'remote.git'));
+    await runFlash('--publish', dir, opts => collectFlash({
+      ...opts, now: now + i * 300000, load: only('status.openai', statusFeed(state)),
+    }));
+    await mkdir(join(dir, 'site'));
+    await runFlash('--bundle', dir);
+    const snapshot = JSON.parse(await readFile(join(dir, 'site/flash.json')));
+    assert.equal(snapshot.items[0].firstSeenAt, new Date(now).toISOString());
+    assert.equal(snapshot.items[0].status, i ? '已恢复' : '调查中');
+    assert.equal(snapshot.prices, undefined);
+  }
+  assert.equal(git(join(root, 'remote.git'), 'branch', '--format=%(refname)'), 'refs/heads/radar-flash');
+});

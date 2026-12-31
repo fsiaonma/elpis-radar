@@ -635,6 +635,7 @@ function screen() {
     else a.removeAttribute('aria-current');
   });
   const h = route === 'home' && !search.value.trim() && !filter;
+  if (typeof flash !== 'undefined') flash.show(h || (route === 'daily' && !detailId));
   const count = browsing().filter(isNew).length;
   const changes =
     route === 'home' && !queryActive() && count

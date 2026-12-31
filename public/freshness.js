@@ -7,7 +7,7 @@ function showFreshness(box, lastSuccess, now = Date.now()) {
   const text = !stale
     ? ''
     : valid
-      ? '资讯可能已过期，最近成功采集于北京时间 ' +
+      ? '常规资讯可能已过期，最近成功采集于北京时间 ' +
         new Date(at + 8 * 3600000).toISOString().slice(5, 16).replace('-', '/').replace('T', ' ') + '。'
       : '暂时无法确认最近成功采集时间。';
   if (box.textContent !== text) box.textContent = text;

@@ -165,6 +165,8 @@ test('all feeds failed or empty records leave previous deployment unchanged', as
     'cognition.css',
     'cognition.js',
     'cognition.json',
+    'flash.css',
+    'flash.js',
     'freshness.js',
     'index.html',
     'latest.json',
@@ -310,13 +312,19 @@ test('manual feed recovery uses the same window without exposing model keys or a
   assert.match(collect.find((s) => s.includes('secrets.')), /if: steps.window.outputs.mode == 'collect' && inputs.without_models != true/);
 });
 
-test('only one clock checks twice per window, with no install or publication on a completed slot', async () => {
+test('news and flash clocks are isolated, with no install or publication on a completed news slot', async () => {
   const dir = '.github/workflows';
   const workflows = await Promise.all((await readdir(dir)).filter(f => /\.ya?ml$/.test(f))
     .map(f => readFile(join(dir, f), 'utf8')));
   const workflow = await readFile(join(dir, 'update-news.yml'), 'utf8');
   const crons = workflows.flatMap(text => [...text.matchAll(/^\s*-\s*cron:\s*['"]?([^'"\n]+)/gm)].map(m => m[1]));
-  assert.deepEqual(crons, ['7,22,37,52 * * * *']);
+  assert.deepEqual(crons.sort(), ['*/5 * * * *', '7,22,37,52 * * * *']);
+  const flash = await readFile(join(dir, 'flash.yml'), 'utf8');
+  assert.match(flash, /cron: '\*\/5 \* \* \* \*'/);
+  assert.match(flash, /group: radar-flash/);
+  assert.match(flash, /run: node scripts\/flash\.mjs --publish/);
+  assert.doesNotMatch(flash, /npm |pages\.mjs|secrets\.|deploy-pages/);
+  assert.match(workflow, /cron: '7,22,37,52 \* \* \* \*'/);
   assert.match(workflow, /concurrency:\s+group: radar-pages\s+cancel-in-progress: false/);
   const steps = workflow.split('      - name: ').slice(1);
   const restore = steps.findIndex(s => s.includes('node scripts/archive.mjs restore'));

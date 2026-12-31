@@ -1,0 +1,98 @@
+#flash {
+  margin-top: 23px;
+  padding: 0 21px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  color: var(--body);
+}
+#flash[hidden], #flash [hidden] { display: none; }
+.fl-head, .fl-tabs, .fl-actions, .fl-actions button, .fl-more, .fl-more button, #flash a, .fl-info div {
+  display: flex;
+  align-items: center;
+}
+.fl-head { gap: 24px; min-height: 58px; }
+.fl-head h2 { font-size: 18px; color: var(--ink); white-space: nowrap; gap: 7px; }
+.fl-tabs { gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.fl-tabs button {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-weight: 520;
+}
+.fl-tabs button[aria-pressed=true] { color: var(--accent); background: var(--wash); font-weight: 650; }
+.fl-tabs button:focus-visible { outline-offset: -2px; }
+.fl-actions { margin-left: auto; gap: 14px; color: var(--body); font-size: 12px; white-space: nowrap; }
+.fl-actions button, .fl-more button { gap: 5px; min-height: 35px; }
+.fl-warning { color: #b85d10; }
+.fl-info, .fl-empty, .fl-people { padding: 14px 0; border-top: 1px solid var(--border); }
+.fl-info div { flex-wrap: wrap; gap: 6px 15px; margin-top: 7px; }
+.fl-people select { padding: 3px 6px; background: var(--soft); border-radius: 5px; color: var(--ink); }
+.fl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 19px; border-top: 1px solid var(--border); }
+.fl-toggle {
+  display: grid;
+  grid-template-columns: 80px 55px minmax(0, 1fr) auto auto 66px 15px;
+  align-items: center;
+  gap: 15px;
+  text-align: left;
+  min-height: 45px;
+}
+.fl-toggle time { font-size: 12px; font-variant-numeric: tabular-nums; }
+.fl-type { color: var(--accent); font-weight: 600; }
+.fl-toggle strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fl-author, .fl-discovered { font-size: 12px; }
+.fl-status { justify-self: center; background: var(--soft); border-radius: 5px; font-size: 12px; padding: 2px 7px; }
+.fl-status.alert { color: #b12d32; background: #ffeded; }
+.fl-status.pending { color: #98530f; background: #fff3da; }
+.dark .fl-status.pending { color: #ffcd88; background: #473318; }
+.dark .fl-status.alert { color: #ffacac; background: #532d31; }
+.dark .fl-warning { color: #ffcd88; }
+#flash a { gap: 2px; font-size: 12px; }
+#flash a, #flash button:hover, .fl-toggle:hover strong { color: var(--accent); }
+#flash a:hover { text-decoration: underline; }
+.fl-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.fl-text { grid-column: 1 / -1; overflow-wrap: anywhere; padding: 2px 0 16px; }
+.fl-text div { font-size: 12px; color: var(--accent); }
+.fl-text p { max-width: 90ch; margin-top: 8px; font-size: 14px; line-height: 1.7; }
+.fl-more { justify-content: center; border-top: 1px solid var(--border); gap: 20px; font-size: 12px; }
+@media (max-width: 1020px) {
+  .fl-head { flex-wrap: wrap; gap: 0 8px; padding: 6px 0 8px; }
+  .fl-tabs { order: 3; width: 100%; }
+  .fl-toggle { gap: 8px; grid-template-columns: 80px 55px minmax(0, 1fr) auto 66px 15px; }
+  .fl-discovered { display: none; }
+}
+@media (max-width: 700px) {
+  #flash { padding: 0 13px; margin-top: 14px; }
+  .fl-head h2 { font-size: 16px; gap: 4px; }
+  .fl-tabs { gap: 1px; }
+  .fl-tabs button { padding: 5px 8px; }
+  .fl-actions { gap: 8px; font-size: 11px; }
+  .fl-row { display: block; position: relative; }
+  .fl-row > a { position: absolute; right: 0; top: 0; height: 37px; }
+  .fl-toggle {
+    width: 100%;
+    padding: 8px 0 10px;
+    grid-template-columns: auto auto auto 1fr 15px;
+    gap: 5px 9px;
+    font-size: 11px;
+  }
+  .fl-toggle strong { grid-row: 2; grid-column: 1 / 5; }
+  .fl-toggle svg { grid-row: 2; grid-column: 5; }
+  .fl-toggle time, .fl-author, .fl-status { font-size: 11px; }
+  .fl-status { justify-self: start; padding: 2px 4px; }
+}
+@media (max-width: 400px) {
+  .fl-toggle { gap: 5px; grid-template-columns: auto auto minmax(0, 1fr) auto 39px; }
+  .fl-author { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fl-toggle svg { justify-self: end; }
+  .fl-actions button { gap: 2px; }
+}
