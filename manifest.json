@@ -14,36 +14,26 @@
   "2026-12-27"
  ],
  "ledger": {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "modules": {
    "edit": {
-    "input": 21130,
-    "output": 8133,
-    "reserved": 0
-   },
-   "article": {
-    "input": 77250,
-    "output": 25063,
-    "reserved": 0
-   },
-   "research": {
-    "input": 24173,
-    "output": 2140,
-    "reserved": 0
-   },
-   "trending": {
-    "input": 865,
-    "output": 227,
+    "input": 5813,
+    "output": 2369,
     "reserved": 0
    },
    "daily": {
-    "input": 18137,
-    "output": 3184,
+    "input": 6041,
+    "output": 1073,
     "reserved": 0
    },
-   "brief": {
-    "input": 1340,
-    "output": 625,
+   "article": {
+    "input": 3222,
+    "output": 1406,
+    "reserved": 0
+   },
+   "trending": {
+    "input": 790,
+    "output": 173,
     "reserved": 0
    }
   }
@@ -141,7 +131,12 @@
    "firecrawl/firecrawl": "Firecrawl 提供网页与知识库接入能力，帮 AI 代理开发者解决实时信息获取与外部数据连接问题",
    "obra/superpowers": "Superpowers 是面向软件开发的智能体技能框架与方法论，帮工程师构建可复用、可组合的代理能力",
    "physicsdolphin/nv-uefi-unlocker": "NVIDIA GPU UEFI 解锁工具，面向系统底层开发，与 AI 编程或模型工程无直接关联",
-   "togg53192-cmd/jailbreaks": "Jailbreak 列表，属安全研究范畴，与 AI 工程实践和岗位转型无关"
+   "togg53192-cmd/jailbreaks": "Jailbreak 列表，属安全研究范畴，与 AI 工程实践和岗位转型无关",
+   "KeygraphHQ/shannon": "Shannon 帮安全工程师在开发阶段自动发现并验证 Web 应用和 API 的真实漏洞",
+   "soxoj/maigret": "Maigret 帮渗透测试人员或红队成员通过用户名批量收集目标在 3 万个网站上的公开信息",
+   "hatchet-dev/hatchet": "Hatchet 帮后端或 AI 工程师编排带状态、可恢复的后台任务与 AI Agent 工作流",
+   "bytedance/deer-flow": "Deer-Flow 帮研究者构建能自主规划、编码、执行的长周期多步 AI Agent 系统",
+   "OpenBMB/MiniCPM-o": "MiniCPM-o 帮开发者集成多模态感知与行动能力到轻量级端侧 AI 应用中"
   }
  }
 }
