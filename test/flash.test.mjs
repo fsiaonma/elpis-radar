@@ -51,6 +51,20 @@ test('independent X feed checks account and post ID before matching an RSS event
   assert.deepEqual(builders(raw, { other: 'Other' }), []);
 });
 
+test('each watched account has a visible name and a single corresponding collection source', async () => {
+  const { snapshot } = await collectFlash({ now, load: only('whenreset', resetFeed(event)) });
+  const handles = Object.keys(snapshot.people);
+  assert.ok(handles.length);
+  assert.deepEqual(Object.keys(snapshot.displayNames), handles);
+  for (const handle of handles) {
+    const name = snapshot.displayNames[handle];
+    assert.ok(name && name !== handle);
+    const matches = snapshot.sources.filter(s => s.url.endsWith('/' + handle + '/rss'));
+    assert.equal(matches.length, 1);
+    assert.ok(matches[0].name.includes(name + ' @' + handle));
+  }
+});
+
 test('recognises five event types, does not promote a simple model mention', () => {
   for (const [title, type] of [
     ['Usage limits will reset tomorrow', '额度重置'], ['Introducing GPT-7', '模型发布'],

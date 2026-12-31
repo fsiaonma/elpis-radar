@@ -10,6 +10,8 @@ const flash = (() => {
     'https://raw.githubusercontent.com/' + page[1] + '/' + repo + '/radar-flash/flash.json';
   let snapshot, busy = false, failed = false, last = 0;
   let tab = 0, limit = 3, person = '', info = false;
+  const tibo = '@thsottiaux';
+  const displayName = handle => snapshot.displayNames?.[handle] || ('@' + handle === tibo ? 'Tibo' : '');
   const link = (url, label) => '<a target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' +
     esc(label) + icon('external', 14) + '</a>';
   const safe = url => {
@@ -23,10 +25,12 @@ const flash = (() => {
     return v?.version === 1 && validDate(v.checkedAt) && Date.parse(v.checkedAt) <= Date.now() + 300000 &&
       Array.isArray(v.sources) && v.sources.length && v.sources.every(s => safe(s.url)) &&
       v.people && Array.isArray(v.items) && v.items.length > 0 && v.items.length <= 250 &&
-      v.items.every(i => i?.id && i.source && i.title && i.text && i.status && filters.includes(i.type) &&
+      v.items.every(i => i?.id && typeof i.source === 'string' && i.source && i.title && i.text && i.status && filters.includes(i.type) &&
         safe(i.url) && validDate(i.firstSeenAt) && validDate(i.publishedAt) && (!i.updatedAt || validDate(i.updatedAt)));
   }
   function row(i, index, open) {
+    const name = i.source.startsWith('@') && displayName(i.source.slice(1));
+    const author = name ? esc(name) + ' <span>' + esc(i.source) + '</span>' : esc(i.source);
     const alert = i.type === '服务故障' && !['已恢复', '已复盘'].includes(i.status);
     const pending = ['已预告', '待核实'].includes(i.status);
     const label = i.updatedAt ? '更新' : i.observed ? '观测' : '发布';
@@ -36,15 +40,23 @@ const flash = (() => {
       '<button class="fl-toggle" data-fl-row="' + index + '" aria-expanded="' + open + '" aria-controls="fl-' + index + '">' +
       '<time title="' + label + '时间（北京）">' + stampAt + '</time>' +
       '<span class="fl-type">' + esc(i.type) + '</span>' +
-      '<strong>' + esc(i.title) + '</strong><span class="fl-author">' + esc(i.source) + '</span>' +
+      '<strong>' + esc(i.title) + '</strong><span class="fl-author">' + author + '</span>' +
       '<span class="fl-discovered">发现于 ' + stamp(i.firstSeenAt) + '</span>' +
       '<span class="fl-status' + (alert ? ' alert' : pending ? ' pending' : '') + '">' + esc(i.status) + '</span>' +
       icon('down', 15) + '</button>' + link(i.url, '原文') +
       '<div class="fl-text" id="fl-' + index + '"' + (open ? '' : ' hidden') + '>' +
-      '<div>' + (i.observed ? '价格观测' : '原文发布') + ' ' + stamp(i.publishedAt) +
+      '<div>' + (name ? esc(i.source) + '　' : '') + (i.observed ? '价格观测' : '原文发布') + ' ' + stamp(i.publishedAt) +
       (i.updatedAt ? '　状态更新 ' + stamp(i.updatedAt) : '') +
       '　首次发现 ' + stamp(i.firstSeenAt) + '（北京时间）</div>' +
       '<p dir="auto">' + esc(i.text) + '</p>' + hint + '</div></div>';
+  }
+  function peoplePicker() {
+    const options = Object.entries(snapshot.people).map(([handle, org]) =>
+      ['@' + handle, (displayName(handle) + ' @' + handle).trim() + ' · ' + org]);
+    const count = snapshot.items.filter(i => i.source === tibo).length;
+    return '<div class="fl-people"><label for="flash-account">关注账号</label>' +
+      reports.picker('flash-account', '按账号查看快讯', [['', '全部账号'], ...options], person) +
+      '<button data-fl-tibo aria-pressed="' + (person === tibo) + '">只看 Tibo <span>' + count + '</span></button></div>';
   }
   function render() {
     const stale = snapshot && Date.now() - Date.parse(snapshot.checkedAt) > interval * 3;
@@ -62,10 +74,7 @@ const flash = (() => {
       (snapshot?.sources || []).map(s => link(s.url, s.name + (s.ok ? '' : ' · 未响应'))).join('') + '</div></div>' : '';
     const rows = (snapshot?.items || []).filter(i => !tab || (tab === 1 ?
       String(i.source).startsWith('@') && (!person || i.source === person) : i.type === filters[tab]));
-    const people = tab === 1 && snapshot ? '<div class="fl-people"><label>关注账号 <select aria-label="按账号查看快讯">' +
-      '<option value="">全部账号</option>' + Object.entries(snapshot.people).map(([name, org]) =>
-        '<option value="@' + esc(name) + '"' + (person === '@' + name ? ' selected' : '') + '>' +
-        esc(org + ' · @' + name) + '</option>').join('') + '</select></label></div>' : '';
+    const people = tab === 1 && snapshot ? peoplePicker() : '';
     const more = rows.length > 3 ? '<div class="fl-more">' +
       (limit < rows.length ? '<button data-fl-more>查看更多快讯 · ' + rows.length + ' 条' + icon('down', 14) + '</button>' : '') +
       (limit > 3 ? '<button data-fl-less>收起快讯</button>' : '') + '</div>' : '';
@@ -109,11 +118,13 @@ const flash = (() => {
     }
     if ('flRefresh' in d) return void refresh();
     if ('flTab' in d) { tab = Number(d.flTab); limit = 3; person = ''; }
+    if ('flTibo' in d) { person = person === tibo ? '' : tibo; limit = 3; }
     if ('flInfo' in d) info = !info;
     if ('flMore' in d) limit += 12;
     if ('flLess' in d) { limit = 3; box.scrollIntoView({ block: 'start' }); }
     render();
     if ('flTab' in d) box.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    if ('flTibo' in d) box.querySelector('[data-fl-tibo]').focus({ preventScroll: true });
   });
   box.addEventListener('change', event => {
     if (event.target.tagName !== 'SELECT') return;

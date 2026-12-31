@@ -492,6 +492,7 @@ const reports = (() => {
       <p class="repo-note">排名和今日新增星标取自 GitHub 日榜。AI 相关项目由关键词识别。没有可比记录时显示「—」。</p>`;
   }
   return {
+    picker,
     preview,
     daily,
     employment,

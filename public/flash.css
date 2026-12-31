@@ -29,7 +29,20 @@
 .fl-warning { color: #b85d10; }
 .fl-info, .fl-empty, .fl-people { padding: 14px 0; border-top: 1px solid var(--border); }
 .fl-info div { flex-wrap: wrap; gap: 6px 15px; margin-top: 7px; }
-.fl-people select { padding: 3px 6px; background: var(--soft); border-radius: 5px; color: var(--ink); }
+.fl-people { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.fl-people .report-picker { width: 292px; }
+.fl-people button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--soft);
+  font-weight: 550;
+}
+.fl-people button[aria-pressed=true] { background: var(--wash); color: var(--accent); }
+.fl-people button span { font-size: 12px; font-variant-numeric: tabular-nums; }
 .fl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 19px; border-top: 1px solid var(--border); }
 .fl-toggle {
   display: grid;
@@ -50,6 +63,7 @@
   text-overflow: ellipsis;
 }
 .fl-author, .fl-discovered { font-size: 12px; }
+.fl-author span { color: var(--muted); }
 .fl-status { justify-self: center; background: var(--soft); border-radius: 5px; font-size: 12px; padding: 2px 7px; }
 .fl-status.alert { color: #b12d32; background: #ffeded; }
 .fl-status.pending { color: #98530f; background: #fff3da; }
@@ -69,6 +83,7 @@
   .fl-tabs { order: 3; width: 100%; }
   .fl-toggle { gap: 8px; grid-template-columns: 80px 55px minmax(0, 1fr) auto 66px 15px; }
   .fl-discovered { display: none; }
+  .fl-author span { display: none; }
 }
 @media (max-width: 700px) {
   #flash { padding: 0 13px; margin-top: 14px; }
@@ -89,6 +104,12 @@
   .fl-toggle svg { grid-row: 2; grid-column: 5; }
   .fl-toggle time, .fl-author, .fl-status { font-size: 11px; }
   .fl-status { justify-self: start; padding: 2px 4px; }
+}
+@media (max-width: 520px) {
+  .fl-people { gap: 7px; padding: 10px 0; }
+  .fl-people label { display: none; }
+  .fl-people .report-picker { flex: 1; }
+  .fl-people button { font-size: 12px; padding: 0 8px; }
 }
 @media (max-width: 400px) {
   .fl-toggle { gap: 5px; grid-template-columns: auto auto minmax(0, 1fr) auto 39px; }
