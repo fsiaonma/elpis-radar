@@ -22,17 +22,20 @@ const only = (match, data) => async url => {
 };
 
 test('public timelines require both an allowed account and the matching X post link', () => {
-  const item = '<item><title>@example_user: news</title><link>' + url + '</link><pubDate>' + ts +
+  const item = '<item><title>news</title><dc:creator>@example_user</dc:creator><guid>' + id +
+    '</guid><link>' + url.replace('x.com', 'teapawt.org') + '</link><pubDate>' + ts +
     '</pubDate><description>First line. We will reset rate limits tomorrow.</description></item>';
-  const raw = '<rss>' + item.replace('x.com', 'x.com.example.org').repeat(80) +
-    item.replace('example_user:', 'other:') + item + '</rss>';
-  const rows = posts(raw, { example_user: 'Example' });
+  const raw = '<rss>' + item.replace('teapawt.org', 'teapawt.org.example.org') +
+    item.replace('@example_user', '@other') + item.replace(id, '1000000000000000002') + item + '</rss>';
+  const rows = posts(raw, 'example_user', 'Example');
   assert.equal(rows.length, 1);
   assert.equal(rows[0].status, '已预告');
   assert.equal(rows[0].type, '额度重置');
   assert.equal(rows[0].url, url);
   assert.match(rows[0].text, /First line/);
-  assert.throws(() => posts(raw, { other: 'Other' }));
+  assert.throws(() => posts(raw, 'other', 'Other'));
+  const quote = raw.replaceAll('We will reset rate limits tomorrow.', '<hr/><blockquote>We will reset rate limits tomorrow.</blockquote>');
+  assert.equal(posts(quote, 'example_user', 'Example')[0].type, '人物动态');
   assert.throws(() => resets(resetFeed({ ...event, id: '0' })));
 });
 
