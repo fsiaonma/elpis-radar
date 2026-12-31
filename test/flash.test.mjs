@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { builders, classify, collectFlash, listings, posts, resets } from '../lib/flash.mjs';
 import { runFlash } from '../scripts/flash.mjs';
+import { needsTranslation, translateItems } from '../lib/flash-zh.mjs';
 
 const now = Date.parse('2026-05-02T10:00:00Z');
 const ts = '2026-05-02T08:30:00Z';
@@ -117,12 +118,45 @@ test('new listings create a price baseline, subsequent cuts fire once, bad price
   assert.throws(() => listings(models(''), base.prices, now));
 });
 
+test('translation preserves source fields, skips non-prose and reuses identical copy', async () => {
+  const row = { type: '人物动态', title: 'Hello', text: 'Hello everyone', url, status: '已发布' };
+  const items = [{ ...row }, { ...row }, { title: '中文标题', text: '中文内容' },
+    { ...row, title: url, text: url }, { source: 'OpenRouter', title: 'Example Model', text: row.text }];
+  const calls = [];
+  await translateItems(items, async text => { calls.push(text); return '大家好'; });
+  assert.deepEqual(calls, [row.text]);
+  assert.deepEqual(items[0], { ...row, zh: { title: '大家好', text: '大家好' } });
+  assert.equal(items[4].zh.title, undefined);
+  assert.ok(!items.some(needsTranslation));
+  const missing = [{ ...row }];
+  await translateItems(missing, async () => 'Oops');
+  assert.deepEqual(missing, [row]);
+  assert.ok(missing.some(needsTranslation));
+});
+
+test('long translations continue after a timeout without exposing a partial body as the full text', async () => {
+  const text = 'A longer sentence. '.repeat(81) + 'Final paragraph. More sentences to bring this past the boundary.';
+  const row = { type: '人物动态', title: text.slice(0, 180), text };
+  await assert.rejects(translateItems([row], async part => {
+    if (part.endsWith('boundary.')) throw new Error('timeout');
+    return '前半段';
+  }), /timeout/);
+  assert.equal(row.zh.text, undefined);
+  await translateItems([row], async part => {
+    assert.ok(part.endsWith('boundary.'));
+    return '后半段';
+  });
+  assert.equal(row.zh.text, '前半段\n\n后半段');
+  assert.equal(row.zh.parts, undefined);
+  assert.equal(row.text, text);
+});
+
 test('independent runners publish only the flash branch and bundle only public events', async t => {
   const root = await mkdtemp(join(tmpdir(), 'flash-test-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
   git(root, 'init', '-q', '--bare', 'remote.git');
-  for (const [i, state] of ['investigating', 'resolved'].entries()) {
+  for (const [i, state] of ['investigating', 'investigating', 'resolved'].entries()) {
     const dir = join(root, 'runner-' + i);
     git(root, 'init', '-q', dir);
     git(dir, 'remote', 'add', 'origin', join(root, 'remote.git'));
@@ -131,9 +165,21 @@ test('independent runners publish only the flash branch and bundle only public e
     }));
     await mkdir(join(dir, 'site'));
     await runFlash('--bundle', dir);
+    const raw = JSON.parse(await readFile(join(dir, 'site/flash.json')));
+    assert.equal(!!raw.items[0].zh, i === 1);
+    let calls = 0;
+    await runFlash('--translate', dir, undefined, async text => {
+      calls++;
+      return text === 'Elevated errors' ? '错误率升高' : text === 'resolved' ? '已修复' : '正在调查';
+    });
+    assert.equal(calls, i === 1 ? 0 : 2);
+    await runFlash('--bundle', dir);
     const snapshot = JSON.parse(await readFile(join(dir, 'site/flash.json')));
+    assert.equal(snapshot.checkedAt, raw.checkedAt);
+    assert.equal(snapshot.items[0].zh.text, i === 2 ? '已修复' : '正在调查');
+    assert.equal(snapshot.items[0].text, state);
     assert.equal(snapshot.items[0].firstSeenAt, new Date(now).toISOString());
-    assert.equal(snapshot.items[0].status, i ? '已恢复' : '调查中');
+    assert.equal(snapshot.items[0].status, i === 2 ? '已恢复' : '调查中');
     assert.equal(snapshot.prices, undefined);
   }
   assert.equal(git(join(root, 'remote.git'), 'branch', '--format=%(refname)'), 'refs/heads/radar-flash');

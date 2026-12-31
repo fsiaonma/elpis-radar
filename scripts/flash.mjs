@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collectFlash } from '../lib/flash.mjs';
+import { localTranslate, needsTranslation, translateItems } from '../lib/flash-zh.mjs';
 
 const ref = 'refs/heads/radar-flash';
 const identity = {
@@ -41,11 +42,28 @@ function archive(dir) {
   return { state, push };
 }
 
-export async function runFlash(mode, dir = process.cwd(), collect = collectFlash) {
+export async function runFlash(mode, dir = process.cwd(), collect = collectFlash, translate = localTranslate) {
   if (mode === '--bundle') {
     // Pages remains usable when the fast channel or the GitHub raw CDN is unavailable.
     const snapshot = archive(dir).state.previous;
     if (snapshot) save(join(dir, 'site/flash.json'), snapshot);
+    return;
+  }
+  if (mode === '--translate') {
+    const { state: { previous: snapshot, prices }, push } = archive(dir);
+    if (!snapshot?.items.some(needsTranslation)) return;
+    const before = encode(snapshot);
+    const signal = AbortSignal.timeout(100000);
+    try {
+      await translateItems(snapshot.items, text => translate(text, signal));
+    } catch {
+      console.warn('::warning::翻译中断，保留已完成的译文，下次继续');
+    }
+    if (encode(snapshot) !== before) {
+      snapshot.translatedAt = new Date().toISOString();
+      push({ snapshot, prices });
+    }
+    console.log('待翻译', snapshot.items.filter(needsTranslation).length);
     return;
   }
   let result;
@@ -53,6 +71,8 @@ export async function runFlash(mode, dir = process.cwd(), collect = collectFlash
     const { state, push } = archive(dir);
     result = await collect(state);
     push(result);
+    if (process.env.GITHUB_OUTPUT && result.snapshot.items.some(needsTranslation))
+      appendFileSync(process.env.GITHUB_OUTPUT, 'translate=true\n');
   } else if (!mode) {
     const file = join(dir, '.radar/flash-state.json');
     const old = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
