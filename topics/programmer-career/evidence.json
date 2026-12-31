@@ -749,5 +749,80 @@
    "ageDays": 5,
    "stale": false
   }
+ },
+ {
+  "id": "Eed0e86cc95",
+  "url": "https://www.zhihu.com/question/2030227440241467818",
+  "title": "校招 AI 相关岗位需求大量释放，非相关专业应届生如何才能进入 AI 行业？都有哪些可行路径？",
+  "sourceName": "知乎热榜",
+  "tier": "media",
+  "independence": "zhihu.com",
+  "publishedAt": "2026-12-31T09:54:07.352Z",
+  "quote": "Boss直聘1月发布数据显示，AI相关岗位的月均新发职位数同比增速放大：2023年为8.5%，2024年为36.5%，2025年则达到74.1%。",
+  "claim": "AI相关岗位月均新发职位数在2023–2025年间呈现加速增长趋势，2025年同比增速达74.1%",
+  "kind": "fact",
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   },
+   {
+    "judgment": "J2",
+    "stance": "supports"
+   }
+  ],
+  "via": "signal",
+  "itemId": "dd72040b7a52743cde",
+  "recordedAt": "2026-12-31T22:52:59.689Z",
+  "runId": "programmer-career-20261231T225259Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 0,
+   "stale": false
+  }
+ },
+ {
+  "id": "Efdda87b0fd",
+  "url": "https://www.zhihu.com/question/2030227440241467818",
+  "title": "校招 AI 相关岗位需求大量释放，非相关专业应届生如何才能进入 AI 行业？都有哪些可行路径？",
+  "sourceName": "知乎热榜",
+  "tier": "media",
+  "independence": "zhihu.com",
+  "publishedAt": "2026-12-31T09:54:07.352Z",
+  "quote": "AI相关岗位需求大量释放。Boss直聘1月发布数据显示，AI相关岗位的月均新发职位数同比增速放大：2023年为8.5%，2024年为36.5%，2025年则达到74.1%。此外，当前释放AI需求的企业，已经从AI、互联网科技公司，扩展到广泛的实体经济与专业服务领域。",
+  "claim": "AI相关岗位需求已从AI与互联网公司扩展至实体经济与专业服务领域",
+  "kind": "fact",
+  "relations": [],
+  "via": "signal",
+  "itemId": "dd72040b7a52743cde",
+  "recordedAt": "2026-12-31T22:52:59.689Z",
+  "runId": "programmer-career-20261231T225259Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 0,
+   "stale": false
+  }
+ },
+ {
+  "id": "E3e5ffe27db",
+  "url": "https://www.zhihu.com/question/2030227440241467818",
+  "title": "校招 AI 相关岗位需求大量释放，非相关专业应届生如何才能进入 AI 行业？都有哪些可行路径？",
+  "sourceName": "知乎热榜",
+  "tier": "media",
+  "independence": "zhihu.com",
+  "publishedAt": "2026-12-31T09:54:07.352Z",
+  "quote": "对于人工智能、机械工程以及航空航天相关的数个热门专业而言，招聘数量和薪酬上涨。 AI相关岗位需求大量释放。Boss直聘1月发布数据显示，AI相关岗位的月均新发职位数同比增速放大：2023年为8.5%，2024年为36.5%，2025年则达到74.1%。",
+  "claim": "人工智能、机械工程与航空航天等热门专业在2026年校招中招聘数量与薪酬均上涨",
+  "kind": "fact",
+  "relations": [],
+  "via": "signal",
+  "itemId": "dd72040b7a52743cde",
+  "recordedAt": "2026-12-31T22:52:59.689Z",
+  "runId": "programmer-career-20261231T225259Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 0,
+   "stale": false
+  }
  }
 ]

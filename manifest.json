@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "usage": {
-  "date": "2026-12-31",
-  "tokens": 26313,
+  "date": "2027-01-01",
+  "tokens": 53301,
   "runs": 1
  },
- "updatedAt": "2026-12-30T17:55:21.288Z",
+ "updatedAt": "2026-12-31T22:52:59.689Z",
  "briefs": [
   "2026-12-31",
   "2026-12-30",
@@ -17,23 +17,28 @@
   "date": "2027-01-01",
   "modules": {
    "edit": {
-    "input": 5813,
-    "output": 2369,
+    "input": 7507,
+    "output": 2976,
     "reserved": 0
    },
    "daily": {
-    "input": 6041,
-    "output": 1073,
+    "input": 12154,
+    "output": 2029,
     "reserved": 0
    },
    "article": {
-    "input": 3222,
-    "output": 1406,
+    "input": 5935,
+    "output": 2628,
     "reserved": 0
    },
    "trending": {
     "input": 790,
     "output": 173,
+    "reserved": 0
+   },
+   "research": {
+    "input": 51212,
+    "output": 2089,
     "reserved": 0
    }
   }

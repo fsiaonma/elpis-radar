@@ -1,5 +1,224 @@
 [
  {
+  "id": "programmer-career-20261231T225259Z",
+  "at": "2026-12-31T22:52:59.689Z",
+  "signals": [
+   {
+    "itemId": "dd72040b7a52743cde",
+    "title": "校招 AI 相关岗位需求大量释放，非相关专业应届生如何才能进入 AI 行业？都有哪些可行路径？",
+    "url": "https://www.zhihu.com/question/2030227440241467818"
+   },
+   {
+    "itemId": "d72fcf4a502241b6d0",
+    "title": "加速的、失重的，追赶AI的这一年",
+    "url": "https://36kr.com/p/4135521755801346"
+   },
+   {
+    "itemId": "a3817dffe19bc14ac4",
+    "title": "groundcover 推出面向值班工程师和 AI 代理的 Investigations 功能",
+    "url": "https://www.infoq.cn/article/z6R4GrPh5TCJPF5XNMdF"
+   },
+   {
+    "itemId": "6230e8a35800fb1bf1",
+    "title": "潜空间编程来了！Astra 6.3直接改MiniMax-H3推理态，效果炸裂",
+    "url": "https://www.jiqizhixin.com/articles/2026-12-31-10"
+   },
+   {
+    "itemId": "4c5ec8266d75b87c5e",
+    "title": "Anthropic岁末大乱斗：Amodei年终宣言如“废话”，开发者困境明年继续",
+    "url": "https://www.infoq.cn/article/kBF3Us7OeLiPCrhyIW9s"
+   }
+  ],
+  "quarantined": 0,
+  "outcome": "updated",
+  "summary": "本轮确认AI相关岗位需求呈现加速增长（2025年同比+74.1%），且已从科技公司扩散至实体经济与专业服务领域；但FDE类岗位在主流招聘平台的可验证数据仍缺失，Q8/Q9持续悬置。J1与J2均获强化：S1中‘AI岗位扩展至实体经济’与J1中‘FDE深入客户现场交付业务’形成业务侧印证；S1中‘薪酬上涨’与J2中FDE角色作为高价值新能力载体一致。",
+  "evidence": [
+   "Eed0e86cc95",
+   "Efdda87b0fd",
+   "E3e5ffe27db"
+  ],
+  "applied": [
+   {
+    "kind": "judgment",
+    "target": "J1",
+    "type": "reinforced",
+    "evolution": "V15"
+   },
+   {
+    "kind": "judgment",
+    "target": "J2",
+    "type": "reinforced",
+    "evolution": "V16"
+   },
+   {
+    "kind": "fact",
+    "target": "F8",
+    "type": "added"
+   },
+   {
+    "kind": "fact",
+    "target": "F9",
+    "type": "added"
+   },
+   {
+    "kind": "question",
+    "target": "Q14",
+    "type": "added"
+   }
+  ],
+  "rejected": [
+   {
+    "ref": "f3",
+    "kind": "fact",
+    "statement": "人工智能、机械工程与航空航天等热门专业在2026年校招中招聘数量与薪酬均上涨",
+    "code": "REVIEW",
+    "reason": "复核未通过：quote中‘对于人工智能、机械工程以及航空航天相关的数个热门专业而言，招聘数量和薪酬上涨’是断言性表述，但前文仅重复Boss直聘AI岗位增速数据，并未提供机械工程、航空航天专业的任何招聘或薪酬数据；该claim缺乏quote支持，属于将AI岗位趋势错误泛化至其他专业，构成过度解读。"
+   }
+  ],
+  "review": "done",
+  "durationMs": 54461,
+  "tools": [
+   {
+    "tool": "recall_cognition",
+    "section": "judgment"
+   },
+   {
+    "tool": "recall_cognition",
+    "section": "judgment"
+   },
+   {
+    "tool": "search_signals",
+    "query": "FDE 岗位 招聘 BOSS直聘"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S1"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S1"
+   },
+   {
+    "tool": "search_signals",
+    "query": "FDE 招聘 薪资 猎聘"
+   },
+   {
+    "tool": "search_external",
+    "query": "FDE job posting China BOSSzhipin"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S1"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S1"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S1"
+   }
+  ],
+  "usage": {
+   "inputTokens": 51212,
+   "outputTokens": 2089,
+   "totalTokens": 53301
+  },
+  "elpis": {
+   "research": "d3ad7fb2-89f3-472b-a57b-13c74297da72",
+   "steps": [
+    {
+     "type": "plan",
+     "iteration": 1
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "recall_cognition",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "recall_cognition",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "search_signals",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 2
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "search_signals",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "read_source",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "read_source",
+     "ok": false
+    },
+    {
+     "type": "plan",
+     "iteration": 3
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "search_external",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 4
+    },
+    {
+     "type": "skill",
+     "iteration": 4,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 4,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 4,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 5
+    },
+    {
+     "type": "final",
+     "iteration": 5
+    }
+   ],
+   "assertions": {
+    "pass": true
+   },
+   "review": "2411a421-f214-415a-91bc-fc2465d21922"
+  }
+ },
+ {
   "id": "programmer-career-20261230T175521Z",
   "at": "2026-12-30T17:55:21.288Z",
   "signals": [

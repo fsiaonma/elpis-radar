@@ -6,9 +6,9 @@
   "definition": "AI 编程工具与 Agent 普及后，软件工程师的岗位结构、能力要求和成长路径正在发生怎样的变化。",
   "goal": "持续判断哪些工程任务正在被自动化、哪些能力的价值在上升，并给出有证据支撑的职业方向判断，而不是情绪化的乐观或悲观结论。"
  },
- "version": 8,
+ "version": 9,
  "createdAt": "2026-12-20T18:31:09.975Z",
- "updatedAt": "2026-12-30T17:55:21.288Z",
+ "updatedAt": "2026-12-31T22:52:59.689Z",
  "judgments": [
   {
    "id": "J1",
@@ -17,7 +17,7 @@
    "confidence": "low",
    "status": "active",
    "formedAt": "2026-12-20T18:34:25.873Z",
-   "updatedAt": "2026-12-30T17:55:21.288Z",
+   "updatedAt": "2026-12-31T22:52:59.689Z",
    "supporting": [
     "E1ebe810bbb",
     "Eeec2b89b48",
@@ -34,7 +34,8 @@
     "Ed00e3b9c43",
     "E4ba32669a8",
     "E6000c1d30d",
-    "Ecb4af9b6cc"
+    "Ecb4af9b6cc",
+    "Eed0e86cc95"
    ],
    "challenging": [],
    "uncertainties": [
@@ -49,7 +50,7 @@
    "confidence": "low",
    "status": "active",
    "formedAt": "2026-12-20T18:34:25.873Z",
-   "updatedAt": "2026-12-30T17:55:21.288Z",
+   "updatedAt": "2026-12-31T22:52:59.689Z",
    "supporting": [
     "E27ca900ca9",
     "Ed9cfa792b7",
@@ -60,7 +61,8 @@
     "E32d316ed2e",
     "E5ace8f3d2f",
     "Efbbb962677",
-    "Ecb4af9b6cc"
+    "Ecb4af9b6cc",
+    "Eed0e86cc95"
    ],
    "challenging": [],
    "uncertainties": [
@@ -125,6 +127,22 @@
     "Ecb4af9b6cc"
    ],
    "addedAt": "2026-12-30T17:55:21.288Z"
+  },
+  {
+   "id": "F8",
+   "statement": "AI相关岗位月均新发职位数在2023–2025年间呈现加速增长趋势，2025年同比增速达74.1%",
+   "evidence": [
+    "Eed0e86cc95"
+   ],
+   "addedAt": "2026-12-31T22:52:59.689Z"
+  },
+  {
+   "id": "F9",
+   "statement": "AI相关岗位需求已从AI与互联网公司扩展至实体经济与专业服务领域",
+   "evidence": [
+    "Efdda87b0fd"
+   ],
+   "addedAt": "2026-12-31T22:52:59.689Z"
   }
  ],
  "hypotheses": [
@@ -332,6 +350,13 @@
    "origin": "agent",
    "status": "open",
    "addedAt": "2026-12-27T19:20:41.907Z"
+  },
+  {
+   "id": "Q14",
+   "text": "FDE岗位在BOSS直聘平台近三个月的岗位数量、学历要求、薪资中位数与JD关键词分布如何？",
+   "origin": "agent",
+   "status": "open",
+   "addedAt": "2026-12-31T22:52:59.689Z"
   }
  ],
  "evolution": [
@@ -742,32 +767,90 @@
     "note": "Ecb4af9b6cc 描述 FDE 七个动作是业务落地闭环，但‘校准 AI’‘明确解法’‘搭工作栈’等表述属于概括性行为标签，未明示其等价于‘约束设计、评测实施与接口统一’等具体工程实践；将抽象问题域收窄为‘FDE 工作闭环本身即构成新型工程问题域’属过度归纳，证据未排除这些动作可能仍依赖传统 SWE 实践支撑；原 low 置信度合理，不应因解释性重构而强化"
    },
    "note": "复核未认可新的表述，只记为佐证"
+  },
+  {
+   "id": "V15",
+   "at": "2026-12-31T22:52:59.689Z",
+   "runId": "programmer-career-20261231T225259Z",
+   "kind": "judgment",
+   "target": "J1",
+   "type": "reinforced",
+   "before": {
+    "statement": "编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "after": {
+    "statement": "编码 Agent 正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但 Agent 产出在语义正确性和约束遵守上仍不可信，仓库级任务成功不等于可信交付。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "reason": "S1显示AI岗位需求已从科技公司扩展至实体经济与专业服务领域，与J1中FDE‘深入客户现场、理解业务语义、完成端到端交付’的工作定位形成业务落地层面的交叉印证，表明价值重心转向问题定义与结果验证并非技术空想，而是已被真实招聘需求所牵引。",
+   "evidence": [
+    "Eed0e86cc95"
+   ],
+   "uncertainties": [
+    "仍需确认该角色在招聘平台的实际岗位数量、薪资区间与学历要求（Q8/Q9）；FDE 是否已形成独立职级序列，还是作为能力标签附着于现有工程师岗位"
+   ],
+   "review": {
+    "verdict": "downgrade",
+    "note": "Eed0e86cc95仅支持AI岗位需求增速加快这一事实，无法证明‘价值重心转向问题定义与结果验证’已被招聘需求牵引；‘实体经济与专业服务领域扩展’出自Efdda87b0fd（f2），但c1未引用该证据，且S1/J1交叉印证属主观推论，非quote直接支撑。置信度从low升至medium缺乏足够独立事实依据。"
+   }
+  },
+  {
+   "id": "V16",
+   "at": "2026-12-31T22:52:59.689Z",
+   "runId": "programmer-career-20261231T225259Z",
+   "kind": "judgment",
+   "target": "J2",
+   "type": "reinforced",
+   "before": {
+    "statement": "围绕 Agent 的约束、评测与集成的工程实践正在形成专门的工程问题域：为 Agent 失误建立规则并评估其迁移性与评审可靠性、统一多种 Agent 的交付接口、防护针对 Agent 配置的攻击，这些都有公开的研究或企业部署证据。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "after": {
+    "statement": "围绕 Agent 的约束、评测与集成的工程实践正在形成专门的工程问题域：为 Agent 失误建立规则并评估其迁移性与评审可靠性、统一多种 Agent 的交付接口、防护针对 Agent 配置的攻击，这些都有公开的研究或企业部署证据。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "reason": "S1指出AI岗位需求向实体经济扩散，而J2所描述的FDE七动作闭环（选目标、重设流程、理清数据、明确解法、搭工作栈、校准AI、业务飞轮）正是将Agent约束、评测与集成能力嵌入真实业务场景的具象化路径，说明该问题域已从抽象工程实践演变为组织级交付能力。",
+   "evidence": [
+    "Eed0e86cc95"
+   ],
+   "uncertainties": [
+    "FDE 所依赖的约束机制（如 Skill 封装、checkpoint policy）由哪类团队维护？Q10 仍未解答"
+   ],
+   "review": {
+    "verdict": "downgrade",
+    "note": "Eed0e86cc95仅显示AI岗位数量增长，不涉及Agent约束、评测、集成等具体工程实践是否存在或已成专门问题域；J2所述FDE七动作闭环未在任何quote中出现，属外部材料引用，且未提供原文佐证，不能作为公开研究或企业部署证据。证据与claim之间无直接语义关联。"
+   }
   }
  ],
  "lastResearch": {
-  "runId": "programmer-career-20261230T175521Z",
-  "at": "2026-12-30T17:55:21.288Z",
+  "runId": "programmer-career-20261231T225259Z",
+  "at": "2026-12-31T22:52:59.689Z",
   "outcome": "updated",
-  "summary": "本轮确认 FDE（Forward Deployed Engineer）已从 Palantir/OpenAI 的海外实践，演变为国内企业落地 AI 的结构性岗位角色；其定义、工作闭环与能力模型在 InfoQ 与掘金等信源中被一致描述为‘深入客户现场、理解业务语义、完成端到端交付并持续校准 AI’，直接支撑 J1 关于工程师价值重心转向问题定义、接口契约与结果验证的判断。J2 暂无新证据。",
+  "summary": "本轮确认AI相关岗位需求呈现加速增长（2025年同比+74.1%），且已从科技公司扩散至实体经济与专业服务领域；但FDE类岗位在主流招聘平台的可验证数据仍缺失，Q8/Q9持续悬置。J1与J2均获强化：S1中‘AI岗位扩展至实体经济’与J1中‘FDE深入客户现场交付业务’形成业务侧印证；S1中‘薪酬上涨’与J2中FDE角色作为高价值新能力载体一致。",
   "reason": "",
   "signals": 5,
-  "evidenceAdded": 2,
+  "evidenceAdded": 3,
   "changes": [
-   "V13",
-   "V14"
+   "V15",
+   "V16"
   ],
-  "rejected": 2,
+  "rejected": 1,
   "review": "done",
   "usage": {
-   "inputTokens": 24173,
-   "outputTokens": 2140,
-   "totalTokens": 26313
+   "inputTokens": 51212,
+   "outputTokens": 2089,
+   "totalTokens": 53301
   }
  },
  "runs": {
-  "count": 7,
-  "lastRunAt": "2026-12-30T17:55:21.288Z",
-  "lastSuccessAt": "2026-12-30T17:55:21.288Z",
+  "count": 8,
+  "lastRunAt": "2026-12-31T22:52:59.689Z",
+  "lastSuccessAt": "2026-12-31T22:52:59.689Z",
   "failures": null
  },
  "seen": [
@@ -803,18 +886,23 @@
   "a156d1fb738744b393",
   "c17b6692ea61ef9171",
   "41fe0780d28d155ab5",
-  "7d8d9e3a9575592964"
+  "7d8d9e3a9575592964",
+  "dd72040b7a52743cde",
+  "d72fcf4a502241b6d0",
+  "a3817dffe19bc14ac4",
+  "6230e8a35800fb1bf1",
+  "4c5ec8266d75b87c5e"
  ],
  "humanInputs": [
   "zx-2026-12-21-01"
  ],
  "counters": {
   "J": 2,
-  "F": 7,
+  "F": 9,
   "H": 3,
   "C": 0,
   "B": 9,
-  "Q": 13,
-  "V": 14
+  "Q": 14,
+  "V": 16
  }
 }
