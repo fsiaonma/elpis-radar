@@ -43,7 +43,9 @@
 }
 .fl-people button[aria-pressed=true] { background: var(--wash); color: var(--accent); }
 .fl-people button span { font-size: 12px; font-variant-numeric: tabular-nums; }
-.fl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 19px; border-top: 1px solid var(--border); }
+.fl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; border-top: 1px solid var(--border); }
+.fl-language { color: var(--body); font-size: 12px; min-width: 32px; }
+.fl-row > a { grid-column: 3; }
 .fl-toggle {
   display: grid;
   grid-template-columns: 80px 55px minmax(0, 1fr) auto auto 66px 15px;
@@ -76,7 +78,7 @@
 .fl-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
 .fl-text { grid-column: 1 / -1; overflow-wrap: anywhere; padding: 2px 0 16px; }
 .fl-text div { font-size: 12px; color: var(--accent); }
-.fl-text p { max-width: 90ch; margin-top: 8px; font-size: 14px; line-height: 1.7; }
+.fl-text p { max-width: 90ch; margin-top: 8px; font-size: 14px; line-height: 1.7; white-space: pre-line; }
 .fl-more { justify-content: center; border-top: 1px solid var(--border); gap: 20px; font-size: 12px; }
 @media (max-width: 1020px) {
   .fl-head { flex-wrap: wrap; gap: 0 8px; padding: 6px 0 8px; }
@@ -91,17 +93,31 @@
   .fl-tabs { gap: 1px; }
   .fl-tabs button { padding: 5px 8px; }
   .fl-actions { gap: 8px; font-size: 11px; }
-  .fl-row { display: block; position: relative; }
-  .fl-row > a { position: absolute; right: 0; top: 0; height: 37px; }
+  .fl-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 34px auto; column-gap: 9px; }
+  .fl-row > a { grid-area: 1 / 2; }
+  .fl-language { grid-area: 2 / 2; padding-bottom: 8px; }
   .fl-toggle {
+    grid-area: 1 / 1 / 3 / 2;
+    grid-template-rows: 34px auto;
+    min-height: 68px;
     width: 100%;
-    padding: 8px 0 10px;
-    grid-template-columns: auto auto auto 1fr 15px;
-    gap: 5px 9px;
+    padding-bottom: 8px;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 0 9px;
     font-size: 11px;
   }
-  .fl-toggle strong { grid-row: 2; grid-column: 1 / 5; }
-  .fl-toggle svg { grid-row: 2; grid-column: 5; }
+  .fl-toggle strong {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-right: 22px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .fl-toggle svg { grid-row: 2; grid-column: 4; justify-self: end; }
+  .fl-author { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fl-toggle time, .fl-author, .fl-status { font-size: 11px; }
   .fl-status { justify-self: start; padding: 2px 4px; }
 }
@@ -112,8 +128,6 @@
   .fl-people button { font-size: 12px; padding: 0 8px; }
 }
 @media (max-width: 400px) {
-  .fl-toggle { gap: 5px; grid-template-columns: auto auto minmax(0, 1fr) auto 39px; }
-  .fl-author { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fl-toggle svg { justify-self: end; }
+  .fl-toggle { column-gap: 5px; }
   .fl-actions button { gap: 2px; }
 }

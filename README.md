@@ -243,7 +243,7 @@ Both limits apply before each request. A module cannot spend another module's un
 
 [Deployment guide (Chinese)](DEPLOY.md) · [Workflow](.github/workflows/update-news.yml)
 
-[Radar Flash](.github/workflows/flash.yml) checks public X syndication, reset announcements, model listings, offers, price drops and incidents on its own five-minute schedule. The homepage reads the public `radar-flash` branch independently of the Pages build. Coverage depends on upstream feeds and GitHub scheduling. Run `npm run flash` locally for a single check.
+[Radar Flash](.github/workflows/flash.yml) checks public X syndication, reset announcements, model listings, offers, price drops and incidents on its own five-minute schedule. The homepage reads the public `radar-flash` branch independently of the Pages build. Coverage depends on upstream feeds and GitHub scheduling. English updates are displayed in Chinese when available. Select 原文 to read the original text and 原帖 to open the X post. Run `npm run flash` locally for a single check of the source feeds.
 
 The regular news schedule checks at minutes 7, 22, 37 and 52 of each hour. The second check in each UTC half-hour can pick up a missed collection. If the archive already shows a success for the current window, the run skips installation, collection, research and publication. When due, the workflow collects and deduplicates news and saves changes to the `radar-data` branch. Research is then triggered by relevant new items, human input or the Monday review, and its result is saved to the `radar-cognition` branch. The static site is published only after every check passes. Scheduled runs can be delayed.
 
