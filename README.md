@@ -235,7 +235,9 @@ Research limits are set in [config/research.json](config/research.json).
 | `maxFailuresPerDay` | 2 | A topic pauses for the day after this many failures |
 | `minIndependentForRevision` | 2 | Independent sources needed to overturn a judgment |
 
-**Budget on Pages.** The hosted site accounts for 350,000 tokens per Beijing calendar day: 30,000 for the job reading, 60,000 for the editor's verdicts on news, 150,000 for the articles written from each pick's original page, 80,000 for topic research, 20,000 for the brief and 10,000 for the trending board. Each call reserves an estimated token count plus the output limit, then settles on the reported usage. Running out of budget is an ordinary skip. It is not recorded as a failure, does not count toward the daily failure limit, and work resumes the next day. The Actions summary lists the figures per item. An interrupted workflow can lose the usage of that round, so set a spending limit with your provider as well.
+**Budget on Pages.** The meter applies a global limit of 520,000 tokens per Beijing calendar day. It also enforces separate limits of 45,000 for job analysis, 60,000 for news editing, 300,000 for feature articles, 80,000 for topic research, 20,000 for the briefing and 10,000 for trending projects.
+
+Both limits apply before each request. A module cannot spend another module's unused allowance. The meter reserves estimated input plus the maximum output and settles against reported usage. A budget skip leaves the failure count unchanged. Check the Actions summary for usage and outstanding reservations. An interrupted run can lose its accounting, so reconcile charges with the provider and set a provider spending limit.
 
 ## Deployment
 

@@ -310,3 +310,16 @@ test('manual feed recovery uses the same window without exposing model keys or a
   assert.doesNotMatch(recovery, /secrets\.|API_KEY/);
   assert.match(collect.find((s) => s.includes('secrets.')), /if: steps.window.outputs.mode == 'collect' && inputs.without_models != true/);
 });
+
+test('Pages operator guides agree with the active meter and its module limits', async () => {
+  const { total, limits } = (await import('../lib/meter.cjs')).default;
+  const en = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const zh = await readFile(new URL('../README.zh-CN.md', import.meta.url), 'utf8');
+  const deploy = await readFile(new URL('../DEPLOY.md', import.meta.url), 'utf8');
+  const numbers = (doc, heading) => doc.split('\n').find(line => line.startsWith(heading))
+    .match(/[0-9]+(?:,[0-9]{3})*/g).map(s => Number(s.replaceAll(',', '')));
+  const caps = [total, limits.daily, limits.edit, limits.article, limits.research, limits.brief, limits.trending];
+  assert.deepEqual(numbers(en, '**Budget on Pages.**'), caps);
+  assert.deepEqual(numbers(zh, '**Pages 端预算。**'), caps);
+  assert.ok(deploy.includes('Pages 全局上限为 ' + total.toLocaleString('en-US') + ' Token'));
+});
