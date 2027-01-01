@@ -18,23 +18,23 @@
   "date": "2027-01-01",
   "modules": {
    "edit": {
-    "input": 15401,
-    "output": 5751,
+    "input": 19482,
+    "output": 7318,
     "reserved": 0
    },
    "daily": {
-    "input": 24574,
-    "output": 4080,
+    "input": 30712,
+    "output": 5138,
     "reserved": 0
    },
    "article": {
-    "input": 78297,
-    "output": 27864,
+    "input": 84589,
+    "output": 30366,
     "reserved": 0
    },
    "trending": {
-    "input": 790,
-    "output": 173,
+    "input": 1732,
+    "output": 457,
     "reserved": 0
    },
    "research": {
@@ -147,7 +147,15 @@
    "soxoj/maigret": "Maigret 帮渗透测试人员或红队成员通过用户名批量收集目标在 3 万个网站上的公开信息",
    "hatchet-dev/hatchet": "Hatchet 帮后端或 AI 工程师编排带状态、可恢复的后台任务与 AI Agent 工作流",
    "bytedance/deer-flow": "Deer-Flow 帮研究者构建能自主规划、编码、执行的长周期多步 AI Agent 系统",
-   "OpenBMB/MiniCPM-o": "MiniCPM-o 帮开发者集成多模态感知与行动能力到轻量级端侧 AI 应用中"
+   "OpenBMB/MiniCPM-o": "MiniCPM-o 帮开发者集成多模态感知与行动能力到轻量级端侧 AI 应用中",
+   "t8y2/motty": "程序员用 Motty 桌面应用统一管理 SSH、SFTP、端口转发、远程桌面和 AI 辅助操作",
+   "AlexsJones/llmfit": "llmfit 命令行工具帮开发者快速筛选适配本地硬件的上百个 LLM 和服务商",
+   "google/osv-scanner": "osv-scanner 是 Go 编写的开源漏洞扫描器，基于 OSV.dev 数据库检测项目依赖风险",
+   "LadybirdBrowser/ladybird": "Ladybird 浏览器是完全独立实现的开源 Web 浏览器，不依赖 Chromium 或 Gecko",
+   "unslothai/unsloth": "Unsloth 提供本地运行与微调 LLM 和扩散模型的工具链，支持 GGUF、MLX 等多种格式及 Qwen4、DeepSeek-V4.1 等模型",
+   "huggingface/speech-to-speech": "Hugging Face speech-to-speech 仓库提供开源语音转语音模型，用于构建语音交互智能体",
+   "NVIDIA/SkillEvaluator": "NVIDIA SkillEvaluator 是评估 AI 智能体技能与插件的多层框架，含质量门控、安全扫描、语义重叠检测等功能",
+   "DavidHDev/react-bits": "react-bits 是面向人类开发者与 AI 代理的开源 React/Next.js 动画交互组件库"
   }
  }
 }
