@@ -97,12 +97,12 @@ test('a pick opens on the site and keeps a link to the original', () => {
   ];
   const html = runInNewContext(`${reportsCode}\nreports.daily()`, { ...globals, data: { daily: [{ ...issue, stories }] } });
   const id = stories[0].id;
-  assert.ok(html.includes(`<h2><a href="read/${id}.html">构建工具 1</a></h2>`));
+  assert.ok(html.includes(`<h3><a href="read/${id}.html">构建工具 1</a></h3>`));
   assert.ok(html.includes(`<a href="read/${id}.html">阅读解读</a><a href="https://example.org/posts/1?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">原文 </a>`));
   // A pick without an article opens its summary on the site. Without a page it opens the original.
   assert.ok(html.includes(`<a href="read/${stories[1].id}.html">查看摘要</a>`));
   assert.equal(html.split('class="story-links"').length - 1, 2);
-  assert.ok(html.includes('<h2><a href="https://example.org/posts/3?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">构建工具 3 </a></h2>'));
+  assert.ok(html.includes('<h3><a href="https://example.org/posts/3?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">构建工具 3 </a></h3>'));
 });
 
 test('the reader keeps all five stories in each section and supports earlier ungrouped editions', () => {

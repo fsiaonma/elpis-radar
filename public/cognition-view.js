@@ -184,11 +184,11 @@ const cognition = (() => {
     const t = find(topicId);
     const career = topicId === CAREER ? jobs(date) : '';
     const report = career ? `<section class="cg-block">${career}</section>` : '';
-    if (!t)
-      return career
-        ? `<section class="cg-hero cg-detail"><p class="cg-eyebrow">就业趋势</p><h1>AI 时代程序员的职业出路</h1>
-            <p>这个议题的研究还没有结果，先看每期的招聘数据与分岗建议。</p></section>${report}`
-        : '<section class="cg-hero"><p class="cg-eyebrow">就业趋势</p><h1>研究还没有结果</h1><p>首轮研究结束后，这里会显示结论、依据和每期的招聘数据。</p><a class="pill" href="#home">查看更多资讯</a></section>';
+    const group = topicId === CAREER && typeof reports !== 'undefined'
+      ? reports.team({ detail: true, topic: t, date, report: Boolean(career) })
+      : '';
+    if (!t && group) return group + (report || empty('研究还没有结果，首轮研究结束后将展示研究结论和依据。'));
+    if (!t) return empty('研究还没有结果。');
     const judgments = active(t).toSorted((a, b) => rank(b) - rank(a));
     const retired = t.judgments.filter((j) => j.status === 'retired');
     const hypotheses = t.hypotheses.filter((h) => h.status !== 'dropped');
@@ -203,11 +203,11 @@ const cognition = (() => {
         ? human(q)
         : `<span class="cg-by">${q.origin === 'agent' ? '研究中提出' : '议题设定'}</span>`;
     return `
-      <section class="cg-hero cg-detail">
-        <p class="cg-eyebrow">就业趋势 · AI 每天读新资讯，更新这里的判断</p>
-        <h1>${esc(t.title)}</h1>
+      ${group || '<h1>' + esc(t.title) + '</h1>'}
+      <section class="cg-description">
+        <details><summary>研究范围与目标</summary>
         <p>${esc(t.definition)}</p>
-        <p class="cg-goal"><b>研究目标</b>${esc(t.goal)}</p>
+        <p class="cg-goal"><b>研究目标</b>${esc(t.goal)}</p></details>
         <p class="cg-foot"><span>已研究 ${t.runs?.count || 0} 轮</span><span>最近更新 ${when(t.updatedAt)}</span>
           <a href="research/${esc(t.id)}.md" ${external}>下载全文</a></p>
       </section>

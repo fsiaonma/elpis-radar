@@ -171,7 +171,7 @@ test('damaged Parquet preserves the last successful writing board without affect
   assert.equal(next.writing.updated, writing.updated);
 });
 
-test('the race only highlights four leaders while each board renders 30 expandable rows', () => {
+test('the first three global places are highlighted within the 30 expandable rows on each board', () => {
   const ui = vm.runInNewContext(readFileSync('public/models.js', 'utf8') + '\nmodelBoards;', {
     esc: String, stamp: String, day: ms => new Date(ms).toISOString().slice(0, 10), DAY: 86400000,
   });
@@ -183,9 +183,25 @@ test('the race only highlights four leaders while each board renders 30 expandab
   const board = { rows, status: { overall: status, long: status, api: status } };
   for (const key of ['overall', 'ui', 'code', 'writing', 'long', 'newest']) {
     const html = ui.render(board, key, '');
-    assert.equal(html.match(/data-rank=/g).length, 4);
+    assert.equal(html.match(/class="mb-rank podium"/g).length, 3);
+    assert.equal(html.match(/data-rank=/g).length, 30);
+    assert.doesNotMatch(html, /race-track|data-replay/);
     assert.equal(html.match(/data-model-row/g).length, 30);
     assert.equal(html.match(/class="mb-extra"/g).length, 30);
-    assert.match(ui.results(board, key, 'Model 0'), /class="mb-rank">35</);
+    assert.match(ui.results(board, key, 'Model 0'), /class="mb-rank" data-rank="35">35</);
   }
+});
+
+test('tied third places keep the same emphasis and gap after filtering', () => {
+  const ui = vm.runInNewContext(readFileSync('public/models.js', 'utf8') + '\nmodelBoards;', {esc: String});
+  const rows = [60, 59, 58, 58, 57].map((code, i) => ({ name: 'Model ' + i, org: 'Example', code }));
+  const source = { updated: null };
+  const board = { rows, status: { overall: source, long: source, api: source } };
+  const html = ui.results(board, 'code', '');
+  assert.equal(html.match(/class="mb-rank podium"/g).length, 4);
+  assert.equal(html.match(/并列第 3 名/g).length, 2);
+  const selected = ui.results(board, 'code', 'Model 3');
+  assert.match(selected, /并列第 3 名/);
+  assert.match(selected, /差 2 分/);
+  assert.doesNotMatch(ui.results(board, 'code', 'Model 4'), /podium/);
 });

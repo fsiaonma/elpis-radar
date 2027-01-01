@@ -4,6 +4,7 @@ const root = $('root'),
   reader = $('reader'),
   search = $('query');
 const paths = {
+  institute: 'm2 8 10-5 10 5v1H2zm3 4v6m5-6v6m4-6v6m5-6v6M3 21h18',
   code: 'M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16',
   search: 'M20.8 20.8 16 16 M18 10.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 0 1 15 0',
   moon: 'M21 13.2A9.2 9.2 0 0 1 10.7 3a9.2 9.2 0 1 0 10.3 10.2Z',
@@ -209,6 +210,7 @@ function showSearch(open) {
   if (open) search.focus();
 }
 $('lens').onclick = () => {
+  if (route === 'models' && detailId === 'cost') return jump('#models');
   if (route === 'models' && $('model-query')) {
     $('model-query').scrollIntoView({ block: 'center' });
     $('model-query').focus({ preventScroll: true });
@@ -423,7 +425,7 @@ function kindTabs() {
     '</div>'
   );
 }
-function feed() {
+function feed(sync = '') {
   const all = list();
   const flat = plain();
   const rows = flat ? folded(all) : digestRows(all.slice(0, limit));
@@ -527,11 +529,11 @@ function feed() {
           : story(row.item);
   return (
     '<div class="feed"><div class="listhead"><h2>' +
-    title +
-    '</h2>' +
+    (sync ? icon('newspaper', 22) : '') + title + '</h2>' + sync +
     (queryActive() ? '<span class="total">' + all.length + ' 条</span>' : '') +
-    toggle +
+    (sync ? '' : toggle) +
     '</div><div class="filters">' +
+    (sync ? toggle : '') +
     (route === 'saved' ? '<span></span>' : kindTabs()) +
     controls +
     '</div>' +
@@ -692,15 +694,15 @@ function screen() {
   const prompt = route === 'models' ? '搜索模型、厂商' : '搜索资讯、产品';
   search.placeholder = prompt + '…';
   search.setAttribute('aria-label', prompt);
-  const newsList = () => changes + '<div class="layout">' + feed() + (today ? '' : side()) + '</div>';
-  const study = route === 'topic' ? labs.breadcrumb() + cognition.topic(detailId, edition) : '';
+  const newsList = () => changes + '<div class="layout">' + feed(today ? sync : '') + (today ? '' : side()) + '</div>';
+  const calculator = route === 'models' && detailId === 'cost';
   const opened = [...root.querySelectorAll('details[open][data-pick]')].map(el => el.dataset.pick);
   root.innerHTML =
+    (calculator && pricing.render()) ||
     (route === 'models' && modelBoards.render(data.models, detailId, search.value)) ||
-    (route === 'labs' && labs.render(detailId)) ||
-    study ||
+    (route === 'topic' && cognition.topic(detailId, edition)) ||
     (route === 'daily'
-      ? reports.daily() + (today ? '<section id="more-news"><div class="news-sync">' + sync + '</div>' + newsList() + '</section>' : '')
+      ? reports.daily() + (today ? '<section id="more-news">' + newsList() + '</section>' : '')
       : route === 'trending'
         ? reports.trending()
         : route === 'sources'
@@ -708,7 +710,7 @@ function screen() {
             : (h ? '<div class="news-sync">' + sync + '</div>' : '') + newsList());
   root.querySelectorAll('details[data-pick]').forEach(el => { el.open = opened.includes(el.dataset.pick); });
   radar.paint(root);
-  if (route === 'labs') labs.setup(root);
+  if (calculator) pricing.setup(root);
   const tab = root.querySelector('.tabs .active');
   if (tab)
     tab.parentElement.scrollLeft = Math.max(
@@ -836,7 +838,13 @@ function jump(hash) {
 function navigate() {
   if (reader.open) reader.close();
   reset();
-  const [section, param, days, extra] = location.hash.slice(1).split('/');
+  let [section, param, days, extra] = location.hash.slice(1).split('/');
+  // Legacy bookmarks for the former tools point to their model pages.
+  if (section === 'labs' && (param === 'cost' || param === 'coding')) {
+    location.replace(param === 'cost' ? '#models/cost' : '#models/code');
+    return;
+  }
+  if (section === 'labs') section = 'career';
   // The employment report moved from each edition to the career topic. Old links keep working.
   if (section === 'daily' && ['career', 'roles'].includes(days)) {
     location.replace('#topic/' + cognition.career + '/' + days + '/' + param);
@@ -846,9 +854,9 @@ function navigate() {
   try {
     value = decodeURIComponent(param || '');
   } catch {}
-  search.value = section === 'find' ? value : section === 'models' && route === 'models' ? search.value : '';
+  search.value = section === 'find' ? value : section === 'models' && route === 'models' && value !== 'cost' ? search.value : '';
   // Preserve entry points for the reading list, past editions and employment reports.
-  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models', 'labs'].includes(section)
+  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models'].includes(section)
     ? section
     : ['career', 'topic', 'insight', 'brief'].includes(section)
       ? 'topic'
@@ -1029,7 +1037,7 @@ root.addEventListener('input', (event) => {
   if (event.target.id !== 'model-query') return;
   search.value = event.target.value;
   const current = root.querySelector('.mb-results');
-  // Leave the field in place for IME composition and retain the unfiltered race.
+  // Leave the field in place during IME composition.
   current.innerHTML = modelBoards.results(data.models, detailId, search.value);
   $('model-family').value = [...$('model-family').options].some(o => o.value === search.value) ? search.value : '';
 });
@@ -1142,7 +1150,7 @@ async function checkCognition() {
       redirect: 'error',
       signal: AbortSignal.timeout(20000),
     });
-    return cognition.update(next) && (route === 'topic' || route === 'labs');
+    return cognition.update(next) && route === 'topic';
   } catch {
     return false;
   }

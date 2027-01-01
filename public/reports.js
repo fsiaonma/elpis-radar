@@ -310,6 +310,36 @@ const reports = (() => {
       ${developerGuide(issue)}
     </div>`;
   }
+  // The edition and the research page share one group and one identity.
+  function team({ date = '', topic = null, detail = false, report = false } = {}) {
+    const title = detail ? 'h1' : 'h2';
+    const career = '#topic/programmer-career/';
+    const suffix = date ? '/' + date : '';
+    const overview = '我们跟踪 AI 如何改变程序员的工作，分析招聘要求、岗位变化和职业发展。';
+    const subject = topic ? `研究课题　${esc(topic.title)}` : overview;
+    // Some days have a hiring snapshot without a role analysis. Link the latest
+    // validated analysis with its own publication date, never under another issue's date.
+    const editions = data.daily || [];
+    const requested = editions.find(issue => issue.date === date) || editions[0];
+    const roles = detail && (reading(requested || {}).career ? requested : editions.find(i => reading(i).career));
+    const links = detail
+      ? `<div class="team-links">
+          ${topic ? '<a href="'+career+'judgments">最新观点</a>' : ''}
+          ${report ? '<a href="'+career+'career'+suffix+'">招聘数据</a>' : ''}
+          ${roles ? '<a href="'+career+'roles/'+esc(roles.date)+'">分岗建议' + (roles === requested ? '' : ' · ' + shortDate(roles.date)) + '</a>' : ''}
+        </div>`
+      : `<div class="team-links"><a href="#labs">查看研究 ${icon('arrow',16)}</a>
+          ${report ? '<a href="'+career+'career'+suffix+'">本期招聘数据</a>' : ''}</div>`;
+    return `<section class="team-section" aria-label="研究院">
+      <${title} class="team-heading">${icon('institute',22)}研究院</${title}>
+      <div class="team-card">
+        <h${detail ? 2 : 3}>程序员就业研究小组</h${detail ? 2 : 3}>
+        <img width="192" height="130" src="logos/career-team.svg" alt="程序员就业研究小组三人标志">
+        <p>${detail ? subject : overview}</p>
+        ${links}
+      </div>
+    </section>`;
+  }
   function daily() {
     const editions = data.daily || [];
     const issue = selected ? editions.find((e) => e.date === selected) : editions[0];
@@ -321,11 +351,7 @@ const reports = (() => {
     const releases = (Array.isArray(issue.releases) ? issue.releases : []).filter(
       (r) => r && typeof r.title === 'string' && urlOK(r.url),
     );
-    const teaser = developerGuide(issue)
-      ? `<a class="career-teaser" href="#topic/programmer-career/career/${day}"><b>${icon('trending', 16)}就业趋势</b>
-          <span>${esc(reading(issue).career?.outlook || issue.employmentReading || '本期招聘数据已更新。')}</span>
-          <em>查看数据与分岗建议${icon('arrow', 14)}</em></a>`
-      : '';
+    const teaser = team({ date: day, report: Boolean(developerGuide(issue)) });
     const weekdays = '日一二三四五六'[new Date(day).getUTCDay()];
     const file = 'news/' + day.slice(0, 7) + '/ai-news-' + day + '.md';
     const fullList = editions.map((e, index) => [
@@ -340,6 +366,9 @@ const reports = (() => {
       groups.at(-1).items.push(story);
     }
     const parts = groups.map((group, index) => section(group, index));
+    // Match both columns' row heights when a long headline wraps.
+    const grid = groups.length === 3 && groups[1].items.length === groups[2].items.length
+      ? ` style="--rd-rows:${groups[1].items.length + 1}"` : '';
     return `<div class="sectiontitle report-title rd-title">
         <h1>${icon('sparkle', 23)}今日精选 <small>${stories.length} 条</small></h1>
         <div class="report-actions">
@@ -350,7 +379,7 @@ const reports = (() => {
       </div>
       <div class="rd-edition" id="stories">
         ${parts[0] || ''}
-        ${parts.length > 1 ? '<div class="rd-deck">' + parts.slice(1).join('') + '</div>' : ''}
+        ${parts.length > 1 ? '<div class="rd-deck"' + grid + '>' + parts.slice(1).join('') + '</div>' : ''}
         ${releases.length ? '<h3 class="edition-part">版本速览</h3><p class="edition-releases">' + releases.map(r => `<a href="${esc(r.url)}" ${external}>${esc(r.title)}</a>`).join(' · ') + '</p>' : ''}
         <details class="rd-about"><summary>${fullDate(day)}　星期${weekdays}　·　出刊说明</summary>
           <p>从 ${issue.sourceCount} 个来源的 ${number(issue.total)} 条资讯中精选 ${stories.length} 条。${esc(issue.overview)}</p>
@@ -358,8 +387,7 @@ const reports = (() => {
           <p>本期生成于 ${stamp(issue.generatedAt)}${issue.hotAt ? '，热榜更新于 ' + stamp(issue.hotAt) : ''}</p>
           <a href="#trending">查看 GitHub 热榜 ${icon('arrow',15)}</a>
         </details>
-        ${teaser}
-      </div>`;
+      </div>${teaser}`;
   }
   function destination(i) {
     return i.page ? `href="read/${i.id}.html"` : `href="${esc(i.url)}" ${external}`;
@@ -383,32 +411,28 @@ const reports = (() => {
   function section({label,items}, index) {
     const main = index === 0, repo = label === 'GitHub 热榜';
     const mark = repo ? github : icon(main ? 'activity' : 'code',20);
-    const hero = main ? '<canvas class="rd-wake" width="1640" height="600" aria-hidden="true"></canvas>' + scanner(items) : '';
-    return `<section class="rd-group ${main ? 'rd-lead' : ''}" aria-label="${esc(label)}">
-      ${hero}<div class="rd-column">
+    return `<section class="rd-group${main ? ' rd-lead' : ''}" aria-label="${esc(label)}">
+      <div class="rd-column">
         <h2>${mark}${esc(label)}<small>${items.length} 条</small></h2>
-        ${items.map((i,n) => pick(i,n,main,repo)).join('')}
+        ${items.map((item,n) => pick(item,n,main,repo)).join('')}
       </div>
+      ${main ? scanner(items) : ''}
     </section>`;
   }
+
   function pick(i, n, main, repo) {
-    const cover = !n && !main;
-    const illustration = cover ? `<div class="rd-art" aria-hidden="true"><canvas width="480" height="340" data-cover="${repo ? 1 : 2}"></canvas>${repo ? github : icon('code',38)}</div>` : '';
     const meta = `<div class="brief-meta">${source(i)} <span>${esc(i.type || i.category)}</span>
         ${when(i.publishedAt) ? '<time>' + when(i.publishedAt) + '</time>' : ''}
         ${i.outlets > 1 ? '<span>' + i.outlets + ' 家报道</span>' : ''}
         ${i.heatLabel ? '<span>' + esc(i.heatLabel) + '</span>' : ''}
         ${find(i.id) ? bookmark(i) : ''}</div>`;
     const links = i.page ? `<p class="story-links"><a href="read/${i.id}.html">${i.article && !i.article.digest ? '阅读解读' : '查看摘要'}</a><a href="${esc(i.url)}" ${external}>原文 ${icon('external', 13)}</a></p>` : '';
-    return `<article class="rd-pick${n ? '' : ' rd-first'}">
+    return `<article class="rd-pick">
       <div class="rd-line">
-        ${n ? '<span class="rd-index">'+rankText(n+1)+'</span>'+(main ? badge(i) : '') : illustration}
-        <div class="rd-copy">
-          <h2><a ${destination(i)}>${esc(i.title)}${i.page ? '' : ' '+icon('external',16)}</a></h2>
-          ${!n && i.summary ? '<p class="rd-summary">'+esc(i.summary)+'</p>' : ''}
-        </div>
+        <span class="rd-index">${rankText(n+1)}</span>
+        <h3><a ${destination(i)}>${esc(i.title)}${i.page ? '' : ' '+icon('external',14)}</a></h3>
         ${repo && i.heatLabel ? '<span class="rd-stars">'+esc(i.heatLabel)+'</span>' : ''}
-        ${n && main ? '<span class="rd-source">'+esc(i.sourceName)+'</span>' : ''}
+        ${main ? '<span class="rd-source">'+esc(i.sourceName)+'</span>' : ''}
       </div>
       <details data-pick="${esc(i.id)}"><summary aria-label="展开摘要和来源 · ${esc(i.title)}">${icon('down',16)}</summary>
         <div class="brief-text">${meta}
@@ -571,6 +595,7 @@ const reports = (() => {
     picker,
     preview,
     daily,
+    team,
     employment,
     trending,
     observe(dataset) {
