@@ -193,6 +193,20 @@ test('the story is read from the article on its page, or from the JSON behind a 
   assert.ok((await fetchPage('https://example.org/posts/1', options)).text.includes('相关推荐'));
 });
 
+test('story extraction omits ambiguous SpaceX score grids but preserves surrounding text and other figures', async () => {
+  const html = `<p>测试版已发布</p><figure><div style="--evals-cols:repeat(2,1fr)">A B 30% 30% 29.9% 4%</div>
+    <figcaption class="sr-only">Benchmark scores for A, B.</figcaption></figure>
+    <figure><figcaption>工程案例</figcaption></figure><p>可申请测试</p>`;
+  const options = {
+    resolve: async () => [{ address: '93.184.216.34' }],
+    fetchImpl: async () => new Response(html, { headers: { 'content-type': 'text/html' } }),
+  };
+  const { text } = await readStory('https://spacexsi.com/news/example', options);
+  assert.match(text, /测试版已发布\s*工程案例\s*可申请测试/);
+  assert.doesNotMatch(text, /29\.9%|Benchmark scores/);
+  assert.match((await readStory('https://example.org/news/example', options)).text, /29\.9%/);
+});
+
 test('a build publishes the articles it wrote and keeps them when a later run cannot write', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'radar-articles-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
