@@ -18,18 +18,18 @@
   "date": "2027-01-01",
   "modules": {
    "edit": {
-    "input": 11560,
-    "output": 4353,
+    "input": 13552,
+    "output": 4988,
     "reserved": 0
    },
    "daily": {
-    "input": 18374,
-    "output": 3112,
+    "input": 24574,
+    "output": 4080,
     "reserved": 0
    },
    "article": {
-    "input": 63341,
-    "output": 24067,
+    "input": 66530,
+    "output": 25403,
     "reserved": 0
    },
    "trending": {
