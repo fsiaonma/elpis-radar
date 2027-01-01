@@ -70,6 +70,7 @@
 .mb a:hover,
 .mb-tabs a[aria-current],
 .mb-info a,
+.mb-notice a,
 .mb-result button,
 .mb .mb-active {
   color: var(--accent);
@@ -124,6 +125,20 @@
 }
 .mb-result button {
   margin-left: 5px;
+}
+.mb-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--body);
+  font-size: 13px;
+}
+.mb-notice a {
+  font-weight: 600;
 }
 .mb-scroll {
   overflow: auto;

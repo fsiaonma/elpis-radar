@@ -184,3 +184,19 @@ test('independent runners publish only the flash branch and bundle only public e
   }
   assert.equal(git(join(root, 'remote.git'), 'branch', '--format=%(refname)'), 'refs/heads/radar-flash');
 });
+
+test('an official Grok beta enters model releases once without implying an API listing or a precise hour', async () => {
+  const card = (slug, title) => '<li><time datetime="2026-05-01"></time><h2>' + title + '</h2><a href="/news/' + slug + '">Read</a></li>';
+  const launch = card('grok-8', 'Introducing Grok 8 Beta');
+  const load = only('spacexsi.com/news', launch + launch + card('review', 'Working with Grok 8'));
+  const first = await collectFlash({ now, load });
+  const { snapshot } = await collectFlash({ now: now + 5000, previous: first.snapshot, load });
+  assert.equal(snapshot.items.length, 1);
+  const [item] = snapshot.items;
+  assert.equal(item.type, '模型发布');
+  assert.equal(item.title, 'SpaceX 发布 Grok 8 Beta');
+  assert.equal(item.status, '已公告');
+  assert.equal(item.dateOnly, true);
+  assert.equal(item.firstSeenAt, first.snapshot.checkedAt);
+  assert.equal(item.url, 'https://spacexsi.com/news/grok-8');
+});

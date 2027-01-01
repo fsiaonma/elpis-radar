@@ -137,7 +137,7 @@ const day = (t) => cn(t).slice(0, 10);
 const date = (t) => cn(t).slice(5, 10).replace('-', ' 月 ') + ' 日';
 const stamp = (v) => (v ? cn(time(v)).slice(5, 16).replace('-', '/').replace('T', ' ') : '未采集');
 const dated = (i) =>
-  i.publishedAt.length === 10 || (['deepseek', 'cursor', 'anthropic'].includes(i.sourceId) && !i.curated)
+  i.publishedAt.length === 10 || (['deepseek', 'cursor', 'anthropic', 'spacexsi'].includes(i.sourceId) && !i.curated)
     ? date(time(i.publishedAt))
     : stamp(i.publishedAt) + (i.version && !i.curated ? ' 更新' : '');
 const categories = ['全部', '编程工具', '模型与 API', '开源项目', '研究', '行业动态'];
@@ -276,12 +276,12 @@ function follow(id) {
     '</button>'
   );
 }
+// Match model names with or without a space or hyphen before their version.
+const searchTerms = (text) => text.normalize('NFKC').toLowerCase().replace(/([a-z])[\s‐‑–-]+(?=\d)/g, '$1');
 function related(i, q) {
   const t = [i.title, i.summary, i.originalTitle, i.sourceName, i.category, ...i.tags]
-    .join(' ')
-    .toLowerCase();
-  return q
-    .toLowerCase()
+    .map(v => searchTerms(v || '')).join(' ');
+  return searchTerms(q)
     .trim()
     .split(/\s+/)
     .every((part) => t.includes(part));
@@ -699,7 +699,7 @@ function screen() {
   const opened = [...root.querySelectorAll('details[open][data-pick]')].map(el => el.dataset.pick);
   root.innerHTML =
     (calculator && pricing.render()) ||
-    (route === 'models' && modelBoards.render(data.models, detailId, search.value)) ||
+    (route === 'models' && modelBoards.render(data.models, detailId, search.value, data.items)) ||
     (route === 'labs' && reports.institute()) ||
     (route === 'topic' && cognition.topic(detailId, edition)) ||
     (route === 'daily'
@@ -1038,7 +1038,7 @@ root.addEventListener('input', (event) => {
   search.value = event.target.value;
   const current = root.querySelector('.mb-results');
   // Leave the field in place during IME composition.
-  current.innerHTML = modelBoards.results(data.models, detailId, search.value);
+  current.innerHTML = modelBoards.results(data.models, detailId, search.value, data.items);
   $('model-family').value = [...$('model-family').options].some(o => o.value === search.value) ? search.value : '';
 });
 search.addEventListener('input', () => {

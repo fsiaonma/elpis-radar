@@ -34,7 +34,8 @@ const flash = (() => {
     const alert = i.type === '服务故障' && !['已恢复', '已复盘'].includes(i.status);
     const pending = ['已预告', '待核实'].includes(i.status);
     const label = i.updatedAt ? '更新' : i.observed ? '观测' : '发布';
-    const stampAt = stamp(i.updatedAt || i.publishedAt);
+    const published = i.dateOnly ? stamp(i.publishedAt).slice(0, 5) : stamp(i.publishedAt);
+    const stampAt = i.updatedAt ? stamp(i.updatedAt) : published;
     const translated = typeof i.zh?.text === 'string' && !!i.zh.text;
     const title = typeof i.zh?.title === 'string' && i.zh.title;
     const bilingual = translated || title;
@@ -53,7 +54,7 @@ const flash = (() => {
       icon('down', 15) + '</button>' + toggle + link(i.url, i.id.startsWith('x-') ? '原帖' : '来源') +
       '<div class="fl-text" id="fl-' + index + '"' + (open ? '' : ' hidden') + '>' +
       '<div>' + (translated && !showOriginal ? '机器翻译　' : '') +
-      (name ? esc(i.source) + '　' : '') + (i.observed ? '价格观测' : '原文发布') + ' ' + stamp(i.publishedAt) +
+      (name ? esc(i.source) + '　' : '') + (i.observed ? '价格观测' : '原文发布') + ' ' + published +
       (i.updatedAt ? '　状态更新 ' + stamp(i.updatedAt) : '') +
       '　首次发现 ' + stamp(i.firstSeenAt) + '（北京时间）</div>' +
       '<p dir="auto">' + esc(translated && !showOriginal ? i.zh.text : i.text) + '</p>' + hint + '</div></div>';

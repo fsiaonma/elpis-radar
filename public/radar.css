@@ -124,6 +124,7 @@ main {
 #root .rd-title {
   margin: 0 0 16px;
 }
+.fl-head h2,
 .rd-title h1,
 .team-heading,
 #more-news .listhead h2,
@@ -731,7 +732,6 @@ html:not(.dark) .rd-wheel {
     gap: 6px;
   }
   .rd-title h1 {
-    font-size: 21px;
     gap: 6px;
   }
   .rd-title h1 svg {
@@ -749,6 +749,7 @@ html:not(.dark) .rd-wheel {
     font-size: 12px;
   }
 
+  .fl-head h2,
   .rd-title h1,
   .team-heading,
   #more-news .listhead h2,

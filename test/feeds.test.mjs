@@ -290,3 +290,20 @@ test('community lists keep their heat and are dated by when they are listed', as
   assert.ok(items.every((i) => Date.parse(i.publishedAt) >= before));
   assert.ok(items[2].velocity > 0);
 });
+
+test('SpaceX announcement dates and stages come from the publisher, with a card fallback', async (t) => {
+  const post = { slug: 'grok-8', title: 'Introducing Grok 8', publishDate: '2026-12-14',
+    titleBadge: 'Beta', description: 'A coding model.' };
+  const posts = [post, { ...post, slug: '../off-site' }, { ...post, slug: 'bad-date', publishDate: '2026-02-30' }];
+  const json = JSON.stringify([1, '1:' + JSON.stringify(['$', 'component', null, { posts }])]);
+  const card = '<article><time dateTime="2026-12-14"></time><h2>Introducing Grok 8</h2><a href="/news/grok-8">Read</a></article>';
+  const html = card + card.replace('/news/', 'https://other.example/news/') + '<script>self.__next_f.push(' + json + ')</script>';
+  reply(t, html, card, '<html>unavailable</html>');
+  const read = () => collect({ sources: [src('spacexsi')] });
+  assert.deepEqual((await read()).items, [{
+    sourceId: 'spacexsi', title: 'Introducing Grok 8 Beta', summary: 'A coding model.',
+    url: 'https://spacexsi.com/news/grok-8', publishedAt: '2026-12-14T00:00:00.000Z',
+  }]);
+  assert.equal((await read()).items[0].title, 'Introducing Grok 8');
+  assert.equal((await read()).status[0].ok, false);
+});

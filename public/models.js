@@ -119,7 +119,7 @@ const modelBoards = (() => {
     </td></tr>`;
   }
 
-  function render(board, page, query) {
+  function render(board, page, query, news = []) {
     const key = Object.hasOwn(boards, page) ? page : 'overall';
     const [label, , source, url, description] = boards[key];
     const ok = valid(board);
@@ -150,27 +150,44 @@ const modelBoards = (() => {
           <input type="search" id="model-query" aria-label="搜索模型或厂商" autocomplete="off" placeholder="搜索模型或厂商" value="${esc(query)}">
           <select aria-label="筛选模型系列" id="model-family">${['', ...families].map(f=>`<option value="${f}" ${query===f?'selected':''}>${f||'全部系列'}</option>`).join('')}</select>
         </div>
-        <div class="mb-results">${results(board,key,query)}</div>
+        <div class="mb-results">${results(board,key,query,news)}</div>
       </div>
       <p class="mb-foot">— 暂无可比数据　 * 分档或分时定价　 ·　价格来自 OpenRouter，点开任意一行查看全部指标</p>
     </section>`;
   }
-  function results(board, page, query) {
+  // Publisher announcements are separate from measured models. An announcement
+  // cannot create a score, price, release date in the ranking, or an extra rank.
+  function announcement(news, rows, key, query) {
+    if (!query && key !== 'newest') return '';
+    const needle = normalize(query);
+    const recent = news.filter(i => typeof i.announcedModel === 'string' && i.kind === '官方' &&
+      /^https:\/\//.test(i.url) && normalize(i.announcedModel).includes(needle) &&
+      (needle || Date.parse(i.publishedAt) >= Date.now() - 7 * DAY));
+    const name = s => normalize(s).replace(/(?:beta|preview|alpha)$/, '');
+    const note = recent.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+      .find(i => !rows.some(r => name(r.name) === name(i.announcedModel)));
+    if (!note) return '';
+    return `<p class="mb-notice">${link(note.url, note.title)}<span>${esc(note.publishedAt.slice(0, 10))} · 官方公告，榜单数据源暂未收录</span></p>`;
+  }
+  function results(board, page, query, news = []) {
     const key = Object.hasOwn(boards, page) ? page : 'overall';
     const [label,title] = boards[key];
     const ok=valid(board);
     const { found, pending, max, second } = ranked(ok ? board.rows : [], key, query);
+    const notice = ok ? announcement(news, board.rows, key, query) : '';
+    const count = notice && !found.length ? '找到官方公告' : '显示 ' + found.length + ' 款';
     const missing = pending.length === 1 ? esc(pending[0].name) : pending.length + ' 款模型';
     const reason = key === 'newest' ? '暂无发布日期或上架时间' : '暂无该项成绩';
     return `
-        ${query ? `<div class="mb-result">“${esc(query)}” · 显示 ${found.length} 款${pending.length ? ' · ' + missing + reason : ''} <button data-model-filter="">清除筛选 ×</button></div>` : ''}
+        ${query ? `<div class="mb-result">“${esc(query)}” · ${count}${pending.length ? ' · ' + missing + reason : ''} <button data-model-filter="">清除筛选 ×</button></div>` : ''}
+        ${notice}
         ${found.length ? `<div class="mb-scroll" tabindex="0" role="region" aria-label="${label}排行，展开行可查看详细指标">
           <table aria-label="${label}排行榜"><thead><tr><th>排名</th><th>模型 / 厂商</th>
           <th class="mb-active">${title} ↓</th>
           <th class="mb-gap">${key === 'newest' ? '距最新日期' : '与榜首比较'}</th>
           <th class="mb-price">API 输入 / 输出<small>美元 / 百万 Token</small></th><th class="mb-toggle" aria-label="详情"></th></tr></thead>
           <tbody>${found.map((r,i) => row(r, key, max, second, i)).join('')}</tbody></table></div>`
-          : pending.length ? `<p class="mb-empty">来源公布数据后，模型会自动参与排名。</p>`
+          : notice ? '' : pending.length ? `<p class="mb-empty">来源公布数据后，模型会自动参与排名。</p>`
           : `<p class="mb-empty">${query ? '没有匹配的模型，请试试其他名称。' : '暂未取得榜单，下轮采集将自动重试。'}</p>`}`;
   }
   return { render, results, valid, ranked };

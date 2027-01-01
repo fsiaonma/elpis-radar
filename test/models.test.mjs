@@ -205,3 +205,24 @@ test('tied third places keep the same emphasis and gap after filtering', () => {
   assert.match(selected, /差 2 分/);
   assert.doesNotMatch(ui.results(board, 'code', 'Model 4'), /podium/);
 });
+
+test('official announcements without board data stay separate from the rankings', () => {
+  const ui = vm.runInNewContext(readFileSync('public/models.js', 'utf8') + '\nmodelBoards;', {
+    esc: String, DAY: 86400000, day: n => new Date(n).toISOString().slice(0, 10),
+  });
+  const source = { updated: null };
+  const board = { rows: [], status: { overall: source, long: source, api: source } };
+  const item = { announcedModel: 'Grok 8 Beta', kind: '官方', url: 'https://example.test/news/8',
+    publishedAt: new Date().toISOString(), title: '发布 Grok 8 Beta' };
+  const render = (key, query, extra = {}) => ui.results(board, key, query, [{ ...item, ...extra }]);
+  assert.match(render('newest', ''), /官方公告/);
+  assert.doesNotMatch(render('newest', '', { publishedAt: '2001-01-01' }), /官方公告/);
+  assert.match(render('overall', 'grok8'), /发布 Grok 8 Beta/);
+  assert.doesNotMatch(render('overall', 'grok8'), /data-rank|没有匹配的模型/);
+  assert.doesNotMatch(render('overall', ''), /官方公告/);
+  assert.doesNotMatch(render('overall', 'Grok 9'), /官方公告/);
+  assert.doesNotMatch(render('newest', '', { url: 'javascript:alert(1)' }), /官方公告/);
+  board.rows.push({ name: 'Grok 8', org: 'Example', overall: 3 });
+  assert.doesNotMatch(render('overall', 'Grok-8'), /官方公告/);
+  assert.match(render('overall', 'Grok-8'), /data-rank="1"/);
+});

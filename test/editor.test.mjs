@@ -133,3 +133,45 @@ test('the published view reads in Chinese, keeps the original excerpt and folds 
   assert.equal(items.find((i) => i.sourceId === 'source-1').sources.length, 1);
   assert.deepEqual(editorial(items), items.map((i) => ({ ...i })));
 });
+
+test('an official launch supersedes the cached verdict on a bare link and retains real discussion heat', () => {
+  const url = 'https://spacexsi.com/news/grok-8';
+  const community = row(2, { sourceId: 'hackernews', sourceName: 'Hacker News', kind: '媒体',
+    listed: true, heat: 610, title: 'Grok 8', summary: '', url, firstSeenAt: '2026-12-15T02:00:00Z' });
+  const official = row(1, { sourceId: 'spacexsi', url, title: 'Introducing Grok 8 Beta',
+    summary: 'For coding and knowledge work.', publishedAt: '2026-12-14T00:00:00Z' });
+  const raw = [community, official, row(3, { title: '旧闻' })];
+  const items = rank(raw, { now });
+  const bare = rank([community], { now })[0];
+  const other = items.find(i => i.url !== url);
+  const cache = { judgments: { [bare.id]: { s: 0, t: '行业', title: '提及型号', summary: '信息不足', same: other.id } } };
+  const [entry] = editorial(items, cache.judgments, raw).filter(i => i.url === url);
+  assert.equal(entry.id, bare.id);
+  assert.equal(entry.firstSeenAt, bare.firstSeenAt);
+  assert.equal(entry.title, 'SpaceX 发布 Grok 8 Beta');
+  assert.equal(entry.type, '发布');
+  assert.ok(entry.worth >= 2);
+  assert.equal(entry.heatLabel, 'Hacker News 610 points');
+  assert.equal(entry.hotAt, community.publishedAt);
+  assert.equal(original(entry).title, official.title);
+  assert.equal(editorial(items, {}).find(i => i.url === url).hot, undefined);
+  for (const alternate of [community, { ...official, url: 'https://example.test/news/grok-8' },
+    { ...official, title: 'Comparing Grok 8 and 7' }]) {
+    const [item] = editorial(rank([alternate], { now }));
+    assert.equal(item.worth, undefined);
+  }
+});
+
+test('model versions stay out of unrelated stories and unsupported AI denials do not replace source text', () => {
+  const rows = [row(1, { title: 'Grok 8 上线' }), row(2, { title: 'Grok 8.1 相关问题' }), row(3, { title: 'Grok 的历史' })];
+  for (const other of [rows[1], rows[2]]) {
+    const [a, b] = rank([rows[0], other], { now }).sort((i, j) => i.url.localeCompare(j.url));
+    const view = editorial([a, b], {
+      [a.id]: { s: 0, t: '发布', title: '新模型发布', summary: '简讯', same: b.id },
+      [b.id]: { s: 0, t: '模型', title: '误报', summary: '内容虚构' },
+    });
+    assert.equal(view.length, 2);
+    assert.equal(view[1].title, b.title);
+    assert.equal(view[1].summary, b.summary);
+  }
+});
