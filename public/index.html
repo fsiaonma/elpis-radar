@@ -15,8 +15,8 @@
     <link rel="stylesheet" href="cognition.css?v=7" />
     <link rel="stylesheet" href="share.css?v=4" />
     <link rel="stylesheet" href="models.css?v=6" />
-    <link rel="stylesheet" href="flash.css?v=10" />
-    <link rel="stylesheet" href="radar.css?v=8" />
+    <link rel="stylesheet" href="flash.css?v=11" />
+    <link rel="stylesheet" href="radar.css?v=9" />
     <link rel="stylesheet" href="tracking.css?v=5" />
     <script defer src="snapshot.js"></script>
     <script defer src="cognition.js"></script>
@@ -29,13 +29,13 @@
     <script defer src="freshness.js?v=2"></script>
     <script defer src="flash.js?v=6"></script>
     <script defer src="tracking.js?v=4"></script>
-    <script defer src="app.js?v=29"></script>
+    <script defer src="app.js?v=30"></script>
   </head>
   <body>
     <header>
       <div class="wrap top">
         <div class="brand-group">
-          <a href="#home" aria-label="AI 智探 情报" class="brand"><img src="mark.svg" alt="" />AI 智探</a>
+          <a href="#home" aria-label="AI 智探 情报" class="brand"><img src="mark.svg" alt="" /><span>AI 智探</span></a>
           <button id="incoming" aria-live="polite" hidden></button>
         </div>
         <nav aria-label="主导航">
@@ -45,7 +45,10 @@
           <a href="#models" data-icon="bars">排行榜</a>
         </nav>
         <div class="tools">
-          <button id="lens" class="iconbtn" aria-label="搜索" aria-controls="query" aria-expanded="false"></button>
+          <div class="tool-choice">
+            <button id="lens" class="iconbtn" aria-label="搜索" aria-controls="query" aria-expanded="false"></button>
+            <button id="clear-query" data-clear="query" aria-label="清除搜索词" hidden></button>
+          </div>
           <label class="search" hidden><input
               id="query"
               type="search"
@@ -54,8 +57,11 @@
               autocomplete="off"
               aria-label="搜索资讯、产品"
             /></label>
-          <button id="type-filter" class="iconbtn" data-filters hidden aria-label="筛选资讯"
-            title="筛选资讯" aria-controls="stream-filters" aria-expanded="false"></button>
+          <div class="tool-choice">
+            <button id="type-filter" class="iconbtn" data-filters hidden aria-label="筛选资讯"
+              title="筛选资讯" aria-controls="stream-filters" aria-expanded="false"></button>
+            <button id="clear-kind" data-clear="kind" aria-label="清除筛选" hidden></button>
+          </div>
           <a id="sources-link" href="#sources" class="iconbtn" title="信息源" aria-label="信息源"></a>
           <a id="saved-link" href="#saved" class="iconbtn" title="收藏" aria-label="收藏"></a>
           <button id="theme" class="iconbtn" aria-label="切换深色模式"></button>

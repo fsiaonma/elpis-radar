@@ -18,24 +18,13 @@
   color: var(--body);
 }
 .stream-filters [role=group], .fl-info div { display: flex; gap: 4px 8px; flex-wrap: wrap; }
-.stream-filters button, .stream-clear { padding: 6px 12px; border-radius: 8px; }
+.stream-filters button { padding: 6px 12px; border-radius: 8px; }
 .stream-filters button:hover { background: var(--soft); }
-.stream-filters [aria-pressed=true], .stream-clear {
+.stream-filters [aria-pressed=true] {
   background: var(--wash);
   color: var(--accent);
   font-weight: 600;
 }
-.stream-clear {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  margin: 10px 8px 0 0;
-  gap: 8px;
-  font-size: 15px;
-}
-.stream-clear span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stream-clear svg { flex: none; }
-body:has(#lens[aria-expanded=true]) .stream-clear[data-clear=query] { display: none; }
 .stream-day {
   gap: 12px;
   padding: 20px 0 0;
@@ -162,7 +151,7 @@ body:has(#lens[aria-expanded=true]) .stream-clear[data-clear=query] { display: n
   .stream-meta .source, .fl-author { font-size: 16px; }
   .stream-links { gap: 10px; }
   .stream-links a, .stream-links .bookmark { min-width: 40px; min-height: 40px; }
-  .stream-filters button, .stream-clear { min-height: 40px; font-size: 16px; }
+  .stream-filters button { min-height: 40px; font-size: 16px; }
   .stream-filters [role=group] button { padding-inline: 9px; }
   .fl-type, .fl-author span, .fl-text div { font-size: 15px; }
 }

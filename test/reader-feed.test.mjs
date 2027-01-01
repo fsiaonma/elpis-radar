@@ -46,7 +46,7 @@ function reader(initial, local = false, storage = new Map(), hash = '') {
   let now = Date.parse(at(20));
   const api = runInNewContext(scripts.join('\n') + `
     ({ timeline, additions, showLatest, watch, cognition,
-      select(value) { kind = value; screen(); },
+      select(value, handle = '') { kind = value; person = handle; screen(); },
       sources,
       displayed: () => displayed, async refresh(manual) {
       lastFlash = lastCheck = 1;
@@ -184,11 +184,29 @@ test('typing or clearing a header search preserves the selected feed type', () =
   query.value = '模型';
   query.oninput();
   assert.equal(r.displayed().map(e => e.key).join(','), 'a');
-  assert.match(r.get('root').innerHTML, /data-clear="query".*data-clear="kind"/s);
+  assert.equal(r.get('lens').textContent, '模型');
+  assert.equal(r.get('type-filter').textContent, '精选');
+  assert.equal(r.get('clear-query').hidden, false);
+  assert.equal(r.get('clear-kind').hidden, false);
+  assert.doesNotMatch(r.get('root').innerHTML, /stream-clear|data-clear="(query|kind)"/);
   query.value = '';
   query.oninput();
   assert.equal(r.displayed().map(e => e.key).join(','), 'a,c');
-  assert.doesNotMatch(r.get('root').innerHTML, /data-clear="query"/);
+  assert.equal(r.get('clear-query').hidden, true);
+  assert.equal(r.get('clear-kind').hidden, false);
+});
+
+test('a selected account replaces the header filter and adds no row above stories', async () => {
+  const r = reader(news([]));
+  r.replies['flash.json'] = alerts([post('a', 4, { source: '@example' }), post('b', 5)]);
+  await r.refresh(true);
+  r.select('人物', '@example');
+  assert.equal(r.get('type-filter').textContent, '@example');
+  assert.equal(r.get('clear-kind').hidden, false);
+  assert.doesNotMatch(r.get('root').innerHTML, /stream-clear|data-clear="kind"/);
+  assert.equal(r.displayed().map(e => e.item.id).join(','), 'a');
+  r.select('');
+  assert.equal(r.get('clear-kind').hidden, true);
 });
 
 test('the standalone flash filter includes announcements merged into regular reports in the main feed', async () => {
@@ -357,5 +375,5 @@ test('desktop and mobile share four destinations without a global collection ban
     ['#home', '#tracking', '#labs', '#models']);
   assert.doesNotMatch(html, /href="#me"|id="freshness"/);
   assert.match(html, /<header>.*id="incoming" aria-live="polite" hidden.*<\/header>/s);
-  assert.match(html, /<header>.*id="lens".*id="query".*data-filters.*aria-controls="stream-filters".*<\/header>/s);
+  assert.match(html, /<header>.*id="lens".*data-clear="query".*id="query".*data-filters.*aria-controls="stream-filters".*data-clear="kind".*<\/header>/s);
 });

@@ -217,13 +217,28 @@ $('theme').onclick = () => {
 $('sources-link').innerHTML = icon('rss');
 $('saved-link').innerHTML = icon('bookmark');
 $('repo-link').innerHTML = icon('github');
-$('type-filter').innerHTML = icon('filter', 20);
+$('clear-query').innerHTML = $('clear-kind').innerHTML = icon('close', 16);
+function headerChoice(button, clear, value, glyph, label) {
+  button.classList.toggle('chosen', !!value);
+  button.classList.toggle('long-choice', value.length > 2);
+  if (value) button.textContent = value;
+  else button.innerHTML = icon(glyph, 20);
+  button.title = value ? label + ' · ' + value : label;
+  button.setAttribute('aria-label', button.title);
+  clear.hidden = !value;
+  clear.title = '清除' + value;
+  clear.setAttribute('aria-label', clear.title);
+}
+function searchButton() {
+  const open = !search.parentElement.hidden;
+  const value = !open && route !== 'models' ? search.value.trim() : '';
+  headerChoice($('lens'), $('clear-query'), value, open ? 'prev' : 'search', open ? '收起搜索' : '搜索');
+  if (!open && !value) $('lens').title = '搜索 (/)';
+  $('lens').setAttribute('aria-expanded', String(open));
+}
 function showSearch(open) {
   search.parentElement.hidden = !open;
-  $('lens').innerHTML = icon(open ? 'prev' : 'search', 20);
-  $('lens').title = open ? '收起搜索' : '搜索 (/)';
-  $('lens').setAttribute('aria-label', open ? '收起搜索' : '搜索');
-  $('lens').setAttribute('aria-expanded', String(open));
+  searchButton();
   if (open) search.focus();
 }
 $('lens').onclick = () => {
@@ -508,11 +523,7 @@ function stream(keep) {
     lastDay = d;
     return heading + streamRow(entry, index);
   });
-  const chip = (name, label) => label ? '<button class="stream-clear" data-clear="' + name +
-    '" aria-label="清除' + esc(label) + '"><span>' + esc(label) + '</span>' + icon('close', 16) + '</button>' : '';
   return '<section class="stream" aria-label="情报流">' + streamFilters() +
-    chip('query', search.value.trim()) + chip('new', filter === 'new' ? '上次访问后新增' : '') +
-    chip('kind', !filterOpen && (person || kind)) +
     (rows.length ? rows.join('') : streamEmpty()) +
     (limit < displayed.length ? '<button class="more" id="more">加载更多' + icon('down', 16) + '</button>' : '') +
     '</section>';
@@ -717,10 +728,11 @@ function screen(keepStream = false) {
   const prompt = route === 'models' ? '搜索模型、厂商' : '搜索资讯、产品';
   search.placeholder = prompt + '…';
   search.setAttribute('aria-label', prompt);
-  $('lens').classList.toggle('active', !!search.value.trim() && route !== 'models');
+  searchButton();
+  const selection = [filter === 'new' ? '新增' : '', person || kind].filter(Boolean).join(' · ');
+  headerChoice($('type-filter'), $('clear-kind'), isStream() ? selection : '', 'filter', '筛选资讯');
   $('type-filter').hidden = !isStream();
   $('type-filter').setAttribute('aria-expanded', String(filterOpen));
-  $('type-filter').classList.toggle('active', !!kind);
   const calculator = route === 'models' && detailId === 'cost';
   const opened = [...root.querySelectorAll('details[open][data-pick]')].map(el => el.dataset.pick);
   const sourceInfo = root.querySelector('.fl-info[open]');
@@ -1056,14 +1068,16 @@ document.addEventListener('click', (e) => {
     return;
   }
   if ('clear' in d) {
-    if (d.clear === 'query' || d.clear === 'new') {
+    if (d.clear === 'query' || (d.clear === 'kind' && !kind && filter === 'new')) {
       if (d.clear === 'query') search.value = '';
       search.dispatchEvent(new Event('input'));
       $('lens').focus({ preventScroll: true });
     } else if (d.clear === 'kind') {
       kind = person = '';
+      filterOpen = false;
       limit = PAGE;
       screen();
+      window.scrollTo(0, 0);
       $('type-filter').focus({ preventScroll: true });
     } else jump('#' + route);
     return;
@@ -1250,7 +1264,11 @@ function refreshIncoming() {
   const incoming = $('incoming');
   incoming.hidden = !isStream() || !pending.length;
   const message = incoming.hidden ? '' : '↑ ' + pending.length + ' 条更新';
-  if (incoming.textContent !== message) incoming.textContent = message;
+  if (incoming.textContent !== message) {
+    incoming.textContent = message;
+    incoming.setAttribute('data-count', pending.length > 99 ? '99+' : '↑' + pending.length);
+    incoming.setAttribute('aria-label', message);
+  }
 }
 function showLatest() {
   // An older publication can reach the archive late, even beyond the first page.
