@@ -237,7 +237,6 @@ const PAGE = 30;
 let route = 'home',
   cat = '全部',
   kind = '',
-  view = 'all',
   person = '',
   filterOpen = false,
   displayed = [],
@@ -427,12 +426,13 @@ function streamList() {
   const query = search.value.trim();
   // In a flash-only view, don't let a later report absorb the original announcement.
   const quickOnly = kind === '快讯' || flash.kinds.includes(kind);
-  const stories = view === 'worth' ? data.items.filter(featured) : quickOnly ? [] : data.items;
-  const flashes = view === 'worth' ? [] : flash.items;
+  const stories = kind === '精选' ? data.items.filter(featured) : quickOnly ? [] : data.items;
+  const flashes = kind === '精选' ? [] : flash.items;
   return timeline(stories, flashes, !!query).filter(entry => {
     const { item, quick } = entry;
     if (query && !related(item, query)) return false;
     if (filter === 'new' && !isFresh(entry)) return false;
+    if (kind === '精选') return true;
     if (kind === '快讯') return quick;
     if (kind === '人物动态') return quick && item.source.startsWith('@') && (!person || person === item.source);
     return !kind || kind === (item.type || item.category);
@@ -440,26 +440,18 @@ function streamList() {
 }
 function streamFilters() {
   const types = [...new Set([
-    ...(online && view !== 'worth' ? ['快讯', ...flash.kinds] : []),
-    ...news(data.items).filter(i => view !== 'worth' || featured(i)).map(i => i.type || i.category).filter(Boolean),
+    '', '精选', ...(online ? ['快讯', ...flash.kinds] : []),
+    ...news(data.items).map(i => i.type || i.category).filter(Boolean),
   ])];
-  const option = (field, value, label, active) =>
-    '<button data-' + field + '="' + esc(value) + '" aria-pressed="' + (value === active) + '">' + esc(label) + '</button>';
+  const option = value => '<button data-kind="' + esc(value) + '" aria-pressed="' + (value === kind) + '">' +
+    esc(value || '全部类型') + '</button>';
   return '<div class="stream-filters" id="stream-filters"' + (filterOpen ? '' : ' hidden') + '>' +
-    '<div role="group" aria-label="筛选资讯">' + option('scope', '', '全部', filter) +
-    option('scope', 'new', '上次访问后新增', filter) + '<a class="wt-link" href="#daily">精选归档</a></div>' +
-    (types.length ? '<div role="group" aria-label="筛选类型">' + option('kind', '', '全部类型', kind) +
-      types.map(type => option('kind', type, type, kind)).join('') + '</div>' : '') +
-    (kind === '人物动态' ? flash.peoplePicker(person) : '') +
-    (online && view !== 'worth' ? flash.about() : '') + '</div>';
+    '<div role="group" aria-label="筛选类型">' + types.map(option).join('') + '</div>' +
+    (kind === '人物动态' ? flash.peoplePicker(person) : '') + '</div>';
 }
 function streamBar() {
-  const tab = (key, label) => '<button data-view="' + key + '" aria-pressed="' + (view === key) + '">' + label + '</button>';
-  return '<div class="stream-bar"><div class="stream-tabs" role="group" aria-label="资讯视图">' +
-    tab('all', icon('activity', 18) + '实时') + tab('worth', icon('sparkle', 16) + '精选') + '</div>' +
-    '<div class="stream-tools"><span id="stream-status" role="status"></span>' +
-    (online && view === 'all' ? '<button data-quick aria-label="只看快讯" aria-pressed="' +
-      (kind === '快讯') + '"><span>只看</span>快讯</button>' : '') +
+  return '<div class="stream-bar"><h1 class="stream-title">' + icon('activity', 19) + '实时</h1>' +
+    '<div class="stream-tools">' +
     '<button class="stream-filter" data-filters aria-label="筛选资讯" aria-controls="stream-filters" aria-expanded="' +
     filterOpen + '" title="筛选资讯">' + icon('filter', 18) + '<span>筛选</span></button>' +
     (online ? '<button class="stream-refresh" data-update aria-label="刷新资讯">' + icon('refresh', 16) +
@@ -499,11 +491,10 @@ function streamDay(d) {
 }
 function streamEmpty() {
   const title = kind === '快讯' && !flash.items.length ? flash.status() :
-    filter === 'new' ? '上次访问后暂无新情报' : search.value.trim() || kind ? '没有匹配的情报' :
-    view === 'worth' ? '暂无精选' : '暂无情报';
+    filter === 'new' ? '上次访问后暂无新情报' : search.value.trim() ? '没有匹配的情报' :
+    kind === '精选' ? '暂无精选' : kind ? '没有匹配的情报' : '暂无情报';
   return '<div class="empty"><h3>' + title + '</h3>' +
-    (filter || kind || search.value.trim() ? '<button class="pill" data-clear>清空筛选</button>' :
-      view !== 'all' ? '<button class="pill" data-view="all">查看实时情报</button>' : '') + '</div>';
+    (filter || kind || search.value.trim() ? '<button class="pill" data-clear>清空筛选</button>' : '') + '</div>';
 }
 function stream(keep) {
   if (!keep) {
@@ -519,7 +510,6 @@ function stream(keep) {
   });
   const active = [search.value.trim(), filter === 'new' ? '上次访问后新增' : '', person || kind].filter(Boolean);
   return '<section class="stream" aria-label="情报流">' + streamBar() + streamFilters() +
-    (view === 'worth' ? '<div class="wt-archive">每日入选和高分情报，按发布时间排列 <a class="wt-link" href="#daily">按期回看 ' + icon('arrow', 14) + '</a></div>' : '') +
     (active.length && !filterOpen ? '<button class="stream-clear" data-clear>' + esc(active.join(' · ')) +
       icon('close', 14) + '</button>' : '') +
     (rows.length ? rows.join('') : streamEmpty()) +
@@ -560,7 +550,7 @@ function feed() {
   const rows = folded(all);
   const shown = rows.slice(0, limit);
   const opt = route === 'saved' ? ['收藏时间', '最新'] : ['推荐', '最新'];
-  const title = route === 'saved' ? '我的收藏' : search.value.trim() ? '搜索结果' : '来源资讯';
+  const title = route === 'saved' ? '收藏' : search.value.trim() ? '搜索结果' : '来源资讯';
   const newCount = data.items.filter(isNew).length;
   const opts = [
     ['', '全部来源'],
@@ -678,7 +668,8 @@ function sources() {
     data.sources.length +
     ' 个来源成功响应。采集失败时保留历史内容。已关注的来源排在前面。' +
     (/^[a-f0-9]{40}$/.test(data.sourceRevision) ? '发布版本 ' + data.sourceRevision.slice(0, 8) : '') +
-    '</p>' +
+    '</p><p id="freshness" role="alert" hidden></p>' +
+    (online ? flash.about() : '') +
     tabs() +
     '<div class="sources">' +
     subset
@@ -710,11 +701,11 @@ function sources() {
   );
 }
 function refreshAge() {
-  showFreshness($('freshness'), data.lastSuccess);
+  const box = $('freshness');
+  if (box) showFreshness(box, data.lastSuccess);
 }
 function screen(keepStream = false) {
-  refreshAge();
-  const current = ({ topic: 'labs', daily: 'home', trending: 'models', sources: 'me', saved: 'me' })[route] || route;
+  const current = ({ topic: 'labs', daily: 'home', trending: 'models' })[route] || route;
   watch.badge();
   document.querySelectorAll('header nav a').forEach((a) => {
     const on = a.hash === '#' + current;
@@ -733,7 +724,6 @@ function screen(keepStream = false) {
     (route === 'models' && watch.boards() + (calculator ? pricing.render() :
       modelBoards.render(data.models, detailId, search.value, data.items))) ||
     (route === 'tracking' && watch.tracking(detailId, watchFilter)) ||
-    (route === 'me' && watch.me()) ||
     (route === 'labs' && watch.directory()) ||
     (route === 'topic' && watch.topic(detailId, edition)) ||
     (route === 'daily'
@@ -743,6 +733,7 @@ function screen(keepStream = false) {
         : route === 'sources'
           ? sources()
           : isStream() ? stream(keepStream) : '<div class="layout">' + feed() + '<aside>' + status() + '</aside></div>');
+  refreshAge();
   refreshBar();
   if (sourceInfo) root.querySelector('.fl-info')?.setAttribute('open', '');
   if (managing) root.querySelector('.wt-manage')?.setAttribute('open', '');
@@ -761,7 +752,6 @@ function screen(keepStream = false) {
 }
 function detail(i) {
   if (!i) return;
-  watch.remember(i);
   markRead(i.id, root.querySelector('article[data-id="' + i.id + '"]'));
   const others = data.items
     .filter((j) => j.id !== i.id && j.sourceId === i.sourceId)
@@ -861,7 +851,6 @@ function markRead(key, article) {
   article?.querySelector('time small')?.remove();
 }
 function reset() {
-  view = 'all';
   person = '';
   filterOpen = false;
   cat = '全部';
@@ -902,7 +891,7 @@ function navigate() {
   } catch {}
   search.value = section === 'find' ? value : section === 'models' && route === 'models' && value !== 'cost' ? search.value : '';
   // Preserve entry points for the reading list, past editions and employment reports.
-  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models', 'labs', 'me', 'tracking'].includes(section)
+  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models', 'labs', 'tracking'].includes(section)
     ? section
     : ['career', 'topic', 'insight', 'brief'].includes(section)
       ? 'topic'
@@ -994,7 +983,7 @@ document.addEventListener('click', (e) => {
     if (adding) saved[i.id] = i;
     else delete saved[i.id];
     if (!store('saved', saved)) toast('浏览器本地存储不可用，本次更改仅当前页面有效');
-    else toast(adding ? '已添加到我的收藏' : '已取消收藏');
+    else toast(adding ? '已添加到收藏' : '已取消收藏');
     document.querySelectorAll('[data-save="' + i.id + '"]').forEach((b) => (b.outerHTML = bookmark(i)));
     if (reader.open) reader.querySelector('[data-save]')?.focus({ preventScroll: true });
     if (route === 'saved') screen();
@@ -1005,7 +994,7 @@ document.addEventListener('click', (e) => {
     else follows.add(d.follow);
     const ok = store('follows', [...follows]);
     toast(
-      !ok ? '关注仅当前页面有效' : follows.has(d.follow) ? '已关注，可在「我的」查看来源' : '已取消关注',
+      !ok ? '关注仅当前页面有效' : follows.has(d.follow) ? '已关注，来源会在信息源列表中置顶' : '已取消关注',
     );
     document
       .querySelectorAll('[data-follow="' + d.follow + '"]')
@@ -1024,7 +1013,6 @@ document.addEventListener('click', (e) => {
     }
     if (expanded.has(key) && !language) expanded.delete(key);
     else expanded.add(key);
-    if (expanded.has(key)) watch.remember(item);
     markRead(key, post);
     post.querySelector('.stream-copy').innerHTML = flash.row(item, index, expanded.has(key), originals.has(key));
     post.querySelector(language ? '[data-fl-language]' : '[data-fl-row]').focus({ preventScroll: true });
@@ -1041,33 +1029,15 @@ document.addEventListener('click', (e) => {
     root.querySelector('[data-filters]').focus({ preventScroll: true });
     return;
   }
-  if (d.view) {
-    reset();
-    view = d.view;
-    screen();
-    window.scrollTo(0, 0);
-    root.querySelector('[data-view][aria-pressed=true]').focus({ preventScroll: true });
-    return;
-  }
-  if ('quick' in d) {
-    kind = kind === '快讯' ? '' : '快讯';
-    person = '';
-    limit = PAGE;
-    screen();
-    window.scrollTo(0, 0);
-    root.querySelector('[data-quick]').focus({ preventScroll: true });
-    return;
-  }
-  if ('flTibo' in d || 'scope' in d || 'kind' in d) {
+  if ('flTibo' in d || 'kind' in d) {
     if ('flTibo' in d) person = person === flash.tibo ? '' : flash.tibo;
-    if ('scope' in d) filter = d.scope;
     if ('kind' in d) {
       kind = d.kind;
       person = '';
     }
     limit = PAGE;
     screen();
-    root.querySelector('flTibo' in d ? '[data-fl-tibo]' : 'scope' in d ? '[data-scope][aria-pressed=true]' :
+    root.querySelector('flTibo' in d ? '[data-fl-tibo]' :
       '[data-kind][aria-pressed=true], [data-kind].active')?.focus({ preventScroll: true });
     return;
   }
@@ -1250,31 +1220,14 @@ function validSnapshot(next) {
     )
   );
 }
-let lastCheck = 0, lastFlash = 0, lastRead = 0;
+let lastCheck = 0, lastFlash = 0;
 function refreshBar() {
-  if (route === 'tracking') {
-    const refresh = root.querySelector('[data-update]');
-    if (refresh) refresh.disabled = updating;
-    const health = root.querySelector('[data-health]');
-    if (health) {
-      health.textContent = watch.health();
-      health.classList.toggle('warning', online && !!flash.status());
-    }
-    return;
-  }
-  const status = $('stream-status');
-  if (!status) return;
+  if (!isStream()) return;
   const button = root.querySelector('[data-update]');
   if (button) {
     button.disabled = updating;
     button.querySelector('span').textContent = updating ? '刷新中' : '刷新';
   }
-  const warning = newsFailed ? '资讯读取失败' :
-    online && view !== 'worth' && lastFlash ? flash.status() : '';
-  const label = !online ? '离线快照' : busy ? '常规资讯采集中' :
-    warning || (lastRead ? cn(lastRead).slice(11, 16) + ' 已检查' : '检查中…');
-  status.classList.toggle('warning', !!warning);
-  if (status.textContent !== label) status.textContent = label;
   const incoming = $('incoming');
   incoming.hidden = !pending.length;
   const message = pending.length ? '↑  有 ' + pending.length + ' 条更新' : '';
@@ -1306,9 +1259,8 @@ function syncReader(changed, initial, manual) {
   refreshAge();
   if (!isStream()) {
     if (changed || manual || route === 'sources') screen();
-    else if (route === 'tracking') refreshBar();
     if (manual) toast(newsFailed ? '常规资讯读取失败，保留上次数据' :
-      route === 'tracking' && flash.failed ? '快讯读取失败，保留上次数据' : busy ? '正在采集，可继续阅读' : '已检查最新资讯');
+      route === 'sources' && flash.failed ? '快讯读取失败，保留上次数据' : busy ? '正在采集，可继续阅读' : '已检查最新资讯');
     return;
   }
   if (changed) pending = additions(displayed, streamList());
@@ -1323,7 +1275,7 @@ function syncReader(changed, initial, manual) {
     const error = newsFailed && flash.failed ? '读取失败，保留上次数据' :
       newsFailed ? '常规资讯读取失败' : flash.failed ? '快讯读取失败' : '';
     const result = count ? '有 ' + count + ' 条更新' : busy ? '正在采集，可继续阅读' :
-      error ? '' : (kind || filter || view !== 'all' ? '当前筛选下暂无更新' : '暂无新资讯');
+      error ? '' : (kind || filter ? '当前筛选下暂无更新' : '暂无新资讯');
     toast([result, error].filter(Boolean).join(' · '));
   }
 }
@@ -1338,7 +1290,7 @@ async function checkCognition() {
     });
     if (!cognition.update(next)) return false;
     watch.observe();
-    return ['topic', 'labs', 'tracking', 'me'].includes(route);
+    return ['topic', 'labs', 'tracking'].includes(route);
   } catch {
     return false;
   }
@@ -1383,7 +1335,7 @@ async function checkUpdates(manual = false) {
   const now = Date.now();
   // A cold local server can still be writing its first flash file.
   const flashInterval = live && !flash.items.length ? 15000 : 60000;
-  const readFlash = (isStream() || route === 'tracking' || route === 'me' || watch.count()) &&
+  const readFlash = (isStream() || route === 'tracking' || route === 'sources' || watch.count()) &&
     (manual || now - lastFlash >= flashInterval);
   const initial = readFlash && !flash.items.length;
   const readNews = manual || now - lastCheck >= (mirror ? mirrorInterval : busy ? 2000 : 45000);
@@ -1402,9 +1354,8 @@ async function checkUpdates(manual = false) {
     newsFailed = regular.status === 'rejected';
     if (newsFailed) busy = false;
   }
-  lastRead = Date.now();
   watch.observe();
-  const quickChanged = (quick.value || (readFlash && flash.failed)) && (isStream() || ['tracking', 'me'].includes(route));
+  const quickChanged = (quick.value || (readFlash && flash.failed)) && (isStream() || ['tracking', 'sources'].includes(route));
   syncReader(regular.value || quickChanged, initial && quick.value, manual);
   if (busy) setTimeout(() => void checkUpdates(), 2200);
   else if (wasBusy && !manual && (newsFailed || !regular.value || !sourceCount()))

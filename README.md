@@ -41,7 +41,7 @@ npm run verify:business
 
 AI Radar is built on [Elpis](https://github.com/fsiaonma/elpis) for developers, and especially for programmers moving into AI application work.
 
-It checks 60 news sources every half hour. An AI editor judges each item for its use to a programmer moving into AI. The picks tab combines high-scoring stories with news selected for the daily digest. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
+It checks 60 news sources every half hour. An AI editor judges each item for its use to a programmer moving into AI. The picks filter combines high-scoring stories with news selected for the daily digest. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
 
 The whole system runs on GitHub alone. Actions runs it on a schedule, the cognition state lives on the `radar-cognition` branch, Pages publishes the static site, and Secrets holds the model key. There is no server and no database.
 
@@ -61,7 +61,7 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 
 ## Features
 
-- **News feed.** The home page combines flash updates and regular news, newest first. Incident updates use the time of the latest change. Refresh checks both channels. The flash filter also shows original announcements that have since been merged into longer reports. Background checks show how many updates are waiting and keep your place until you choose to view them. Filter by type or new arrivals since your last visit. Paper listings, per-commit builds and patch releases remain available in search and on source pages.
+- **News feed.** The home page combines flash updates and regular news, newest first. Incident updates use the time of the latest change. Refresh checks both channels. The flash filter also shows original announcements that have since been merged into longer reports. Background checks show how many updates are waiting and keep your place until you choose to view them. Filter by type, including picks and flash updates. Paper listings, per-commit builds and patch releases remain available in search and on source pages.
 - **Tracking.** Choose a public event or person to see recent matches immediately. The tracking feed combines subscriptions and can be filtered by topic. Only changes detected after subscribing trigger reminders. The reader groups overlapping alerts, distinguishes incident updates from translations and checks for research revisions. Codex announcements do not indicate individual account balances.
 - **Daily archive.** Published every day at 08:00 Beijing time in three parts of 5 items each: industry hot list (heat on Zhihu, Baidu, Toutiao, Juejin, V2EX and Hacker News plus outlet count over the last 24 hours, refreshed hourly), GitHub hot list (the day's Trending chart, AI projects first), and models and engineering practice (ranked by the editor). The engineering list looks back 48 hours. Both news lists skip what earlier issues told, and take at most 2 items per source in a part. 30 issues are kept and each can be downloaded as Markdown.
 - **Job trends.** The current conclusions of the long-running topic "programmer careers in the AI era", with confidence, supporting and opposing evidence, and the full record of how the judgment changed.
@@ -71,7 +71,7 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 - **Digest rankings.** Each edition also stores two lists in `latest.json` that the site does not show: what is hot (Zhihu heat, Hacker News points, star velocity of new repositories, number of outlets) and the best model and engineering items. Both look back 48 hours.
 - **Articles.** A pick whose original page cannot be read or written up gives its place to the next best story of the same part. After the morning issue is made, `qwen4-max` (change it with `RADAR_ARTICLE_MODEL`) reads the original page of each pick and writes a short Chinese article from it, published as a static page under `read/`. Sentences with figures the page does not contain are cut, copied passages are dropped, and a pick whose page cannot be read gets a page with its summary and a link to the original.
 - **Sharing.** Readers can generate a poster for an issue or article in their browser. Its QR code links back to the original page. No model call is needed.
-- **Reader.** Search with `/`, bookmarks, followed sources, "new since last visit", and dark mode. All of it is stored in the browser only.
+- **Reader.** Search with `/`, bookmarks, followed sources, tracking alerts and dark mode. All of it is stored in the browser only.
 
 | Today's picks | Open source trending |
 |:---:|:---:|
@@ -88,7 +88,6 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 | [Tracking](https://fsiaonma.github.io/elpis-radar/#tracking) | Public events and people |
 | [Research](https://fsiaonma.github.io/elpis-radar/#labs) | Published topics, evidence and revisions |
 | [Rankings](https://fsiaonma.github.io/elpis-radar/#models) | Models, API prices and open source projects |
-| [My activity](https://fsiaonma.github.io/elpis-radar/#me) | Browser-local subscriptions, alerts, bookmarks and history |
 | [Open source trending](https://fsiaonma.github.io/elpis-radar/#trending) | The hourly GitHub Trending record |
 | [Job trends](https://fsiaonma.github.io/elpis-radar/#career) | The career topic's conclusions and evidence, with hiring data and per-role advice |
 | [Cognition snapshot](https://fsiaonma.github.io/elpis-radar/cognition.json) · [Markdown index](https://fsiaonma.github.io/elpis-radar/news/index.md) | The same results as JSON and Markdown |

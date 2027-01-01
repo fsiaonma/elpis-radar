@@ -15,9 +15,9 @@
     <link rel="stylesheet" href="cognition.css?v=7" />
     <link rel="stylesheet" href="share.css?v=4" />
     <link rel="stylesheet" href="models.css?v=6" />
-    <link rel="stylesheet" href="flash.css?v=7" />
+    <link rel="stylesheet" href="flash.css?v=8" />
     <link rel="stylesheet" href="radar.css?v=7" />
-    <link rel="stylesheet" href="tracking.css?v=2" />
+    <link rel="stylesheet" href="tracking.css?v=3" />
     <script defer src="snapshot.js"></script>
     <script defer src="cognition.js"></script>
     <script defer src="cognition-view.js?v=12"></script>
@@ -28,8 +28,8 @@
     <script defer src="pricing.js?v=1"></script>
     <script defer src="freshness.js?v=2"></script>
     <script defer src="flash.js?v=6"></script>
-    <script defer src="tracking.js?v=2"></script>
-    <script defer src="app.js?v=25"></script>
+    <script defer src="tracking.js?v=3"></script>
+    <script defer src="app.js?v=26"></script>
   </head>
   <body>
     <header>
@@ -40,7 +40,6 @@
           <a href="#tracking" data-icon="radar">追踪</a>
           <a href="#labs" data-icon="institute">研究院</a>
           <a href="#models" data-icon="bars">排行榜</a>
-          <a href="#me" data-icon="user">我的</a>
         </nav>
         <div class="tools">
           <button id="lens" class="iconbtn" aria-label="搜索" aria-controls="query" aria-expanded="false"></button>
@@ -53,7 +52,7 @@
             /><kbd>/</kbd></label
           >
           <a id="sources-link" href="#sources" class="iconbtn" title="信息源" aria-label="信息源"></a>
-          <a id="saved-link" href="#saved" class="iconbtn" title="我的收藏" aria-label="我的收藏"></a>
+          <a id="saved-link" href="#saved" class="iconbtn" title="收藏" aria-label="收藏"></a>
           <button id="theme" class="iconbtn" aria-label="切换深色模式"></button>
           <a
             id="repo-link"
@@ -67,7 +66,6 @@
         </div>
       </div>
     </header>
-    <p id="freshness" class="wrap" role="alert" hidden></p>
     <main id="root" class="wrap"></main>
     <dialog id="reader" aria-labelledby="article-title"></dialog>
     <div id="toast" role="status"></div>
@@ -76,7 +74,7 @@
       <a href="https://fsiaonma.github.io/elpis/" target="_blank" rel="noopener noreferrer">Powered by Elpis</a>
       <a href="business.html">Elpis 3.0.0 · radar.rank ↗</a>
       <a href="https://github.com/fsiaonma/elpis-radar" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <small>北京时间 · 收藏、订阅与阅读记录保存在本机</small>
+      <small>北京时间 · 收藏和订阅保存在本机</small>
     </footer>
     <noscript>请启用 JavaScript 查看研究与资讯。</noscript>
   </body>

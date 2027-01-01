@@ -45,7 +45,8 @@ function reader(initial, local = false, storage = new Map()) {
   let now = Date.parse(at(20));
   const api = runInNewContext(scripts.join('\n') + `
     ({ timeline, additions, showLatest, watch, cognition,
-      picks() { view = 'worth'; screen(); },
+      picks() { kind = '精选'; screen(); },
+      sources,
       quickOnly() { kind = '快讯'; screen(); },
       displayed: () => displayed, async refresh(manual) {
       lastFlash = lastCheck = 1;
@@ -81,7 +82,7 @@ test('home interleaves publication times and incident updates, independent of ty
   const html = r.get('root').innerHTML;
   assert.match(html, /资讯 b.*快讯 older.*资讯 a/s);
   assert.doesNotMatch(html, /资讯 c|kindhead|rd-edition/);
-  assert.match(html, /href="#daily"/);
+  assert.doesNotMatch(html, /href="#daily"|data-scope|data-view|data-quick|stream-status|快讯来源与状态/);
   assert.match(html, /data-update/);
 });
 
@@ -159,12 +160,14 @@ test('the feed labels the daily selection and ranked picks in place with no foll
   const r = reader({ ...news([a, story('b', 5, { worth: 2 }), story('c', 12)]),
     daily: [{ stories: [{ ...a, page: true }] }] });
   const home = r.get('root').innerHTML;
-  assert.equal((home.match(/data-view=/g) || []).length, 2);
+  assert.match(home, /<h1 class="stream-title">.*实时<\/h1>.*data-filters.*data-update/s);
+  assert.match(home, /data-kind="" aria-pressed="true">全部类型.*data-kind="精选".*data-kind="快讯"/s);
   assert.match(home, /实时.*精选.*资讯 c.*精选.*资讯 a.*read\/a\.html.*精选.*资讯 b/s);
   assert.doesNotMatch(home, /关注|今日精选|data-sonar/);
   r.picks();
   assert.equal(r.displayed().map(e => e.key).join(','), 'a,b');
-  assert.match(r.get('root').innerHTML, /按期回看/);
+  assert.match(r.get('root').innerHTML, /data-kind="精选" aria-pressed="true"/);
+  assert.doesNotMatch(r.get('root').innerHTML, /精选归档|按期回看|上次访问后新增/);
   const discover = r.watch.tracking('discover');
   assert.match(discover, /最近动态.*data-sonar.*rd-pin/s);
   assert.doesNotMatch(discover, /id="events"|历史动态/);
@@ -245,7 +248,13 @@ test('a public quota post matching a person and a category is one alert, even wi
   await r.refresh(true);
   assert.equal(r.inbox().length, 1);
   assert.equal(r.inbox()[0].title, reset.title);
-  assert.match(r.watch.tracking('quota'), /个人额度.*快讯更新延迟.*1 个快讯源异常.*X · 未响应/s);
+  assert.match(r.watch.tracking('quota'), /个人额度/);
+  for (const id of ['discover', 'mine', 'quota']) {
+    assert.doesNotMatch(r.watch.tracking(id), /发现追踪|已追踪 [0-9]|wt-tabs|快讯更新延迟|快讯来源与状态|data-health|data-update/);
+  }
+  assert.match(r.watch.tracking('mine'), /href="#tracking\/discover".*添加追踪/s);
+  assert.match(r.watch.tracking('discover'), /href="#tracking\/mine".*查看追踪动态/s);
+  assert.match(r.sources(), /快讯更新延迟.*1 个快讯源异常.*X · 未响应/s);
   assert.match(r.watch.relatedLinks(reset), /#tracking\/quota.*#tracking\/person-example/s);
 });
 
@@ -267,4 +276,12 @@ test('research directory uses public topics and a whole revision run produces a 
   r.watch.observe();
   assert.equal(r.inbox().length, 1);
   assert.equal(r.inbox()[0].url, '#topic/second-topic');
+});
+
+test('desktop and mobile share four destinations without a global collection banner', async () => {
+  const html = await readFile('public/index.html', 'utf8');
+  const nav = html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...nav.matchAll(/<a href="(#[a-z]+)"/g)].map(match => match[1]),
+    ['#home', '#tracking', '#labs', '#models']);
+  assert.doesNotMatch(html, /href="#me"|id="freshness"/);
 });

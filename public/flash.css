@@ -4,7 +4,7 @@
   --inset: 28px;
 }
 .stream [hidden] { display: none; }
-.stream-bar, .stream-tabs, .stream-tools, .stream-tools button, .stream-tabs a,
+.stream-bar, .stream-title, .stream-tools, .stream-tools button,
 .stream-meta, .stream-links, .stream-links a, .stream-clear, .fl-people, .fl-info a {
   display: flex;
   align-items: center;
@@ -19,35 +19,19 @@
   background: var(--paper);
   white-space: nowrap;
 }
-.stream-tabs {
-  gap: clamp(18px, 2.6vw, 34px);
-  color: var(--muted);
-  font-size: 17px;
-  font-weight: 550;
-}
-.stream-tabs > * {
-  position: relative;
-  gap: 5px;
+.stream-title {
+  color: var(--accent);
+  gap: 7px;
   padding-block: 16px;
+  font-size: 18px;
+  font-weight: 650;
   line-height: 26px;
 }
-.stream-tabs [aria-pressed=true] { color: var(--ink); font-weight: 700; }
-.stream-tabs [aria-pressed=true]::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 3px;
-  border-radius: 4px;
-  background: var(--accent);
-}
-.stream-tabs > :hover, .stream-filter:hover, .stream-filter[aria-expanded=true],
+.stream-title svg { stroke-width: 2.2; }
+.stream-filter:hover, .stream-filter[aria-expanded=true],
 .stream-links > :hover, .fl-info a:hover, .fl-info summary:hover { color: var(--accent); }
 .stream-tools { gap: 16px; color: var(--body); font-size: 15px; }
-.stream-tools [data-quick][aria-pressed=true] { color: var(--accent); font-weight: 650; }
 .stream-tools button { min-height: 36px; gap: 6px; }
-#stream-status { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-#stream-status.warning { color: #a45808; }
-.dark #stream-status.warning { color: #f3be76; }
 .stream-refresh, #incoming {
   font-weight: 650;
   border-radius: 22px;
@@ -197,23 +181,14 @@
 .fl-text div { margin-top: 10px; }
 .fl-people { gap: 8px; flex-wrap: wrap; }
 .fl-people .report-picker { width: min(290px, 100%); }
-.fl-info { padding: 4px 12px; }
+.fl-info { padding: 12px 0; }
 .fl-info summary { cursor: pointer; width: fit-content; }
 .fl-info p, .fl-info div { margin-top: 9px; }
 .fl-info a { gap: 4px; }
 @media (max-width: 800px) {
   .stream { --rail: 60px; --inset: 19px; }
   .stream-tools { gap: 10px; font-size: 14px; }
-  .stream-tabs { font-size: 16px; gap: 18px; }
-  #stream-status { display: none; }
-  .stream-tools:has(.warning) .stream-filter::after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    margin: -15px 0 0 -6px;
-    background: #de942b;
-    border-radius: 50%;
-  }
+  .stream-title { font-size: 17px; padding-block: 12px; }
   .stream-copy h2 { font-size: 18px; }
   .stream-summary, .fl-text p { font-size: 16px; }
   .stream-row time { font-size: 13px; margin-top: 20px; }
@@ -224,10 +199,7 @@
 @media (max-width: 540px) {
   .stream { --rail: 48px; --inset: 14px; }
   .stream-bar { gap: 4px; }
-  .stream-tabs { gap: clamp(10px, 3.8vw, 18px); font-size: 14px; }
-  .stream-tabs > * { padding-block: 12px; }
-  .stream-filter span, .stream-tabs a svg, [data-quick] span { display: none; }
-  .stream-filter { justify-content: center; width: 32px; }
+  .stream-filter { justify-content: center; padding-inline: 7px; }
   .stream-tools { gap: 4px; }
   .stream-refresh { min-width: 64px; font-size: 12px; }
   .stream-refresh:disabled span { font-size: 0; }
@@ -245,7 +217,7 @@
   .stream-filters button { padding-inline: 8px; }
 }
 @media (max-width: 365px) {
-  .stream-tabs { gap: 10px; }
+  .stream-filter span { display: none; }
   .stream-refresh { min-width: 36px; }
   .stream-refresh span { display: none; }
 }
