@@ -234,9 +234,8 @@ $('lens').onclick = () => {
   } else showSearch(search.parentElement.hidden);
 };
 let detailId = '',
-  watchFilter = '',
   edition = '';
-const PAGE = 30;
+const PAGE = 30, TRACKING_PAGE = 5;
 let route = 'home',
   cat = '全部',
   kind = '',
@@ -718,11 +717,10 @@ function screen(keepStream = false) {
   const calculator = route === 'models' && detailId === 'cost';
   const opened = [...root.querySelectorAll('details[open][data-pick]')].map(el => el.dataset.pick);
   const sourceInfo = root.querySelector('.fl-info[open]');
-  const managing = root.querySelector('.wt-manage[open]');
   root.innerHTML =
     (route === 'models' && watch.boards() + (calculator ? pricing.render() :
       modelBoards.render(data.models, detailId, search.value, data.items))) ||
-    (route === 'tracking' && watch.tracking(detailId, watchFilter)) ||
+    (route === 'tracking' && watch.tracking(detailId)) ||
     (route === 'labs' && watch.directory()) ||
     (route === 'topic' && watch.topic(detailId, edition)) ||
     (route === 'daily'
@@ -735,7 +733,6 @@ function screen(keepStream = false) {
   refreshAge();
   refreshIncoming();
   if (sourceInfo) root.querySelector('.fl-info')?.setAttribute('open', '');
-  if (managing) root.querySelector('.wt-manage')?.setAttribute('open', '');
   root.querySelectorAll('details[data-pick]').forEach(el => { el.open = opened.includes(el.dataset.pick); });
   radar.paint(root);
   if (calculator) pricing.setup(root);
@@ -897,9 +894,12 @@ function navigate() {
       : 'home';
   detailId = route === 'topic' && !(section === 'topic' && cognition.topics().some(t => t.id === value))
     ? cognition.career : value;
-  // Keep discovery open while adding multiple rules. On the next visit go to their feed.
-  if (route === 'tracking' && !value) detailId = watch.count() ? 'mine' : 'discover';
-  watchFilter = section === 'tracking' && detailId === 'mine' ? days || '' : '';
+  // Old tracking links now select an inline result on the same overview.
+  if (route === 'tracking') {
+    limit = TRACKING_PAGE;
+    if (value === 'mine') detailId = days || '';
+    if (value === 'discover') detailId = '';
+  }
   showSearch(section === 'find');
   edition = /^\d{4}-\d\d-\d\d$/.test(extra || '') ? extra : '';
   reports.navigate(route, value);
@@ -913,7 +913,7 @@ function navigate() {
   }
   screen();
   void checkUpdates();
-  if (section === 'tracking' && days === 'events' && $('events')) $('events').scrollIntoView();
+  if (section === 'tracking' && $('events')) $('events').scrollIntoView();
   else if (section === 'topic' && /^[a-z]+$/.test(days || '') && $(days)) {
     // The research trail is collapsed until a link points into it.
     const trail = $(days).closest('details');
@@ -1080,7 +1080,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (target.id === 'more') {
-    limit += PAGE;
+    limit += route === 'tracking' ? TRACKING_PAGE : PAGE;
     screen(true);
     return;
   }
@@ -1153,6 +1153,10 @@ search.addEventListener('input', () => {
 });
 document.addEventListener('keydown', (e) => {
   if (reader.open || e.isComposing) return;
+  if (e.key === 'Escape' && route === 'tracking' && $('events') && search.parentElement.hidden) {
+    watch.action({ activity: detailId });
+    return;
+  }
   if (e.key === '/' && !e.target.matches('input, textarea, select')) {
     e.preventDefault();
     if (route === 'models') $('lens').click();

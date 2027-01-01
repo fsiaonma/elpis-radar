@@ -97,11 +97,24 @@ function createTracking() {
       aria-label="${on ? '取消' : ''}${verb} ${esc(name)}">${icon(on ? 'check' : 'plus', 15)}${on ? '已' : ''}${verb}</button>`;
   }
   function action(d) {
+    if (d.activity) {
+      const opening = detailId !== d.activity;
+      detailId = opening ? d.activity : '';
+      limit = TRACKING_PAGE;
+      // Selecting an item must not turn it into the landing page on reload.
+      if (location.hash !== '#tracking' && location.protocol !== 'file:') history.replaceState(null, '', '#tracking');
+      screen();
+      const target = opening ? $('events') : $('watch-' + d.activity);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: opening ? 'start' : 'nearest' });
+      return true;
+    }
     if (d.watch) {
       const id = d.watch;
       const verb = isTopic(id) ? '订阅' : '追踪';
       if (subscribed(id)) delete state.subscriptions[id];
       else state.subscriptions[id] = Date.now();
+      if (!count() && route === 'tracking' && detailId === 'mine') detailId = '';
       toast(!save() ? '本地存储不可用，仅当前页面有效' :
         subscribed(id) ? '已' + verb + '，可在「追踪」查看相关动态' : '已取消' + verb);
     } else if ('markAlerts' in d) {
@@ -114,7 +127,7 @@ function createTracking() {
   function records(entries, empty) {
     if (!entries.length) return `<p class="wt-empty">${empty}</p>`;
     return entries.map(e => `<article class="wt-event${e.read === false ? ' unread' : ''}">
-      <div>${e.labels ? `<b>${esc(e.labels.join(' / '))}</b> · ` : ''}<time>${stamp(e.at)}</time> · ${esc(e.source)}${e.status ? ' · ' + esc(e.status) : ''}${e.read === false ? ' · 未读' : ''}</div>
+      <div>${e.labels?.length ? `<b>${esc(e.labels.join(' / '))}</b> · ` : ''}<time>${stamp(e.at)}</time> · ${esc(e.source)}${e.status ? ' · ' + esc(e.status) : ''}${e.read === false ? ' · 未读' : ''}</div>
       <h3>${link(e.url, e.title)}</h3>
       ${e.summary && e.summary !== e.title ? `<p>${esc(e.summary)}</p>` : ''}</article>`).join('');
   }
@@ -124,31 +137,32 @@ function createTracking() {
       id, name: id.replace(/^person-/, '@').replace(/^topic-/, ''), glyph: 'clock', missing: true,
     }));
   }
-  function row(r) {
-    const target = r.topic ? '#topic/' + r.topic.id : '#tracking/' + r.id;
-    const items = r.missing ? [] : events(r);
-    const info = r.missing ? '暂未读取到数据' : r.topic ? '研究课题' :
-      (items.length ? items[0].title : r.note);
-    const name = `${icon(r.glyph, 20)}<span>${esc(r.name)}<small>${esc(info)}</small></span>`;
-    const activity = subscribed(r.id) ? '#tracking/mine/' + r.id : target;
-    const countLink = items.length ? `<a class="wt-count" href="${esc(activity)}">查看 ${items.length} 条 ${icon('next', 13)}</a>` : '';
-    return `<div class="wt-row">
-      ${r.missing ? `<span>${name}</span>` : `<a href="${esc(target)}">${name}</a>`}
-      ${countLink}
-      ${toggle(r.id, r.name)}</div>`;
+  function control(id, selected) {
+    return `data-activity="${esc(id)}" aria-expanded="${id === selected}"`;
   }
-  function group(label, list) {
+  function row(r, selected) {
+    const items = events(r);
+    const info = items[0]?.title || r.note;
+    const open = selected === r.id;
+    const attrs = control(r.id, selected);
+    return `<div class="wt-row">
+      <button id="watch-${esc(r.id)}" ${attrs}>${icon(r.glyph, 20)}<span>${esc(r.name)}<small>${esc(info)}</small></span></button>
+      ${open || items.length ? `<button class="wt-count" ${attrs}>${open ? '收起' : '查看 ' + items.length + ' 条'} ${icon('next', 13)}</button>` : ''}
+      ${toggle(r.id, r.name)}</div>
+      ${open ? activity(r.id, r.name, [r], r.note) : ''}`;
+  }
+  function group(label, list, selected) {
     if (!list.length) return '';
     return `<section class="wt-box"><h2>${label}</h2>
-      <div class="wt-grid">${list.map(row).join('')}</div></section>`;
+      <div class="wt-grid">${list.map(r => row(r, selected)).join('')}</div></section>`;
   }
-  function scanner() {
+  function scanner(selected) {
     const spots = [[50, 20], [23, 37], [76, 37], [23, 63], [76, 63], [50, 80]];
     return `<div class="rd-scope"><div class="rd-wheel">
       <canvas width="1220" height="1220" aria-hidden="true" data-sonar></canvas><div class="rd-beam"></div>
       <button class="rd-core" data-scan aria-label="雷达扫描动画" aria-pressed="true" title="开关雷达动画"><img src="mark.svg" alt=""></button>
-      ${channels.map((r, i) => `<a href="#tracking/${r.id}" class="rd-pin" ${subscribed(r.id) ? 'data-subscribed' : ''}
-        style="left:${spots[i][0]}%;top:${spots[i][1]}%">${r.type}</a>`).join('')}
+      ${channels.map((r, i) => `<button ${control(r.id, selected)} class="rd-pin" ${subscribed(r.id) ? 'data-subscribed' : ''}
+        style="left:${spots[i][0]}%;top:${spots[i][1]}%">${r.type}</button>`).join('')}
     </div></div>`;
   }
   // The timeline includes older matches. Only the inbox is gated by subscription time.
@@ -159,70 +173,41 @@ function createTracking() {
       if (rule.missing) continue;
       for (const item of events(rule)) {
         if (!combined.has(item.key)) combined.set(item.key, { ...item, labels: [], read: !pending.has(item.key) });
-        combined.get(item.key).labels.push(rule.name);
+        if (list.length > 1) combined.get(item.key).labels.push(rule.name);
       }
     }
     return [...combined.values()].sort((a, b) => time(b.at) - time(a.at) || b.observed - a.observed);
   }
-  function timeline(list, empty) {
+  function activity(id, label, list, note = '') {
     const items = matchesFor(list);
-    return records(items.slice(0, limit), empty) +
-      (items.length > limit ? `<button class="more" id="more">更早的动态 ${icon('down', 16)}</button>` : '');
-  }
-  function mine(all, filter) {
-    if (!all.length) return discovery(rules());
-    const selected = all.find(r => r.id === filter);
-    const show = selected ? [selected] : all;
-    const chip = (id, label) =>
-      `<a href="#tracking/mine${id ? '/' + esc(id) : ''}" ${(selected?.id || '') === id ? 'aria-current="page"' : ''}>${esc(label)}</a>`;
-    const missing = show.some(r => r.missing);
-    const empty = selected?.topic ? '该课题暂无修订，可进入研究院查看当前结论。' :
-      missing || !flash.checkedAt ? '暂未读到相关记录。' : '当前收录范围内暂无相关动态。';
-    return `<section class="wt-box wt-feed">
-      <div class="wt-heading"><h1>追踪动态</h1>
+    const missing = list.filter(r => r.missing);
+    return `<section class="wt-feed" id="events" tabindex="-1" aria-label="${esc(label)}">
+      ${id === 'mine' ? `<div class="wt-heading"><h2>${esc(label)}</h2>
         ${unread() ? `<button class="wt-link" data-mark-alerts>全部标为已读 · ${unread()}</button>` : ''}
-        <a class="wt-link" href="#tracking/discover">${icon('plus', 16)} 添加追踪</a>
-        <details class="wt-manage"><summary>管理追踪</summary>
-          <div class="wt-grid">${all.map(row).join('')}</div></details>
-      </div>
-      <div class="wt-chips">${chip('', '全部')}${all.map(r => chip(r.id, r.name)).join('')}</div>
-      <div class="wt-caption">包含追踪前的记录，只有追踪后的变化才会提醒。</div>
-      ${missing ? '<p class="wt-caption">部分追踪项暂未读到数据。</p>' : ''}
-      ${timeline(show, empty)}
+        <button class="wt-link" data-activity="mine">收起 ${icon('close', 15)}</button>
+      </div>` : `<p class="wt-caption">${esc(note)}</p>`}
+      ${missing.map(r => `<div class="wt-heading"><span>${esc(r.name)} · 暂未读取到数据</span>${toggle(r.id, r.name)}</div>`).join('')}
+      ${records(items.slice(0, limit), '当前收录范围内暂无相关动态。')}
+      ${items.length > limit ? `<button class="more" id="more">更早的动态 ${icon('down', 16)}</button>` : ''}
     </section>`;
   }
-  function activityLink() {
-    return count() ? `<a class="wt-link" href="#tracking/mine">查看追踪动态 ${icon('arrow', 15)}</a>` : '';
-  }
-  function discovery(list) {
+  function tracking(selected = '') {
+    const list = rules();
+    const mine = selected === 'mine' && count() > 0;
+    const all = mine ? [...list, ...topics(), ...missingRules()].filter(r => subscribed(r.id)) : [];
     // One recent event per channel, so a batch of releases cannot fill the overview.
     const recent = channels.map(r => ({ r, item: events(r)[0] })).filter(row => row.item)
       .sort((a, b) => time(b.item.at) - time(a.item.at)).slice(0, 3);
-    return `<section class="wt-focus">
+    return `<div class="wt"><section class="wt-focus">
       <div class="wt-intro"><div class="wt-heading"><h1>${icon('radar', 26)} 最近动态</h1>
-        ${activityLink()}</div>
-        ${recent.map(({ r, item }) => `<a class="wt-recent" href="#tracking/${r.id}">
+        ${count() ? `<button id="watch-mine" class="wt-link" ${control('mine', selected)}>${mine ? '收起追踪动态' : '查看追踪动态'} ${icon('arrow', 15)}</button>` : ''}</div>
+        ${recent.map(({ r, item }) => `<button class="wt-recent" ${control(r.id, selected)}>
           <span>${r.type} <time>${stamp(item.at)}</time></span>
-          <strong>${esc(item.title)}</strong></a>`).join('') || '<p>暂未读取到动态。</p>'}
-      </div>${scanner()}</section>
-      ${group('公共追踪', channels)}${group('人物动态', list.filter(r => r.handle))}`;
-  }
-  function tracking(id, filter) {
-    const list = rules();
-    if (id === 'mine') {
-      const all = [...list, ...topics(), ...missingRules()].filter(r => subscribed(r.id));
-      return `<div class="wt">${mine(all, filter)}</div>`;
-    }
-    if (!id || id === 'discover') return `<div class="wt">${discovery(list)}</div>`;
-    const r = list.find(item => item.id === id);
-    if (!r) return '<div class="wt"><p class="wt-empty">暂未读取到该追踪项目。<a href="#tracking/discover">返回列表</a></p></div>';
-    return `<div class="wt"><section class="wt-box wt-feed" id="events">
-      <div class="wt-heading"><a class="wt-link" href="#tracking/discover">${icon('prev', 16)} 返回列表</a>
-        ${activityLink()}</div>
-      <div class="wt-heading wt-subject"><h1>${esc(r.name)}</h1>${toggle(r.id, r.name)}</div>
-      <p>${esc(r.note)}</p>
-      ${timeline([r], '当前快照暂无相关动态。')}
-    </section></div>`;
+          <strong>${esc(item.title)}</strong></button>`).join('') || '<p>暂未读取到动态。</p>'}
+      </div>${scanner(selected)}
+      ${mine ? activity('mine', '追踪动态', all) : ''}
+    </section>
+    ${group('公共追踪', channels, selected)}${group('人物动态', list.filter(r => r.handle), selected)}</div>`;
   }
 
   function directory() {

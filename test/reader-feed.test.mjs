@@ -24,14 +24,14 @@ const alerts = (items, minute = 10) => ({
   items, version: 1, checkedAt: at(minute), sources: [{ url: 'https://example.org', ok: true }], people: {},
 });
 
-function reader(initial, local = false, storage = new Map()) {
+function reader(initial, local = false, storage = new Map(), hash = '') {
   // Run the shipped scripts with a small DOM surface and explicitly controlled responses.
   const noop = () => {};
   const element = () => ({
     value: '', classList: { toggle: noop, add: noop, remove: noop }, parentElement: {},
     setAttribute: noop, addEventListener(name, listener) { this['on' + name] = listener; },
     querySelector: () => null, querySelectorAll: () => [],
-    contains: () => false, append: noop,
+    contains: () => false, append: noop, focus: noop, scrollIntoView: noop,
   });
   const elements = new Map();
   const get = id => {
@@ -54,7 +54,7 @@ function reader(initial, local = false, storage = new Map()) {
       await checkUpdates(manual);
     } })`, {
     window, document, URL, AbortSignal, history: { replaceState: noop }, setInterval: noop, setTimeout: noop, clearTimeout: noop,
-    location: { protocol: local ? 'http:' : 'https:', hostname: local ? 'localhost' : 'example.org', pathname: '/', hash: '' },
+    location: { protocol: local ? 'http:' : 'https:', hostname: local ? 'localhost' : 'example.org', pathname: '/', hash },
     Date: class extends Date { static now() { return now; } },
     localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
     radar: { paint: noop },
@@ -205,6 +205,28 @@ test('the standalone flash filter includes announcements merged into regular rep
   assert.equal(r.displayed()[0].quick, true);
 });
 
+test('visiting tracking with saved subscriptions always opens the single radar overview', () => {
+  const storage = new Map();
+  reader(news([]), false, storage).watch.action({ watch: 'price' });
+  for (const hash of ['#tracking', '#tracking/discover', '#tracking/mine']) {
+    const r = reader(news([]), false, storage, hash);
+    const overview = r.get('root').innerHTML;
+    assert.match(overview, /最近动态.*查看追踪动态.*data-sonar.*公共追踪.*data-watch="price" aria-pressed="true"/s);
+    assert.doesNotMatch(overview, /id="events"|管理追踪|添加追踪|wt-chips|wt-tabs/);
+    for (const activity of ['mine', 'price']) {
+      r.watch.action({ activity });
+      const open = r.get('root').innerHTML;
+      assert.match(open, /data-sonar/);
+      assert.match(open, /公共追踪/);
+      assert.equal((open.match(/id="events"/g) || []).length, 1);
+      r.watch.action({ activity });
+      assert.equal(r.get('root').innerHTML, overview);
+    }
+  }
+  const old = reader(news([]), false, storage, '#tracking/mine/price');
+  assert.match(old.get('root').innerHTML, /data-sonar.*公共追踪.*id="events".*模型 API 降价/s);
+});
+
 test('tracking immediately shows historical matches, merges overlaps, and supports individual removal', async () => {
   const r = reader(news([]));
   const old = post('old', 3, { type: '额度重置', source: '@example', title: 'Codex 公告', text: '已有额度动态' });
@@ -213,17 +235,18 @@ test('tracking immediately shows historical matches, merges overlaps, and suppor
   await r.refresh(true);
   for (const watch of ['quota', 'person-example', 'price']) r.watch.action({ watch });
   r.watch.observe();
-  const mine = r.watch.tracking('mine');
+  const panel = id => r.watch.tracking(id).split('id="events"')[1].split('</section>')[0];
+  const mine = panel('mine');
   assert.match(mine, /价格调整.*Codex 公告.*已有额度动态/s);
   assert.equal((mine.match(/class="wt-event"/g) || []).length, 2);
   assert.doesNotMatch(mine, /快讯 unrelated|wt-event unread/);
   assert.equal(r.inbox().length, 0);
-  const filtered = r.watch.tracking('mine', 'quota').split('</details>').at(-1);
+  const filtered = panel('quota');
   assert.match(filtered, /已有额度动态/);
   assert.doesNotMatch(filtered, /价格调整/);
   r.watch.action({ watch: 'price' });
-  assert.doesNotMatch(r.watch.tracking('mine'), /价格调整/);
-  assert.doesNotMatch(r.watch.tracking('price'), /已有额度动态/);
+  assert.doesNotMatch(panel('mine'), /价格调整/);
+  assert.doesNotMatch(panel('price'), /已有额度动态/);
 });
 
 test('local reminders respect subscription time, survive reloads, and ignore translations or repeated snapshots', async () => {
@@ -270,8 +293,8 @@ test('a public quota post matching a person and a category is one alert, even wi
   for (const id of ['discover', 'mine', 'quota']) {
     assert.doesNotMatch(r.watch.tracking(id), /发现追踪|已追踪 [0-9]|wt-tabs|快讯更新延迟|快讯来源与状态|data-health|data-update/);
   }
-  assert.match(r.watch.tracking('mine'), /href="#tracking\/discover".*添加追踪/s);
-  assert.match(r.watch.tracking('discover'), /href="#tracking\/mine".*查看追踪动态/s);
+  assert.match(r.watch.tracking('mine'), /data-sonar.*id="events".*data-mark-alerts.*公共追踪.*人物动态/s);
+  assert.match(r.watch.tracking('discover'), /data-activity="mine".*查看追踪动态/s);
   assert.match(r.sources(), /快讯更新延迟.*1 个快讯源异常.*X · 未响应/s);
   assert.match(r.watch.relatedLinks(reset), /#tracking\/quota.*#tracking\/person-example/s);
 });
