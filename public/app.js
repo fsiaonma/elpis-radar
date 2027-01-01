@@ -700,6 +700,7 @@ function screen() {
   root.innerHTML =
     (calculator && pricing.render()) ||
     (route === 'models' && modelBoards.render(data.models, detailId, search.value)) ||
+    (route === 'labs' && reports.institute()) ||
     (route === 'topic' && cognition.topic(detailId, edition)) ||
     (route === 'daily'
       ? reports.daily() + (today ? '<section id="more-news">' + newsList() + '</section>' : '')
@@ -844,7 +845,6 @@ function navigate() {
     location.replace(param === 'cost' ? '#models/cost' : '#models/code');
     return;
   }
-  if (section === 'labs') section = 'career';
   // The employment report moved from each edition to the career topic. Old links keep working.
   if (section === 'daily' && ['career', 'roles'].includes(days)) {
     location.replace('#topic/' + cognition.career + '/' + days + '/' + param);
@@ -856,7 +856,7 @@ function navigate() {
   } catch {}
   search.value = section === 'find' ? value : section === 'models' && route === 'models' && value !== 'cost' ? search.value : '';
   // Preserve entry points for the reading list, past editions and employment reports.
-  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models'].includes(section)
+  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models', 'labs'].includes(section)
     ? section
     : ['career', 'topic', 'insight', 'brief'].includes(section)
       ? 'topic'

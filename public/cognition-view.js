@@ -185,7 +185,7 @@ const cognition = (() => {
     const career = topicId === CAREER ? jobs(date) : '';
     const report = career ? `<section class="cg-block">${career}</section>` : '';
     const group = topicId === CAREER && typeof reports !== 'undefined'
-      ? reports.team({ detail: true, topic: t, date, report: Boolean(career) })
+      ? reports.teamHeader({ topic: t, date, report: Boolean(career) })
       : '';
     if (!t && group) return group + (report || empty('研究还没有结果，首轮研究结束后将展示研究结论和依据。'));
     if (!t) return empty('研究还没有结果。');

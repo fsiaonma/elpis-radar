@@ -443,18 +443,39 @@ html:not(.dark) .rd-wheel {
 .rd-edition + .team-section {
   margin-top: 27px;
 }
-.team-card {
+.team-card,
+.team-profile {
   display: grid;
   grid-template-columns: 1fr clamp(155px, 18%, 220px);
   align-items: center;
   gap: 6px 20px;
   margin-top: 14px;
+}
+.team-card {
   padding: 18px clamp(18px, 2.4vw, 32px);
   background: linear-gradient(110deg, var(--bg) 50%, color-mix(in srgb, var(--bg), var(--wash) 68%));
   border-radius: 16px;
   border: 1px solid var(--border);
 }
-.team-card img {
+.team-card:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+.team-card:is(:hover, :focus-visible) .team-enter {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.team-enter {
+  align-self: start;
+  justify-self: start;
+}
+.team-profile {
+  grid-template-columns: 1fr 148px;
+}
+.team-profile .team-heading {
+  align-self: end;
+}
+.team-card img,
+.team-profile img {
   grid-area: 1/2/4/3;
   width: 100%;
   height: auto;
@@ -469,6 +490,7 @@ html:not(.dark) .rd-wheel {
   font-weight: 650;
 }
 .team-card p,
+.team-profile p,
 .cg-description {
   font-size: 15px;
   color: var(--body);
@@ -480,6 +502,8 @@ html:not(.dark) .rd-wheel {
   flex-wrap: wrap;
   align-self: start;
 }
+.team-enter,
+.team-back,
 .team-links a,
 .price-back {
   display: inline-flex;
@@ -490,6 +514,7 @@ html:not(.dark) .rd-wheel {
   font-size: 14px;
   min-height: 34px;
 }
+.team-back:hover,
 .team-links a:hover,
 .price-back:hover {
   text-decoration: underline;
@@ -798,11 +823,19 @@ html:not(.dark) .rd-wheel {
   }
   .team-card {
     padding: 14px 16px;
+  }
+  .team-card,
+  .team-profile {
     gap: 6px;
     margin-top: 10px;
     grid-template-columns: 1fr 23%;
   }
-  .team-card img {
+  .team-profile .team-heading {
+    align-self: center;
+    font-size: clamp(18px, 5.4vw, 23px);
+  }
+  .team-card img,
+  .team-profile img {
     grid-area: 1/2;
     max-width: 79px;
   }
@@ -811,10 +844,12 @@ html:not(.dark) .rd-wheel {
     font-size: clamp(16px, 4.6vw, 18px);
   }
   .team-card p,
+  .team-profile p,
   .team-links {
     grid-column: 1/-1;
   }
-  .team-card p {
+  .team-card p,
+  .team-profile p {
     font-size: 14px;
   }
   .team-links {

@@ -708,7 +708,7 @@ test('the reader shows judgments, evidence and history from the snapshot alone a
   const code = await readFile(new URL('../public/cognition-view.js', import.meta.url), 'utf8');
   const reader = view(snapshot);
   assert.equal(reader.available(), true);
-  // The site follows one topic, so there is no overview page between the menu and it.
+  // The reader owns the topic detail. The group directory is rendered separately by reports.
   assert.equal(reader.home, undefined);
   const page = reader.topic('demo');
   assert.match(page, /<h1>演示议题<\/h1>/);

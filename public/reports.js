@@ -240,7 +240,7 @@ const reports = (() => {
     const hiring = hiringFigure(issue.hiring, issue.statsDate || issue.date);
     const hiringCn = hiringCnFigure(issue.hiringCn, issue.statsDate || issue.date);
     if (!career && !market && !hiring && !hiringCn) return '';
-    return `<section class="dev-guide employment" id="career" aria-labelledby="employment-title">
+    return `<section class="dev-guide employment" aria-labelledby="employment-title">
       <div class="guide-heading">
         <h2 id="employment-title">${icon('trending', 21)}程序员就业趋势</h2>
         <span>${career ? 'AI 解读 · ' + stamp(issue.analysis.generatedAt) + (validTime(issue.reviewedAt) ? ' · 已校订' : '') : '本期数据报告'}</span>
@@ -302,7 +302,7 @@ const reports = (() => {
     const issue = issues.find((i) => i.date === date) || issues[0];
     if (!issue) return '';
     const dates = issues.map((i, index) => [index ? i.date : '', i.date + (index ? '' : ' · 最新')]);
-    return `<div class="edition-paper career-paper">
+    return `<div class="edition-paper career-paper" id="career">
       <div class="career-bar">
         <span>数据与解读按期生成，引用的是当期<a href="#daily/${issue.date}">今日精选</a>的报道</span>
         ${issues.length > 1 ? picker('career-edition', '选择期数', dates, issue === issues[0] ? '' : issue.date) : ''}
@@ -310,33 +310,44 @@ const reports = (() => {
       ${developerGuide(issue)}
     </div>`;
   }
-  // The edition and the research page share one group and one identity.
-  function team({ date = '', topic = null, detail = false, report = false } = {}) {
-    const title = detail ? 'h1' : 'h2';
-    const career = '#topic/programmer-career/';
-    const suffix = date ? '/' + date : '';
-    const overview = '我们跟踪 AI 如何改变程序员的工作，分析招聘要求、岗位变化和职业发展。';
-    const subject = topic ? `研究课题　${esc(topic.title)}` : overview;
-    // Some days have a hiring snapshot without a role analysis. Link the latest
-    // validated analysis with its own publication date, never under another issue's date.
+  const teamName = '程序员就业研究小组';
+  const teamLogo = '<img width="192" height="130" src="logos/career-team.svg" alt="">';
+  const teamPath = '#topic/programmer-career';
+  const teamIntro = '跟踪 AI 如何改变程序员的工作，分析招聘要求、岗位变化和职业发展。';
+
+  // The directory and the daily edition expose a single entry, even with just one group.
+  function institute({ embedded = false, date = '' } = {}) {
+    const title = embedded ? 'h2' : 'h1';
+    const heading = embedded ? 'h3' : 'h2';
+    const target = date ? teamPath + '/overview/' + esc(date) : teamPath;
+    return `<section class="team-section" aria-label="研究院">
+      <${title} class="team-heading">${icon('institute', 22)}研究院</${title}>
+      <a class="team-card" href="${target}">
+        <${heading}>${teamName}</${heading}>
+        ${teamLogo}
+        <p>${teamIntro}</p>
+        <span class="team-enter">进入小组 ${icon('arrow', 16)}</span>
+      </a>
+    </section>`;
+  }
+
+  function teamHeader({ topic, date = '', report }) {
+    const suffix = date ? '/' + esc(date) : '';
+    // Some hiring snapshots have no role analysis. Always date the fallback explicitly.
     const editions = data.daily || [];
     const requested = editions.find(issue => issue.date === date) || editions[0];
-    const roles = detail && (reading(requested || {}).career ? requested : editions.find(i => reading(i).career));
-    const links = detail
-      ? `<div class="team-links">
-          ${topic ? '<a href="'+career+'judgments">最新观点</a>' : ''}
-          ${report ? '<a href="'+career+'career'+suffix+'">招聘数据</a>' : ''}
-          ${roles ? '<a href="'+career+'roles/'+esc(roles.date)+'">分岗建议' + (roles === requested ? '' : ' · ' + shortDate(roles.date)) + '</a>' : ''}
-        </div>`
-      : `<div class="team-links"><a href="#labs">查看研究 ${icon('arrow',16)}</a>
-          ${report ? '<a href="'+career+'career'+suffix+'">本期招聘数据</a>' : ''}</div>`;
-    return `<section class="team-section" aria-label="研究院">
-      <${title} class="team-heading">${icon('institute',22)}研究院</${title}>
-      <div class="team-card">
-        <h${detail ? 2 : 3}>程序员就业研究小组</h${detail ? 2 : 3}>
-        <img width="192" height="130" src="logos/career-team.svg" alt="程序员就业研究小组三人标志">
-        <p>${detail ? subject : overview}</p>
-        ${links}
+    const roles = reading(requested || {}).career ? requested : editions.find(i => reading(i).career);
+    return `<section class="team-section" aria-label="${teamName}">
+      <a class="team-back" href="#labs">${icon('prev', 16)}返回研究院</a>
+      <div class="team-profile">
+        <h1 class="team-heading">${teamName}</h1>
+        ${teamLogo}
+        <p>${topic ? '研究课题　' + esc(topic.title) : teamIntro}</p>
+        <div class="team-links">
+          ${topic ? `<a href="${teamPath}/judgments${suffix}">当前结论</a>` : ''}
+          ${report ? `<a href="${teamPath}/career${suffix}">研究报告</a>` : ''}
+          ${roles ? `<a href="${teamPath}/roles/${esc(roles.date)}">分岗建议${roles === requested ? '' : ' · ' + shortDate(roles.date)}</a>` : ''}
+        </div>
       </div>
     </section>`;
   }
@@ -351,7 +362,7 @@ const reports = (() => {
     const releases = (Array.isArray(issue.releases) ? issue.releases : []).filter(
       (r) => r && typeof r.title === 'string' && urlOK(r.url),
     );
-    const teaser = team({ date: day, report: Boolean(developerGuide(issue)) });
+    const teaser = institute({ embedded: true, date: selected && developerGuide(issue) ? day : '' });
     const weekdays = '日一二三四五六'[new Date(day).getUTCDay()];
     const file = 'news/' + day.slice(0, 7) + '/ai-news-' + day + '.md';
     const fullList = editions.map((e, index) => [
@@ -595,7 +606,8 @@ const reports = (() => {
     picker,
     preview,
     daily,
-    team,
+    institute,
+    teamHeader,
     employment,
     trending,
     observe(dataset) {

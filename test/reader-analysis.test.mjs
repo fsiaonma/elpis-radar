@@ -170,8 +170,9 @@ test('employment report exposes navigable sections, dated evidence, roles and jo
   assert.match(html, /近 30 天/);
   assert.equal((html.match(/class="market-point"/g) || []).length, 31);
   for (const anchor of ['career', 'roles', 'stories']) assert.ok(html.includes('id="' + anchor + '"'));
-  // The edition keeps one line that leads to the report, and the report links back.
-  assert.ok(html.includes('href="#topic/programmer-career/career/' + issue.date + '"'));
+  assert.ok(html.indexOf('id="career"') < html.indexOf('class="career-bar"'));
+  // Readers enter the group first. Its report links back to the issue.
+  assert.ok(html.includes('href="#topic/programmer-career"'));
   assert.ok(html.includes('href="#daily/' + issue.date + '"'));
   assert.equal((html.match(/id="career"/g) || []).length, 1);
 });
@@ -216,21 +217,41 @@ test('new editions can add an FDE row without dropping the earlier six-role layo
   assert.match(markdown, /\| FDE \|/);
 });
 
-test('the single research team links to the actual dates of hiring data and role advice', () => {
+function teamReader() {
   const today = { ...issue, date: '2026-12-17', hiring };
   const older = { ...issue, analysis: { ...analysis, career } };
-  const api = runInNewContext(code + '\nreports', {
+  return runInNewContext(code + '\nreports', {
     URL, data: { daily: [today, older] }, esc: String, icon: () => '', stamp: String,
     source: () => '', find: () => null,
   });
+}
+
+test('the institute and daily edition show a single clickable group without its results', () => {
+  const api = teamReader();
+  const directory = api.institute();
   const reader = api.daily();
-  const research = api.team({ detail: true, report: true });
-  for (const html of [reader, research]) {
-    assert.match(html, /研究院/);
-    assert.match(html, /<h[23]>程序员就业研究小组<\/h[23]>/);
-    assert.match(html, /logos\/career-team.svg/);
-    assert.doesNotMatch(html, /实验室|LAB 0/);
+  assert.match(directory, /<h1[^>]*>研究院<\/h1>/);
+  assert.match(reader, /<h2[^>]*>研究院<\/h2>/);
+  for (const html of [reader, directory]) {
+    assert.equal((html.match(/class="team-card"/g) || []).length, 1);
+    assert.match(html, /<a class="team-card" href="#topic\/programmer-career">[\s\S]*程序员就业研究小组[\s\S]*logos\/career-team.svg[\s\S]*进入小组[\s\S]*<\/a>/);
+    assert.doesNotMatch(html, /实验室|LAB 0|当前结论|研究报告|分岗建议|最新观点|本期招聘数据|team-links|id="career"/);
   }
-  assert.match(reader, /#topic\/programmer-career\/career\/2026-12-17/);
+  api.navigate('daily', issue.date);
+  assert.match(api.daily(), /href="#topic\/programmer-career\/overview\/2026-12-15"/);
+});
+
+test('the group has its own title, returns to the institute and keeps report and advice dates', () => {
+  const api = teamReader();
+  const topic = { title: '职业发展' };
+  const research = api.teamHeader({ topic, report: true });
+  assert.match(research, /<a class="team-back" href="#labs">返回研究院<\/a>/);
+  assert.match(research, /<h1[^>]*>程序员就业研究小组<\/h1>/);
+  assert.match(research, /#topic\/programmer-career\/judgments">当前结论/);
+  assert.match(research, /#topic\/programmer-career\/career">研究报告/);
   assert.match(research, /#topic\/programmer-career\/roles\/2026-12-15">分岗建议 · 12\/15/);
+  const dated = api.teamHeader({ topic, report: true, date: issue.date });
+  assert.match(dated, /#topic\/programmer-career\/career\/2026-12-15">研究报告/);
+  assert.match(dated, /#topic\/programmer-career\/judgments\/2026-12-15">当前结论/);
+  assert.doesNotMatch(api.teamHeader({ report: false }), /当前结论|研究报告/);
 });
