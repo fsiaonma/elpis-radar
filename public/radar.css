@@ -12,6 +12,19 @@ header .top {
   min-height: 78px;
   padding: 0;
 }
+header .brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header #incoming {
+  padding: 8px 10px;
+  border-radius: 22px;
+  background: var(--rd-pulse);
+  color: #06271b;
+  font-weight: 650;
+  white-space: nowrap;
+}
 header .brand {
   justify-self: start;
   font-size: clamp(19px, 2vw, 25px);
@@ -58,7 +71,9 @@ header nav a:not(.current):hover,
 }
 header .tools {
   gap: 3px;
-  position: relative;
+  min-width: 0;
+  justify-content: flex-end;
+  margin: 0;
   order: initial;
 }
 header .iconbtn {
@@ -66,25 +81,21 @@ header .iconbtn {
   height: 37px;
   border-radius: 50%;
 }
-header .search[hidden] {
+header .tools [hidden],
+header #lens[aria-expanded='true'] ~ :is(#sources-link, #saved-link, #theme, #repo-link) {
   display: none;
 }
 header .search {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 9px);
-  width: min(350px, 91vw);
-  height: 45px;
-  padding: 0 14px;
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
   background: var(--bg);
-  border: 1px solid var(--border);
-  box-shadow: 0 7px 28px #0003;
-  z-index: 10;
 }
 header .search input {
   font-size: 16px;
 }
-header #lens[aria-expanded='true'] {
+header .tools .iconbtn:is([aria-expanded='true'], .active) {
   color: var(--accent);
   background: var(--wash);
 }
@@ -608,7 +619,7 @@ html:not(.dark) .rd-wheel {
   }
   header .top {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: space-between;
     gap: 9px;
     padding: 10px 0;
@@ -626,12 +637,17 @@ html:not(.dark) .rd-wheel {
   header nav a:nth-child(3) {
     flex: 1.48;
   }
-  header .search {
-    top: calc(100% + 10px);
+  header .top:has(#lens[aria-expanded='true']) .brand-group {
+    display: none;
   }
   header .tools {
+    flex: 1;
     gap: 1px;
   }
+  header .brand { font-size: 21px; }
+  header .tools .iconbtn { width: clamp(35px, 11vw, 44px); height: 44px; }
+  header .tools svg { width: 21px; height: 21px; }
+  header .search input { font-size: 17px; }
   header .brand img {
     width: 25px;
     height: 25px;
@@ -766,6 +782,9 @@ html:not(.dark) .rd-wheel {
     gap: 10px;
   }
 }
+@media (max-width: 540px) {
+  header .brand-group:has(#incoming:not([hidden])) .brand { display: none; }
+}
 @media (max-width: 410px) {
   .rd-title h1 svg,
   .rd-title small {
@@ -773,9 +792,6 @@ html:not(.dark) .rd-wheel {
   }
   .rd-title .report-actions .report-picker {
     width: clamp(122px, 40vw, 151px);
-  }
-  header .iconbtn {
-    width: 34px;
   }
 }
 @media (max-width: 350px) {

@@ -217,9 +217,12 @@ $('theme').onclick = () => {
 $('sources-link').innerHTML = icon('rss');
 $('saved-link').innerHTML = icon('bookmark');
 $('repo-link').innerHTML = icon('github');
-$('lens').innerHTML = icon('search', 17);
+$('type-filter').innerHTML = icon('filter', 20);
 function showSearch(open) {
   search.parentElement.hidden = !open;
+  $('lens').innerHTML = icon(open ? 'prev' : 'search', 20);
+  $('lens').title = open ? '收起搜索' : '搜索 (/)';
+  $('lens').setAttribute('aria-label', open ? '收起搜索' : '搜索');
   $('lens').setAttribute('aria-expanded', String(open));
   if (open) search.focus();
 }
@@ -449,15 +452,6 @@ function streamFilters() {
     '<div role="group" aria-label="筛选类型">' + types.map(option).join('') + '</div>' +
     (kind === '人物动态' ? flash.peoplePicker(person) : '') + '</div>';
 }
-function streamBar() {
-  return '<div class="stream-bar"><h1 class="stream-title">' + icon('activity', 19) + '实时</h1>' +
-    '<div class="stream-tools">' +
-    '<button class="stream-filter" data-filters aria-label="筛选资讯" aria-controls="stream-filters" aria-expanded="' +
-    filterOpen + '" title="筛选资讯">' + icon('filter', 18) + '<span>筛选</span></button>' +
-    (online ? '<button class="stream-refresh" data-update aria-label="刷新资讯">' + icon('refresh', 16) +
-      '<span>刷新</span></button>' : '') +
-    '</div><button id="incoming" aria-live="polite" hidden></button></div>';
-}
 function streamStory(i) {
   const summary = hasSummary(i) && listed(i);
   const pick = featured(i);
@@ -508,10 +502,11 @@ function stream(keep) {
     lastDay = d;
     return heading + streamRow(entry, index);
   });
-  const active = [search.value.trim(), filter === 'new' ? '上次访问后新增' : '', person || kind].filter(Boolean);
-  return '<section class="stream" aria-label="情报流">' + streamBar() + streamFilters() +
-    (active.length && !filterOpen ? '<button class="stream-clear" data-clear>' + esc(active.join(' · ')) +
-      icon('close', 14) + '</button>' : '') +
+  const chip = (name, label) => label ? '<button class="stream-clear" data-clear="' + name +
+    '" aria-label="清除' + esc(label) + '"><span>' + esc(label) + '</span>' + icon('close', 16) + '</button>' : '';
+  return '<section class="stream" aria-label="情报流">' + streamFilters() +
+    chip('query', search.value.trim()) + chip('new', filter === 'new' ? '上次访问后新增' : '') +
+    chip('kind', !filterOpen && (person || kind)) +
     (rows.length ? rows.join('') : streamEmpty()) +
     (limit < displayed.length ? '<button class="more" id="more">加载更多' + icon('down', 16) + '</button>' : '') +
     '</section>';
@@ -716,6 +711,10 @@ function screen(keepStream = false) {
   const prompt = route === 'models' ? '搜索模型、厂商' : '搜索资讯、产品';
   search.placeholder = prompt + '…';
   search.setAttribute('aria-label', prompt);
+  $('lens').classList.toggle('active', !!search.value.trim() && route !== 'models');
+  $('type-filter').hidden = !isStream();
+  $('type-filter').setAttribute('aria-expanded', String(filterOpen));
+  $('type-filter').classList.toggle('active', !!kind);
   const calculator = route === 'models' && detailId === 'cost';
   const opened = [...root.querySelectorAll('details[open][data-pick]')].map(el => el.dataset.pick);
   const sourceInfo = root.querySelector('.fl-info[open]');
@@ -734,7 +733,7 @@ function screen(keepStream = false) {
           ? sources()
           : isStream() ? stream(keepStream) : '<div class="layout">' + feed() + '<aside>' + status() + '</aside></div>');
   refreshAge();
-  refreshBar();
+  refreshIncoming();
   if (sourceInfo) root.querySelector('.fl-info')?.setAttribute('open', '');
   if (managing) root.querySelector('.wt-manage')?.setAttribute('open', '');
   root.querySelectorAll('details[data-pick]').forEach(el => { el.open = opened.includes(el.dataset.pick); });
@@ -1023,10 +1022,11 @@ document.addEventListener('click', (e) => {
     return;
   }
   if ('filters' in d) {
+    showSearch(false);
     filterOpen = !filterOpen;
     screen(true);
     window.scrollTo(0, 0);
-    root.querySelector('[data-filters]').focus({ preventScroll: true });
+    $('type-filter').focus({ preventScroll: true });
     return;
   }
   if ('flTibo' in d || 'kind' in d) {
@@ -1035,10 +1035,12 @@ document.addEventListener('click', (e) => {
       kind = d.kind;
       person = '';
     }
+    filterOpen = isStream() && d.kind === '人物动态';
     limit = PAGE;
     screen();
-    root.querySelector('flTibo' in d ? '[data-fl-tibo]' :
-      '[data-kind][aria-pressed=true], [data-kind].active')?.focus({ preventScroll: true });
+    const focus = isStream() && !filterOpen ? $('type-filter') :
+      root.querySelector('[data-kind][aria-pressed=true], [data-kind].active');
+    focus?.focus({ preventScroll: true });
     return;
   }
   if (d.source) return jump('#source/' + encodeURIComponent(d.source));
@@ -1047,10 +1049,15 @@ document.addEventListener('click', (e) => {
     return;
   }
   if ('clear' in d) {
-    if (isStream() && !search.value.trim()) {
-      filter = kind = person = '';
+    if (d.clear === 'query' || d.clear === 'new') {
+      if (d.clear === 'query') search.value = '';
+      search.dispatchEvent(new Event('input'));
+      $('lens').focus({ preventScroll: true });
+    } else if (d.clear === 'kind') {
+      kind = person = '';
       limit = PAGE;
       screen();
+      $('type-filter').focus({ preventScroll: true });
     } else jump('#' + route);
     return;
   }
@@ -1097,9 +1104,10 @@ root.addEventListener('change', (e) => {
   }
   if (e.target.id === 'flash-account') {
     person = e.target.value;
+    filterOpen = false;
     limit = PAGE;
     screen();
-    $('flash-account').focus({ preventScroll: true });
+    $('type-filter').focus({ preventScroll: true });
     return;
   }
   if (e.target.id === 'filter') {
@@ -1127,7 +1135,11 @@ search.addEventListener('input', () => {
     window.scrollTo(0, 0);
     return;
   }
-  reset();
+  if (isStream()) {
+    filterOpen = false;
+    filter = '';
+    limit = PAGE;
+  } else reset();
   if (route !== 'saved') route = 'home';
   const hash = route === 'saved' ? '#saved' : search.value ? '#find/' + encodeURIComponent(search.value) : '#home';
   try {
@@ -1140,17 +1152,18 @@ search.addEventListener('input', () => {
   window.scrollTo(0, 0);
 });
 document.addEventListener('keydown', (e) => {
-  if (reader.open) return;
+  if (reader.open || e.isComposing) return;
   if (e.key === '/' && !e.target.matches('input, textarea, select')) {
     e.preventDefault();
     if (route === 'models') $('lens').click();
     else showSearch(true);
   }
-  if (e.key === 'Escape' && document.activeElement === search) {
-    search.value = '';
-    search.dispatchEvent(new Event('input'));
-    search.blur();
+  if ((e.key === 'Enter' || e.key === 'Escape') && document.activeElement === search) {
+    e.preventDefault();
     showSearch(false);
+    $('lens').focus({ preventScroll: true });
+  } else if (e.key === 'Escape' && filterOpen) {
+    $('type-filter').click();
   }
 });
 async function request(url, opt) {
@@ -1221,16 +1234,10 @@ function validSnapshot(next) {
   );
 }
 let lastCheck = 0, lastFlash = 0;
-function refreshBar() {
-  if (!isStream()) return;
-  const button = root.querySelector('[data-update]');
-  if (button) {
-    button.disabled = updating;
-    button.querySelector('span').textContent = updating ? '刷新中' : '刷新';
-  }
+function refreshIncoming() {
   const incoming = $('incoming');
-  incoming.hidden = !pending.length;
-  const message = pending.length ? '↑  有 ' + pending.length + ' 条更新' : '';
+  incoming.hidden = !isStream() || !pending.length;
+  const message = incoming.hidden ? '' : '↑ ' + pending.length + ' 条更新';
   if (incoming.textContent !== message) incoming.textContent = message;
 }
 function showLatest() {
@@ -1238,9 +1245,10 @@ function showLatest() {
   const index = pending[0] || 0;
   limit = Math.max(limit, PAGE * (1 + Math.floor(index / PAGE)));
   screen();
+  const row = root.querySelectorAll('.stream-row')[index];
   if (index === 0) window.scrollTo(0, 0);
-  else root.querySelectorAll('.stream-row')[index]?.scrollIntoView({ block: 'start' });
-  root.querySelector('[data-update]')?.focus({ preventScroll: true });
+  else row?.scrollIntoView({ block: 'start' });
+  row?.querySelector('.story')?.focus({ preventScroll: true });
 }
 function additions(before, after) {
   const keys = new Set();
@@ -1270,7 +1278,7 @@ function syncReader(changed, initial, manual) {
     if (manual && count) showLatest();
     else if (!displayed.length || (changed && atTop && (initial || !count))) screen();
   }
-  refreshBar();
+  refreshIncoming();
   if (manual) {
     const error = newsFailed && flash.failed ? '读取失败，保留上次数据' :
       newsFailed ? '常规资讯读取失败' : flash.failed ? '快讯读取失败' : '';
@@ -1342,7 +1350,6 @@ async function checkUpdates(manual = false) {
   if (!readFlash && !readNews) return;
   const wasBusy = busy;
   updating = true;
-  refreshBar();
   if (readNews) lastCheck = now;
   if (readFlash) lastFlash = now;
   const [regular, quick] = await Promise.allSettled([
@@ -1372,7 +1379,6 @@ navigate();
 // Visible tabs check the fast channel every minute and the larger Pages snapshot every five.
 function tick() {
   refreshAge();
-  refreshBar();
   void checkUpdates();
 }
 setInterval(tick, 15000);

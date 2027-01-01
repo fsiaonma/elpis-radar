@@ -59,8 +59,8 @@ AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发
 
 ## 功能
 
-- **情报。** 「实时」将常规资讯与快讯按发布时间倒序排列，快讯有状态更新时按更新时间排列。点「刷新」检查两路内容。后台发现更新时会提示条数，点提示即可查看，阅读位置不会自动跳动。点「筛选」可选「精选」「快讯」等类型。多家报道同一件事时合并展示。论文列表、逐提交构建和补丁版本仍能通过搜索和来源页查看。
-- **实时快讯。** 在「情报」中点「筛选」再选「快讯」单独查看人物动态、额度重置、模型发布、免费活动、降价及服务故障。点「筛选」按类别或人物查看，英文快讯默认显示中文译文，展开查看正文、状态和首次发现时间。点「原文」切换到英文，点「原帖」打开 X，其他快讯点「来源」访问原站。独立的 [Radar Flash](.github/workflows/flash.yml) 每 5 分钟计划检查一次。X 经公开 RSS 收录，上游更新和 GitHub 调度都可能延迟。详见[数据来源和部署说明](DEPLOY.md#实时快讯)。
+- **情报。** 常规资讯与快讯按发布时间倒序排列，快讯有状态更新时按更新时间排列。后台自动检查两路内容，发现更新时会提示条数，点提示即可查看，阅读位置不会自动跳动。在顶栏可筛选「精选」「快讯」等类型，再点放大镜搜索。按回车收起输入框后，可分别清除关键词和类型。多家报道同一件事时合并展示。论文列表、逐提交构建和补丁版本仍能通过搜索和来源页查看。
+- **实时快讯。** 在「情报」顶栏点筛选图标，再选「快讯」单独查看人物动态、额度重置、模型发布、免费活动、降价及服务故障。点「筛选」按类别或人物查看，英文快讯默认显示中文译文，展开查看正文、状态和首次发现时间。点「原文」切换到英文，点「原帖」打开 X，其他快讯点「来源」访问原站。独立的 [Radar Flash](.github/workflows/flash.yml) 每 5 分钟计划检查一次。X 经公开 RSS 收录，上游更新和 GitHub 调度都可能延迟。详见[数据来源和部署说明](DEPLOY.md#实时快讯)。
 
 - **精选归档。** 可通过[归档链接](https://fsiaonma.github.io/elpis-radar/#daily)回看。每天北京时间 08:00 出刊。分三栏，每栏 5 条：行业热榜（最近 24 小时按知乎、百度、今日头条、掘金、V2EX、Hacker News 热度和报道家数排序，每小时更新，只收编辑判断与 AI 开发有关的内容）、GitHub 热榜（当天 Trending 日榜，AI 项目优先）、模型与工程实践（按编辑判断排序）。模型与工程实践回看 48 小时；往期已选的不再重复，同一来源每栏最多 2 条。保留 30 期，每期可下载 Markdown。
 - **追踪。** 首次打开可选择事件或人物。订阅后，追踪页按时间倒序显示相关记录。可按追踪项筛选，也可通过「添加追踪」继续选择。同一条消息命中多个订阅只显示一次。只有开始追踪后的变化才会显示未读提醒。Codex 只追踪公开公告和预告，个人额度请查账户。
@@ -75,7 +75,7 @@ AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发
 | 今日精选 | 开源热榜 |
 |:---:|:---:|
 | [![今日精选](docs/screenshots/daily.jpg)](https://fsiaonma.github.io/elpis-radar/#daily) | [![开源热榜](docs/screenshots/trending.jpg)](https://fsiaonma.github.io/elpis-radar/#trending) |
-| [资讯流](https://fsiaonma.github.io/elpis-radar/#home) | 按时间查看常规资讯和快讯，可随时刷新 |
+| [资讯流](https://fsiaonma.github.io/elpis-radar/#home) | 按时间查看常规资讯和快讯，自动检查更新 |
 
 ## 在线站点
 
@@ -83,7 +83,7 @@ AI Radar 基于 [Elpis](https://github.com/fsiaonma/elpis) 构建，面向开发
 
 | 页面 | 内容 |
 |---|---|
-| [情报](https://fsiaonma.github.io/elpis-radar/#home) | 实时、精选与[往期归档](https://fsiaonma.github.io/elpis-radar/#daily) |
+| [情报](https://fsiaonma.github.io/elpis-radar/#home) | 资讯流、精选与[往期归档](https://fsiaonma.github.io/elpis-radar/#daily) |
 | [追踪](https://fsiaonma.github.io/elpis-radar/#tracking) | 公开事件和人物动态 |
 | [研究院](https://fsiaonma.github.io/elpis-radar/#labs) | 课题、证据与修订 |
 | [排行榜](https://fsiaonma.github.io/elpis-radar/#models) | 模型排行、API 价格与 GitHub 热榜 |

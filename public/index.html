@@ -15,9 +15,9 @@
     <link rel="stylesheet" href="cognition.css?v=7" />
     <link rel="stylesheet" href="share.css?v=4" />
     <link rel="stylesheet" href="models.css?v=6" />
-    <link rel="stylesheet" href="flash.css?v=8" />
-    <link rel="stylesheet" href="radar.css?v=7" />
-    <link rel="stylesheet" href="tracking.css?v=3" />
+    <link rel="stylesheet" href="flash.css?v=9" />
+    <link rel="stylesheet" href="radar.css?v=8" />
+    <link rel="stylesheet" href="tracking.css?v=4" />
     <script defer src="snapshot.js"></script>
     <script defer src="cognition.js"></script>
     <script defer src="cognition-view.js?v=12"></script>
@@ -29,12 +29,15 @@
     <script defer src="freshness.js?v=2"></script>
     <script defer src="flash.js?v=6"></script>
     <script defer src="tracking.js?v=3"></script>
-    <script defer src="app.js?v=26"></script>
+    <script defer src="app.js?v=27"></script>
   </head>
   <body>
     <header>
       <div class="wrap top">
-        <a href="#home" aria-label="AI 智探 情报" class="brand"><img src="mark.svg" alt="" />AI 智探</a>
+        <div class="brand-group">
+          <a href="#home" aria-label="AI 智探 情报" class="brand"><img src="mark.svg" alt="" />AI 智探</a>
+          <button id="incoming" aria-live="polite" hidden></button>
+        </div>
         <nav aria-label="主导航">
           <a href="#home" data-icon="activity">情报</a>
           <a href="#tracking" data-icon="radar">追踪</a>
@@ -46,11 +49,13 @@
           <label class="search" hidden><input
               id="query"
               type="search"
+              enterkeyhint="search"
               placeholder="搜索资讯、产品…"
               autocomplete="off"
               aria-label="搜索资讯、产品"
-            /><kbd>/</kbd></label
-          >
+            /></label>
+          <button id="type-filter" class="iconbtn" data-filters hidden aria-label="筛选资讯"
+            title="筛选资讯" aria-controls="stream-filters" aria-expanded="false"></button>
           <a id="sources-link" href="#sources" class="iconbtn" title="信息源" aria-label="信息源"></a>
           <a id="saved-link" href="#saved" class="iconbtn" title="收藏" aria-label="收藏"></a>
           <button id="theme" class="iconbtn" aria-label="切换深色模式"></button>

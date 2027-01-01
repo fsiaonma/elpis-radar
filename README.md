@@ -61,7 +61,7 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 
 ## Features
 
-- **News feed.** The home page combines flash updates and regular news, newest first. Incident updates use the time of the latest change. Refresh checks both channels. The flash filter also shows original announcements that have since been merged into longer reports. Background checks show how many updates are waiting and keep your place until you choose to view them. Filter by type, including picks and flash updates. Paper listings, per-commit builds and patch releases remain available in search and on source pages.
+- **News feed.** The home page combines flash updates and regular news, newest first. Incident updates use the time of the latest change. The reader checks both channels automatically. The flash filter also shows original announcements that have since been merged into longer reports. Background checks show how many updates are waiting and keep your place until you choose to view them. Use the header to search within a type, including picks and flash updates. Paper listings, per-commit builds and patch releases remain available in search and on source pages.
 - **Tracking.** Choose a public event or person to see recent matches immediately. The tracking feed combines subscriptions and can be filtered by topic. Only changes detected after subscribing trigger reminders. The reader groups overlapping alerts, distinguishes incident updates from translations and checks for research revisions. Codex announcements do not indicate individual account balances.
 - **Daily archive.** Published every day at 08:00 Beijing time in three parts of 5 items each: industry hot list (heat on Zhihu, Baidu, Toutiao, Juejin, V2EX and Hacker News plus outlet count over the last 24 hours, refreshed hourly), GitHub hot list (the day's Trending chart, AI projects first), and models and engineering practice (ranked by the editor). The engineering list looks back 48 hours. Both news lists skip what earlier issues told, and take at most 2 items per source in a part. 30 issues are kept and each can be downloaded as Markdown.
 - **Job trends.** The current conclusions of the long-running topic "programmer careers in the AI era", with confidence, supporting and opposing evidence, and the full record of how the judgment changed.
@@ -76,7 +76,7 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 | Today's picks | Open source trending |
 |:---:|:---:|
 | [![Today's picks](docs/screenshots/daily.jpg)](https://fsiaonma.github.io/elpis-radar/#daily) | [![Open source trending](docs/screenshots/trending.jpg)](https://fsiaonma.github.io/elpis-radar/#trending) |
-| [News feed](https://fsiaonma.github.io/elpis-radar/#home) | Flash updates and regular news, with manual and automatic refresh |
+| [News feed](https://fsiaonma.github.io/elpis-radar/#home) | Flash updates and regular news with automatic update checks |
 
 ## Live Site
 

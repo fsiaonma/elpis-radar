@@ -29,7 +29,8 @@ function reader(initial, local = false, storage = new Map()) {
   const noop = () => {};
   const element = () => ({
     value: '', classList: { toggle: noop, add: noop, remove: noop }, parentElement: {},
-    setAttribute: noop, addEventListener: noop, querySelector: () => null, querySelectorAll: () => [],
+    setAttribute: noop, addEventListener(name, listener) { this['on' + name] = listener; },
+    querySelector: () => null, querySelectorAll: () => [],
     contains: () => false, append: noop,
   });
   const elements = new Map();
@@ -52,7 +53,7 @@ function reader(initial, local = false, storage = new Map()) {
       lastFlash = lastCheck = 1;
       await checkUpdates(manual);
     } })`, {
-    window, document, URL, AbortSignal, setInterval: noop, setTimeout: noop, clearTimeout: noop,
+    window, document, URL, AbortSignal, history: { replaceState: noop }, setInterval: noop, setTimeout: noop, clearTimeout: noop,
     location: { protocol: local ? 'http:' : 'https:', hostname: local ? 'localhost' : 'example.org', pathname: '/', hash: '' },
     Date: class extends Date { static now() { return now; } },
     localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
@@ -83,7 +84,8 @@ test('home interleaves publication times and incident updates, independent of ty
   assert.match(html, /资讯 b.*快讯 older.*资讯 a/s);
   assert.doesNotMatch(html, /资讯 c|kindhead|rd-edition/);
   assert.doesNotMatch(html, /href="#daily"|data-scope|data-view|data-quick|stream-status|快讯来源与状态/);
-  assert.match(html, /data-update/);
+  assert.doesNotMatch(html, /data-update|stream-bar|stream-title|刷新资讯/);
+  assert.match(r.sources(), /data-update/);
 });
 
 test('an announcement and a ranked story share the earliest observation and do not trigger a second alert', () => {
@@ -160,9 +162,10 @@ test('the feed labels the daily selection and ranked picks in place with no foll
   const r = reader({ ...news([a, story('b', 5, { worth: 2 }), story('c', 12)]),
     daily: [{ stories: [{ ...a, page: true }] }] });
   const home = r.get('root').innerHTML;
-  assert.match(home, /<h1 class="stream-title">.*实时<\/h1>.*data-filters.*data-update/s);
+  assert.equal(r.get('type-filter').hidden, false);
+  assert.match(home, /id="stream-filters" hidden/);
   assert.match(home, /data-kind="" aria-pressed="true">全部类型.*data-kind="精选".*data-kind="快讯"/s);
-  assert.match(home, /实时.*精选.*资讯 c.*精选.*资讯 a.*read\/a\.html.*精选.*资讯 b/s);
+  assert.match(home, /资讯 c.*精选.*资讯 a.*read\/a\.html.*精选.*资讯 b/s);
   assert.doesNotMatch(home, /关注|今日精选|data-sonar/);
   r.picks();
   assert.equal(r.displayed().map(e => e.key).join(','), 'a,b');
@@ -172,6 +175,21 @@ test('the feed labels the daily selection and ranked picks in place with no foll
   assert.match(discover, /最近动态.*data-sonar.*rd-pin/s);
   assert.doesNotMatch(discover, /id="events"|历史动态/);
   assert.match(r.watch.tracking('quota'), /id="events".*Codex 额度重置/s);
+});
+
+test('typing or clearing a header search preserves the selected feed type', () => {
+  const r = reader(news([story('a', 8, { title: '模型发布', worth: 2 }),
+    story('b', 5, { title: '模型动态' }), story('c', 3, { title: '行业观察', worth: 2 })]));
+  r.picks();
+  const query = r.get('query');
+  query.value = '模型';
+  query.oninput();
+  assert.equal(r.displayed().map(e => e.key).join(','), 'a');
+  assert.match(r.get('root').innerHTML, /data-clear="query".*data-clear="kind"/s);
+  query.value = '';
+  query.oninput();
+  assert.equal(r.displayed().map(e => e.key).join(','), 'a,c');
+  assert.doesNotMatch(r.get('root').innerHTML, /data-clear="query"/);
 });
 
 test('the standalone flash filter includes announcements merged into regular reports in the main feed', async () => {
@@ -284,4 +302,6 @@ test('desktop and mobile share four destinations without a global collection ban
   assert.deepEqual([...nav.matchAll(/<a href="(#[a-z]+)"/g)].map(match => match[1]),
     ['#home', '#tracking', '#labs', '#models']);
   assert.doesNotMatch(html, /href="#me"|id="freshness"/);
+  assert.match(html, /<header>.*id="incoming" aria-live="polite" hidden.*<\/header>/s);
+  assert.match(html, /<header>.*id="lens".*id="query".*data-filters.*aria-controls="stream-filters".*<\/header>/s);
 });

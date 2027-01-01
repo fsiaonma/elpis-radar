@@ -13,19 +13,13 @@ header nav .has-alert::before {
 }
 body { background: radial-gradient(ellipse 60% 340px at 50% 0, #16bf7c0d, transparent), var(--paper); }
 header { background: transparent; }
-.stream {
-  --pad: clamp(16px, 2vw, 26px);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--bg);
-  padding: 0 var(--pad) 12px;
+body:has(.stream) > header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: inherit;
 }
-.stream-bar {
-  margin: 0 calc(-1 * var(--pad));
-  padding: 4px var(--pad);
-  background: linear-gradient(105deg, #13d9890b, transparent 65%), var(--bg);
-  border-radius: 20px 20px 0 0;
-}
+main:has(.stream) { padding-top: 0; }
 .wt-link, .wt-buttons, .wt-buttons > *, .wt-toggle,
 .wt-heading, .wt-kicker, .wt-row, .wt-row > a, .wt-row > span, .wt-tabs {
   display: flex;
@@ -34,9 +28,7 @@ header { background: transparent; }
 }
 .wt-link, .wt a:hover, .wt-buttons > button:hover,
 .wt-empty a, .wt-tabs [aria-current], .wt-tabs a:hover { color: var(--accent); }
-.stream-day { padding-top: 19px; }
 .stream-row::before { background: linear-gradient(var(--border), color-mix(in srgb, var(--accent) 31%, transparent), var(--border)); }
-.stream-row time::after { box-shadow: 0 0 0 4px var(--bg); }
 .stream-row:first-of-type time::after, .stream-row:hover time::after {
   box-shadow: 0 0 0 5px var(--wash), 0 0 18px var(--green);
 }
@@ -199,19 +191,18 @@ header { background: transparent; }
     display: flex;
     flex-direction: column;
     gap: 3px;
-    height: 49px;
-    font-size: 12px;
+    height: 53px;
+    font-size: 14px;
     justify-content: center;
     background: none;
     box-shadow: none;
     padding: 0;
   }
-  header nav a > svg { display: block; }
+  header nav a > svg { display: block; width: 22px; height: 22px; }
   header nav a.current { color: var(--accent); }
   header nav .has-alert::before { top: 4px; right: calc(50% - 16px); }
   #toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .stream { padding: 0; border: none; background: transparent; }
-  .stream-bar { margin: 0; padding: 0; border-radius: 0; background: var(--paper); }
+  .bodycopy p { font-size: 17px; }
   .wt-focus .rd-scope { height: min(77vw, 320px); margin: 0 auto 10px; }
   .wt-focus .rd-pin { font-size: 12px; padding: 7px 9px; }
   .wt-intro { padding: 21px 20px 0; }
