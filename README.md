@@ -4,7 +4,7 @@
 
 # AI Radar
 
-**AI news and career insight for programmers. It reads the news every hour, has an AI editor pick what is worth reading, keeps a standing judgment on where programmer careers are heading in the AI era, and changes that judgment only when the evidence does.**
+**AI news and career insight for programmers. It combines flash updates and regular news in one feed, has an AI editor pick what is worth reading, keeps a standing judgment on where programmer careers are heading in the AI era, and changes that judgment only when the evidence does.**
 
 [![Workflow](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml/badge.svg)](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml)
 ![Node.js 22.12 or later](https://img.shields.io/badge/node-%E2%89%A5%2022.12-09ae78)
@@ -41,7 +41,7 @@ npm run verify:business
 
 AI Radar is built on [Elpis](https://github.com/fsiaonma/elpis) for developers, and especially for programmers moving into AI application work.
 
-It checks 60 news sources every half hour. An AI editor judges each item for its use to a programmer moving into AI. The news list shows only what is worth reading by default, and the daily picks are chosen from it. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
+It checks 60 news sources every half hour. An AI editor judges each item for its use to a programmer moving into AI. The “Worth reading” filter shows the editor’s recommendations, which also inform the daily picks. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
 
 The whole system runs on GitHub alone. Actions runs it on a schedule, the cognition state lives on the `radar-cognition` branch, Pages publishes the static site, and Secrets holds the model key. There is no server and no database.
 
@@ -61,8 +61,8 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 
 ## Features
 
+- **News feed.** The home page combines flash updates and regular news, newest first. Incident updates use the time of the latest change. Refresh checks both channels. Background checks show how many updates are waiting and keep your place until you choose to view them. Filter by type, followed sources or new arrivals since your last visit. Paper listings, per-commit builds and patch releases appear only in search and on source pages.
 - **Today's picks.** Published every day at 08:00 Beijing time in three parts of 5 items each: industry hot list (heat on Zhihu, Baidu, Toutiao, Juejin, V2EX and Hacker News plus outlet count over the last 24 hours, refreshed hourly), GitHub hot list (the day's Trending chart, AI projects first), and models and engineering practice (ranked by the editor). The engineering list looks back 48 hours. Both news lists skip what earlier issues told, and take at most 2 items per source in a part. 30 issues are kept and each can be downloaded as Markdown.
-- **More news.** Shows only what is worth reading by default, grouped by date and kind (release, model, practice, opinion, industry, hiring). Titles and summaries are in Chinese, and several outlets covering one event become one entry with the number of outlets. "All" shows the rest. Paper listings, per-commit builds and patch releases appear only in search and on source pages.
 - **Job trends.** The current conclusions of the long-running topic "programmer careers in the AI era", with confidence, supporting and opposing evidence, and the full record of how the judgment changed.
 - **Programmer job trends.** Open roles at 8 overseas and 6 Chinese companies sorted into seven directions, the Indeed Hiring Lab software development index, and per-role advice.
 - **[Model rankings](https://fsiaonma.github.io/elpis-radar/#models).** Compare the [Epoch AI Capabilities Index](https://epoch.ai/eci), Design Arena website preferences, Artificial Analysis coding agent scores, [Arena creative writing](https://arena.ai/leaderboard/chat/text/creative-writing) preferences, and [MirrorCode](https://epoch.ai/benchmarks/mirrorcode) long-running software tasks. The [OpenRouter catalog](https://openrouter.ai/api/v1/models) supplies design and coding scores and standard text API prices in USD per million tokens. The writing board keeps each reasoning setting and its official rank. Other boards show the best matched writing rank. Missing results remain unranked. Each board shows the top 30 with input and output prices alongside. Searches cover the full catalog and return up to 30 results with their original ranks. New models appear as the sources list them.
@@ -75,7 +75,7 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 | Today's picks | Open source trending |
 |:---:|:---:|
 | [![Today's picks](docs/screenshots/daily.jpg)](https://fsiaonma.github.io/elpis-radar/#daily) | [![Open source trending](docs/screenshots/trending.jpg)](https://fsiaonma.github.io/elpis-radar/#trending) |
-| [More news](https://fsiaonma.github.io/elpis-radar/#home) | What the editor found worth reading, grouped by date and kind, with a switch to everything |
+| [News feed](https://fsiaonma.github.io/elpis-radar/#home) | Flash updates and regular news, with manual and automatic refresh |
 
 ## Live Site
 
@@ -116,7 +116,7 @@ Research sends the titles, excerpts and fetched page fragments of public news to
 
 | Command | What it does |
 |---|---|
-| `npm start` | Start the local site and the scheduled collection. `PORT=4190 npm start` changes the port |
+| `npm start` | Start the local site. Flash collection runs about every 5 minutes and regular collection about every 30 minutes. `PORT=4190 npm start` changes the port |
 | `npm run collect` | Collect once over the network and refresh the snapshot |
 | `npm run daily` | Generate or complete the latest digest from the local cache |
 | `npm run research` | Let the Topic Agents that are due run one round. Accepts `-- --topic <id>` and `--force` |
@@ -254,7 +254,7 @@ To run your own copy:
 3. Optional: add the repository secret `DASHSCOPE_API_KEY` (Bailian, Beijing region) to enable the editor's verdicts, the job reading and topic research. To use another provider for research, set the secret `RADAR_RESEARCH_API_KEY` and the variables `RADAR_RESEARCH_BASE_URL` and `RADAR_RESEARCH_MODEL`.
 4. Open **Actions → AI Radar** and check the first run. The site address is usually `https://OWNER.github.io/REPO/`.
 
-Without a key the site still collects and publishes the hiring charts and a basic digest ordered by score (with no verdicts, the news list shows everything), and shows the cognition that ships in `data/cognition-seed`. A public repository makes the site, the source, the news archive and the cognition state public.
+Without a key the site still collects and publishes the hiring charts and a basic digest ordered by score (the “Worth reading” filter appears when verdicts are available), and shows the cognition that ships in `data/cognition-seed`. A public repository makes the site, the source, the news archive and the cognition state public.
 
 ## Reliability and Safety
 

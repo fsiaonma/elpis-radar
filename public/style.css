@@ -117,7 +117,6 @@ h2,
 .meta,
 .source,
 .switch,
-.sync,
 .filters,
 .listhead,
 .tabs,
@@ -135,7 +134,6 @@ h2,
 .ref,
 .timeline,
 .pill,
-.changes,
 footer {
   display: flex;
   align-items: center;
@@ -275,17 +273,6 @@ h1 svg {
   font-size: 13px;
   line-height: 16px;
 }
-.sync {
-  margin-left: auto;
-  font-size: 12.5px;
-  color: var(--muted);
-  gap: 8px;
-  white-space: nowrap;
-}
-.sync:hover {
-  color: var(--accent);
-}
-.led,
 .health:before {
   height: 7px;
   width: 7px;
@@ -294,10 +281,6 @@ h1 svg {
   background: #16b47f;
   border-radius: 50%;
   box-shadow: 0 0 0 4px var(--wash);
-}
-.led.off {
-  background: var(--muted);
-  box-shadow: 0 0 0 4px var(--soft);
 }
 .switch {
   gap: 8px;
@@ -881,16 +864,6 @@ aside {
   margin: 17px auto;
   width: fit-content;
 }
-.changes {
-  gap: 5px;
-  margin: 0 auto 22px;
-  background: var(--wash);
-  color: var(--accent);
-  border-radius: 10px;
-  padding: 11px;
-  justify-content: center;
-  width: 100%;
-}
 footer {
   gap: 23px;
   border-top: 1px solid var(--border);
@@ -1163,14 +1136,6 @@ details p {
     height: 28px;
     width: 28px;
   }
-  .sync {
-    font-size: 11px;
-    gap: 6px;
-  }
-  .led {
-    height: 6px;
-    width: 6px;
-  }
   h2 {
     font-size: 19px;
   }
@@ -1290,9 +1255,6 @@ details p {
   .search input {
     font-size: 12px;
   }
-  .headline .sync svg {
-    display: none;
-  }
   .filters .select svg:first-child {
     display: none;
   }
@@ -1325,12 +1287,6 @@ details p {
   }
 }
 @media (max-width: 358px) {
-  .sync {
-    font-size: 0;
-  }
-  .headline .sync svg {
-    display: block;
-  }
   .tools {
     gap: 2px;
   }
@@ -1381,47 +1337,6 @@ details p {
   color: var(--ink);
 }
 
-/* The reading list as a dated digest, with the editor's verdict on each entry. */
-.dayhead {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0;
-  padding: 22px 0 12px;
-  font-size: 15px;
-  font-weight: 700;
-  border-bottom: 1px solid var(--border);
-}
-.dayhead span,
-.kindhead span {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.row + .dayhead {
-  margin-top: 6px;
-  border-top: 8px solid var(--soft);
-}
-.kindhead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 16px 0 0;
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--accent);
-}
-.kindhead:before {
-  content: '';
-  width: 3px;
-  height: 13px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.kindhead + .row {
-  padding-top: 11px;
-}
 .row p.why {
   display: block;
   margin-top: 9px;

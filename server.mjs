@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import { publicDir } from './lib/store.mjs';
+import { runFlash } from './scripts/flash.mjs';
 import { runRadar } from './lib/run.mjs';
 const port = Number(process.env.PORT || 4187);
 const host = '127.0.0.1';
@@ -43,6 +44,16 @@ async function sync() {
     timer = setTimeout(sync, interval);
   }
 }
+// Keep the public flash snapshot independent of the slower news and editorial jobs.
+async function syncFlash() {
+  try {
+    await runFlash();
+  } catch {
+    console.warn('快讯采集失败，保留上次快讯');
+  } finally {
+    setTimeout(syncFlash, 5 * 60000);
+  }
+}
 const server = createServer(async (req, res) => {
   const send = (code, msg, type = 'application/json; charset=utf-8') => {
     res.writeHead(code, {
@@ -72,7 +83,7 @@ const server = createServer(async (req, res) => {
   if (path === '/api/news') return send(200, snapshot);
   const file = path === '/' ? '/index.html' : path;
   if (
-    !/^\/(?:[a-z0-9_-]+\.(?:html|js|css|svg)|(?:logos|art)\/[a-z0-9_-]+\.(?:svg|png|webp)|news\/(?:index|\d{4}-\d{2}\/ai-news-\d{4}-\d{2}-\d{2})\.md|read\/[0-9a-f]{18}\.html|cognition\.json|research\/[a-z][a-z0-9-]{1,39}\.md|briefs\/\d{4}-\d{2}-\d{2}\.md)$/i.test(
+    !/^\/(?:[a-z0-9_-]+\.(?:html|js|css|svg)|(?:logos|art)\/[a-z0-9_-]+\.(?:svg|png|webp)|news\/(?:index|\d{4}-\d{2}\/ai-news-\d{4}-\d{2}-\d{2})\.md|read\/[0-9a-f]{18}\.html|(?:cognition|flash)\.json|research\/[a-z][a-z0-9-]{1,39}\.md|briefs\/\d{4}-\d{2}-\d{2}\.md)$/i.test(
       file,
     )
   )
@@ -85,5 +96,6 @@ const server = createServer(async (req, res) => {
 });
 server.listen(port, host, () => {
   console.log('AI Radar  http://' + host + ':' + port + '  · 每 30 分钟检查更新');
+  void syncFlash();
   timer = setTimeout(sync, Math.max(0, next - Date.now()));
 });
