@@ -18,8 +18,8 @@
   "date": "2027-01-01",
   "modules": {
    "edit": {
-    "input": 13552,
-    "output": 4988,
+    "input": 15401,
+    "output": 5751,
     "reserved": 0
    },
    "daily": {
@@ -28,8 +28,8 @@
     "reserved": 0
    },
    "article": {
-    "input": 66530,
-    "output": 25403,
+    "input": 78297,
+    "output": 27864,
     "reserved": 0
    },
    "trending": {
