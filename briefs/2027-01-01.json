@@ -1,0 +1,90 @@
+{
+ "date": "2027-01-01",
+ "format": 3,
+ "generatedAt": "2027-01-01T02:26:45.475Z",
+ "since": "2026-12-31T00:15:19.847Z",
+ "mode": "agent",
+ "revision": 1,
+ "headline": "工程师价值重心转向问题定义与结果验证",
+ "summary": "研究确认，编码Agent正接管多步实现与样板代码工作，而工程师的核心价值正迁移至问题定义、行为规约与交付验证。这一变化得到招聘需求向实体经济扩散、FDE岗位实践闭环等新证据支撑。但Agent在语义正确性与约束遵守上的不可信性仍未被解决，可信交付仍需人工深度介入。",
+ "sections": {
+  "changes": [
+   {
+    "text": "编码Agent正接管跨仓库多步实现与样板代码工作，工程师价值重心转向让代码库可验证、事前规定行为并审查结果；AI岗位需求加速增长且已扩展至实体经济与专业服务领域，印证该重心迁移正被真实业务需求牵引。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V15",
+      "evidence": [
+       "Eed0e86cc95"
+      ]
+     },
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "fact",
+      "id": "F8",
+      "evidence": [
+       "Eed0e86cc95"
+      ]
+     },
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "fact",
+      "id": "F9",
+      "evidence": [
+       "Efdda87b0fd"
+      ]
+     }
+    ]
+   }
+  ],
+  "validated": [
+   {
+    "text": "判断「编码Agent正在接管跨仓库的多步实现与样板代码工作，工程师的价值重心转向让代码库可验证、事前规定行为并审查结果；但Agent产出在语义正确性和约束遵守上仍不可信」得到新的佐证。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V15",
+      "evidence": [
+       "Eed0e86cc95"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "判断「围绕Agent的约束、评测与集成的工程实践正在形成专门的工程问题域」得到新的佐证。",
+    "refs": [
+     {
+      "topic": "programmer-career",
+      "topicTitle": "AI 时代程序员的职业出路",
+      "type": "evolution",
+      "id": "V16",
+      "evidence": [
+       "Eed0e86cc95"
+      ]
+     }
+    ]
+   }
+  ],
+  "revisit": [],
+  "disputes": [],
+  "career": [],
+  "live": []
+ },
+ "stats": {
+  "runs": 1,
+  "updated": 1,
+  "noUpdate": 0
+ },
+ "usage": {
+  "inputTokens": 1339,
+  "outputTokens": 701,
+  "totalTokens": 2040
+ }
+}

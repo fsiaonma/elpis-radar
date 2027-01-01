@@ -7,6 +7,7 @@
  },
  "updatedAt": "2026-12-31T22:52:59.689Z",
  "briefs": [
+  "2027-01-01",
   "2026-12-31",
   "2026-12-30",
   "2026-12-29",
@@ -17,18 +18,18 @@
   "date": "2027-01-01",
   "modules": {
    "edit": {
-    "input": 7507,
-    "output": 2976,
+    "input": 11560,
+    "output": 4353,
     "reserved": 0
    },
    "daily": {
-    "input": 12154,
-    "output": 2029,
+    "input": 18374,
+    "output": 3112,
     "reserved": 0
    },
    "article": {
-    "input": 5935,
-    "output": 2628,
+    "input": 63341,
+    "output": 24067,
     "reserved": 0
    },
    "trending": {
@@ -39,6 +40,11 @@
    "research": {
     "input": 51212,
     "output": 2089,
+    "reserved": 0
+   },
+   "brief": {
+    "input": 1339,
+    "output": 701,
     "reserved": 0
    }
   }
