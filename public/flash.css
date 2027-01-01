@@ -163,6 +163,7 @@ body:has(#lens[aria-expanded=true]) .stream-clear[data-clear=query] { display: n
   .stream-links { gap: 10px; }
   .stream-links a, .stream-links .bookmark { min-width: 40px; min-height: 40px; }
   .stream-filters button, .stream-clear { min-height: 40px; font-size: 16px; }
+  .stream-filters [role=group] button { padding-inline: 9px; }
   .fl-type, .fl-author span, .fl-text div { font-size: 15px; }
 }
 @media (max-width: 540px) {
@@ -186,5 +187,5 @@ body:has(#lens[aria-expanded=true]) .stream-clear[data-clear=query] { display: n
   .stream-meta { gap: 0 9px; font-size: 14px; }
   .stream-links { gap: 6px; }
   .stream-meta .stream-pick, .fl-author span { display: none; }
-  .stream-filters button { padding-inline: 8px; }
+  .stream-filters [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

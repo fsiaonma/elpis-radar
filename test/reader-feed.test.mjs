@@ -46,9 +46,8 @@ function reader(initial, local = false, storage = new Map(), hash = '') {
   let now = Date.parse(at(20));
   const api = runInNewContext(scripts.join('\n') + `
     ({ timeline, additions, showLatest, watch, cognition,
-      picks() { kind = '精选'; screen(); },
+      select(value) { kind = value; screen(); },
       sources,
-      quickOnly() { kind = '快讯'; screen(); },
       displayed: () => displayed, async refresh(manual) {
       lastFlash = lastCheck = 1;
       await checkUpdates(manual);
@@ -164,10 +163,10 @@ test('the feed labels the daily selection and ranked picks in place with no foll
   const home = r.get('root').innerHTML;
   assert.equal(r.get('type-filter').hidden, false);
   assert.match(home, /id="stream-filters" hidden/);
-  assert.match(home, /data-kind="" aria-pressed="true">全部类型.*data-kind="精选".*data-kind="快讯"/s);
+  assert.match(home, /data-kind="" aria-pressed="true">全部<\/button>/);
   assert.match(home, /资讯 c.*精选.*资讯 a.*read\/a\.html.*精选.*资讯 b/s);
   assert.doesNotMatch(home, /关注|今日精选|data-sonar/);
-  r.picks();
+  r.select('精选');
   assert.equal(r.displayed().map(e => e.key).join(','), 'a,b');
   assert.match(r.get('root').innerHTML, /data-kind="精选" aria-pressed="true"/);
   assert.doesNotMatch(r.get('root').innerHTML, /精选归档|按期回看|上次访问后新增/);
@@ -180,7 +179,7 @@ test('the feed labels the daily selection and ranked picks in place with no foll
 test('typing or clearing a header search preserves the selected feed type', () => {
   const r = reader(news([story('a', 8, { title: '模型发布', worth: 2 }),
     story('b', 5, { title: '模型动态' }), story('c', 3, { title: '行业观察', worth: 2 })]));
-  r.picks();
+  r.select('精选');
   const query = r.get('query');
   query.value = '模型';
   query.oninput();
@@ -199,10 +198,42 @@ test('the standalone flash filter includes announcements merged into regular rep
   await r.refresh(true);
   assert.equal(r.displayed().length, 1);
   assert.equal(r.displayed()[0].item.id, report.id);
-  r.quickOnly();
+  r.select('快讯');
   assert.equal(r.displayed().length, 1);
   assert.equal(r.displayed()[0].item.id, report.url);
   assert.equal(r.displayed()[0].quick, true);
+  r.select('模型');
+  assert.equal(r.displayed()[0].item.id, report.url);
+});
+
+test('feed filters stay compact and match source categories as well as story types', async () => {
+  const r = reader(news([
+    story('api', 1, { type: '发布', category: '模型与 API' }),
+    story('model', 2, { type: '模型' }),
+    story('tool', 3, { type: '实践', category: '编程工具' }),
+    story('repo', 4, { type: '发布', category: '开源项目' }),
+    story('sector', 5, { type: '行业' }),
+    story('opinion', 6, { type: '观点', category: '行业动态' }),
+    story('other', 7, { type: '新增分类' }),
+  ]));
+  r.replies['flash.json'] = alerts([
+    post('price', 8, { type: '降价' }), post('release', 9, { type: '模型发布' }),
+    post('person', 10, { source: '@example', type: '额度重置' }), post('incident', 11),
+  ]);
+  await r.refresh(true);
+  const menu = () => [...r.get('root').innerHTML.matchAll(/data-kind="([^"]*)"/g)].map(m => m[1]);
+  const expected = ['', '精选', '快讯', '人物', '模型', '工具', '开源', '行业'];
+  assert.deepEqual(menu(), expected);
+  for (const [type, ids] of Object.entries({
+    模型: 'release,price,model,api', 工具: 'tool', 开源: 'repo', 行业: 'opinion,sector',
+    人物: 'person', 快讯: 'incident,person,release,price',
+  })) {
+    r.select(type);
+    assert.equal(r.displayed().map(e => e.item.id).join(','), ids);
+    assert.deepEqual(menu(), expected);
+  }
+  r.select('');
+  assert.equal(r.displayed().length, 11);
 });
 
 test('visiting tracking with saved subscriptions always opens the single radar overview', () => {

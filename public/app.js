@@ -424,32 +424,39 @@ function timeline(stories, flashes, includeBackground = false) {
 }
 const isFresh = entry => !seen.has(entry.key) &&
   Math.max(time(entry.firstSeenAt || entry.item.publishedAt) || 0, time(entry.item.updatedAt) || 0) > (previous || firstVisit);
+// Keep the menu stable as sources add labels. A story can match both its topic and its editorial type.
+const streamTopics = {
+  模型: ['模型', '模型与 API', '模型发布', '降价'],
+  工具: ['编程工具'],
+  开源: ['开源项目'],
+  行业: ['行业', '行业动态'],
+};
+const streamTypes = ['', '精选', ...(online ? ['快讯', '人物'] : []), ...Object.keys(streamTopics)];
 function streamList() {
   const query = search.value.trim();
-  // In a flash-only view, don't let a later report absorb the original announcement.
-  const quickOnly = kind === '快讯' || flash.kinds.includes(kind);
-  const stories = kind === '精选' ? data.items.filter(featured) : quickOnly ? [] : data.items;
-  const flashes = kind === '精选' ? [] : flash.items;
-  return timeline(stories, flashes, !!query).filter(entry => {
-    const { item, quick } = entry;
-    if (query && !related(item, query)) return false;
-    if (filter === 'new' && !isFresh(entry)) return false;
-    if (kind === '精选') return true;
-    if (kind === '快讯') return quick;
-    if (kind === '人物动态') return quick && item.source.startsWith('@') && (!person || person === item.source);
-    return !kind || kind === (item.type || item.category);
-  });
+  // Filter before merging so an unrelated report cannot absorb a matching announcement.
+  let stories = data.items, flashes = flash.items;
+  if (kind === '精选') {
+    stories = stories.filter(featured);
+    flashes = [];
+  } else if (kind === '快讯' || kind === '人物') {
+    stories = [];
+    if (kind === '人物') flashes = flashes.filter(i => i.source.startsWith('@') && (!person || person === i.source));
+  } else if (streamTopics[kind]) {
+    const labels = streamTopics[kind];
+    const matches = i => labels.includes(i.type) || labels.includes(i.category);
+    stories = stories.filter(matches);
+    flashes = flashes.filter(matches);
+  }
+  return timeline(stories, flashes, !!query).filter(entry =>
+    (!query || related(entry.item, query)) && (filter !== 'new' || isFresh(entry)));
 }
 function streamFilters() {
-  const types = [...new Set([
-    '', '精选', ...(online ? ['快讯', ...flash.kinds] : []),
-    ...news(data.items).map(i => i.type || i.category).filter(Boolean),
-  ])];
   const option = value => '<button data-kind="' + esc(value) + '" aria-pressed="' + (value === kind) + '">' +
-    esc(value || '全部类型') + '</button>';
+    esc(value || '全部') + '</button>';
   return '<div class="stream-filters" id="stream-filters"' + (filterOpen ? '' : ' hidden') + '>' +
-    '<div role="group" aria-label="筛选类型">' + types.map(option).join('') + '</div>' +
-    (kind === '人物动态' ? flash.peoplePicker(person) : '') + '</div>';
+    '<div role="group" aria-label="筛选类型">' + streamTypes.map(option).join('') + '</div>' +
+    (kind === '人物' ? flash.peoplePicker(person) : '') + '</div>';
 }
 function streamStory(i) {
   const summary = hasSummary(i) && listed(i);
@@ -1035,7 +1042,7 @@ document.addEventListener('click', (e) => {
       kind = d.kind;
       person = '';
     }
-    filterOpen = isStream() && d.kind === '人物动态';
+    filterOpen = isStream() && d.kind === '人物';
     limit = PAGE;
     screen();
     const focus = isStream() && !filterOpen ? $('type-filter') :
@@ -1112,6 +1119,7 @@ root.addEventListener('change', (e) => {
   }
   if (e.target.id === 'filter') {
     filter = e.target.value;
+    if (isStream() && !streamTypes.includes(kind)) kind = '';
     limit = PAGE;
     screen();
   }
