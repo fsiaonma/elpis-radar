@@ -46,6 +46,7 @@ function reader(initial, local = false, storage = new Map()) {
   const api = runInNewContext(scripts.join('\n') + `
     ({ timeline, additions, showLatest, watch, cognition,
       picks() { view = 'worth'; screen(); },
+      quickOnly() { kind = '快讯'; screen(); },
       displayed: () => displayed, async refresh(manual) {
       lastFlash = lastCheck = 1;
       await checkUpdates(manual);
@@ -164,7 +165,44 @@ test('the feed labels the daily selection and ranked picks in place with no foll
   r.picks();
   assert.equal(r.displayed().map(e => e.key).join(','), 'a,b');
   assert.match(r.get('root').innerHTML, /按期回看/);
-  assert.match(r.watch.tracking('quota'), /data-sonar.*rd-pin.*历史动态/s);
+  const discover = r.watch.tracking('discover');
+  assert.match(discover, /最近动态.*data-sonar.*rd-pin/s);
+  assert.doesNotMatch(discover, /id="events"|历史动态/);
+  assert.match(r.watch.tracking('quota'), /id="events".*Codex 额度重置/s);
+});
+
+test('the standalone flash filter includes announcements merged into regular reports in the main feed', async () => {
+  const report = story('release', 10);
+  const r = reader(news([report]));
+  r.replies['flash.json'] = alerts([post(report.url, 1, { url: report.url, type: '模型发布' })]);
+  await r.refresh(true);
+  assert.equal(r.displayed().length, 1);
+  assert.equal(r.displayed()[0].item.id, report.id);
+  r.quickOnly();
+  assert.equal(r.displayed().length, 1);
+  assert.equal(r.displayed()[0].item.id, report.url);
+  assert.equal(r.displayed()[0].quick, true);
+});
+
+test('tracking immediately shows historical matches, merges overlaps, and supports individual removal', async () => {
+  const r = reader(news([]));
+  const old = post('old', 3, { type: '额度重置', source: '@example', title: 'Codex 公告', text: '已有额度动态' });
+  const price = post('price', 8, { type: '降价', title: '价格调整' });
+  r.replies['flash.json'] = { ...alerts([old, price, post('unrelated', 9)]), people: { example: 'Example' } };
+  await r.refresh(true);
+  for (const watch of ['quota', 'person-example', 'price']) r.watch.action({ watch });
+  r.watch.observe();
+  const mine = r.watch.tracking('mine');
+  assert.match(mine, /价格调整.*Codex 公告.*已有额度动态/s);
+  assert.equal((mine.match(/class="wt-event"/g) || []).length, 2);
+  assert.doesNotMatch(mine, /快讯 unrelated|wt-event unread/);
+  assert.equal(r.inbox().length, 0);
+  const filtered = r.watch.tracking('mine', 'quota').split('</details>').at(-1);
+  assert.match(filtered, /已有额度动态/);
+  assert.doesNotMatch(filtered, /价格调整/);
+  r.watch.action({ watch: 'price' });
+  assert.doesNotMatch(r.watch.tracking('mine'), /价格调整/);
+  assert.doesNotMatch(r.watch.tracking('price'), /已有额度动态/);
 });
 
 test('local reminders respect subscription time, survive reloads, and ignore translations or repeated snapshots', async () => {

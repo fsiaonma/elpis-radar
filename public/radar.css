@@ -91,12 +91,6 @@ header #lens[aria-expanded='true'] {
 main {
   padding: 20px 0 48px;
 }
-main:has(.stream) {
-  padding-top: 5px;
-}
-body:has(.stream) #freshness {
-  max-width: 930px;
-}
 
 #root .rd-title {
   margin: 0 0 16px;

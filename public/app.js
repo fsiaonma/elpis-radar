@@ -231,6 +231,7 @@ $('lens').onclick = () => {
   } else showSearch(search.parentElement.hidden);
 };
 let detailId = '',
+  watchFilter = '',
   edition = '';
 const PAGE = 30;
 let route = 'home',
@@ -424,7 +425,9 @@ const isFresh = entry => !seen.has(entry.key) &&
   Math.max(time(entry.firstSeenAt || entry.item.publishedAt) || 0, time(entry.item.updatedAt) || 0) > (previous || firstVisit);
 function streamList() {
   const query = search.value.trim();
-  const stories = view === 'worth' ? data.items.filter(featured) : data.items;
+  // In a flash-only view, don't let a later report absorb the original announcement.
+  const quickOnly = kind === '快讯' || flash.kinds.includes(kind);
+  const stories = view === 'worth' ? data.items.filter(featured) : quickOnly ? [] : data.items;
   const flashes = view === 'worth' ? [] : flash.items;
   return timeline(stories, flashes, !!query).filter(entry => {
     const { item, quick } = entry;
@@ -455,6 +458,8 @@ function streamBar() {
   return '<div class="stream-bar"><div class="stream-tabs" role="group" aria-label="资讯视图">' +
     tab('all', icon('activity', 18) + '实时') + tab('worth', icon('sparkle', 16) + '精选') + '</div>' +
     '<div class="stream-tools"><span id="stream-status" role="status"></span>' +
+    (online && view === 'all' ? '<button data-quick aria-label="只看快讯" aria-pressed="' +
+      (kind === '快讯') + '"><span>只看</span>快讯</button>' : '') +
     '<button class="stream-filter" data-filters aria-label="筛选资讯" aria-controls="stream-filters" aria-expanded="' +
     filterOpen + '" title="筛选资讯">' + icon('filter', 18) + '<span>筛选</span></button>' +
     (online ? '<button class="stream-refresh" data-update aria-label="刷新资讯">' + icon('refresh', 16) +
@@ -723,10 +728,11 @@ function screen(keepStream = false) {
   const calculator = route === 'models' && detailId === 'cost';
   const opened = [...root.querySelectorAll('details[open][data-pick]')].map(el => el.dataset.pick);
   const sourceInfo = root.querySelector('.fl-info[open]');
+  const managing = root.querySelector('.wt-manage[open]');
   root.innerHTML =
     (route === 'models' && watch.boards() + (calculator ? pricing.render() :
       modelBoards.render(data.models, detailId, search.value, data.items))) ||
-    (route === 'tracking' && watch.tracking(detailId)) ||
+    (route === 'tracking' && watch.tracking(detailId, watchFilter)) ||
     (route === 'me' && watch.me()) ||
     (route === 'labs' && watch.directory()) ||
     (route === 'topic' && watch.topic(detailId, edition)) ||
@@ -739,6 +745,7 @@ function screen(keepStream = false) {
           : isStream() ? stream(keepStream) : '<div class="layout">' + feed() + '<aside>' + status() + '</aside></div>');
   refreshBar();
   if (sourceInfo) root.querySelector('.fl-info')?.setAttribute('open', '');
+  if (managing) root.querySelector('.wt-manage')?.setAttribute('open', '');
   root.querySelectorAll('details[data-pick]').forEach(el => { el.open = opened.includes(el.dataset.pick); });
   radar.paint(root);
   if (calculator) pricing.setup(root);
@@ -902,6 +909,9 @@ function navigate() {
       : 'home';
   detailId = route === 'topic' && !(section === 'topic' && cognition.topics().some(t => t.id === value))
     ? cognition.career : value;
+  // Keep discovery open while adding multiple rules. On the next visit go to their feed.
+  if (route === 'tracking' && !value) detailId = watch.count() ? 'mine' : 'discover';
+  watchFilter = section === 'tracking' && detailId === 'mine' ? days || '' : '';
   showSearch(section === 'find');
   edition = /^\d{4}-\d\d-\d\d$/.test(extra || '') ? extra : '';
   reports.navigate(route, value);
@@ -1037,6 +1047,15 @@ document.addEventListener('click', (e) => {
     screen();
     window.scrollTo(0, 0);
     root.querySelector('[data-view][aria-pressed=true]').focus({ preventScroll: true });
+    return;
+  }
+  if ('quick' in d) {
+    kind = kind === '快讯' ? '' : '快讯';
+    person = '';
+    limit = PAGE;
+    screen();
+    window.scrollTo(0, 0);
+    root.querySelector('[data-quick]').focus({ preventScroll: true });
     return;
   }
   if ('flTibo' in d || 'scope' in d || 'kind' in d) {

@@ -44,10 +44,10 @@ function createTracking() {
         const key = rule.id + ':' + (change.runId || change.at);
         revisions.set(key, {
           key, observed: time(change.at), at: change.at, title: t.title, url: '#topic/' + t.id,
-          source: '研究院', status: '研究修订',
+          source: '研究院', status: '研究修订', summary: change.after?.statement || change.reason,
         });
       }
-      return [...revisions.values()];
+      return [...revisions.values()].sort((a, b) => time(b.at) - time(a.at));
     }
     const releases = rule.id === 'releases';
     const items = releases ? data.items.filter(release) : flash.items.filter(i => matches(rule, i));
@@ -56,6 +56,7 @@ function createTracking() {
       at: i.updatedAt || i.publishedAt, observed: timeOf(i), url: i.url,
       title: releases ? headline(i) : titleOf(i), source: releases ? i.sourceName : i.source,
       status: releases ? i.version : i.status,
+      summary: releases ? digest(i) : i.zh?.text || i.text,
     })).sort((a, b) => time(b.at) - time(a.at));
   }
 
@@ -84,7 +85,9 @@ function createTracking() {
     for (const rule of [...rules(), ...topics()].filter(r => subscribed(r.id))) {
       for (const event of events(rule)) {
         if (event.observed <= state.subscriptions[rule.id] || inbox.has(event.key)) continue;
-        inbox.set(event.key, { ...event, read: false });
+        // Excerpts belong to the public timeline, not the persisted reminder.
+        const { summary, ...alert } = event;
+        inbox.set(event.key, { ...alert, read: false });
       }
     }
     if (inbox.size === state.alerts.length) return;
@@ -110,7 +113,7 @@ function createTracking() {
       if (subscribed(id)) delete state.subscriptions[id];
       else state.subscriptions[id] = Date.now();
       toast(!save() ? '本地存储不可用，仅当前页面有效' :
-        subscribed(id) ? '已' + verb + '，后续变化会在「我的」中提醒' : '已取消' + verb);
+        subscribed(id) ? '已' + verb + '，可在「已追踪」查看相关动态' : '已取消' + verb);
     } else if ('markAlerts' in d) {
       state.alerts.forEach(a => { a.read = true; });
       if (!save()) toast('本地存储不可用，仅当前页面有效');
@@ -124,8 +127,9 @@ function createTracking() {
   function records(entries, empty) {
     if (!entries.length) return `<p class="wt-empty">${empty}</p>`;
     return entries.map(e => `<article class="wt-event${e.read === false ? ' unread' : ''}">
-      <div><time>${stamp(e.at)}</time> · ${esc(e.source)}${e.status ? ' · ' + esc(e.status) : ''}${e.read === false ? ' · 未读' : ''}</div>
-      <h3>${link(e.url, e.title)}</h3></article>`).join('');
+      <div>${e.labels ? `<b>${esc(e.labels.join(' / '))}</b> · ` : ''}<time>${stamp(e.at)}</time> · ${esc(e.source)}${e.status ? ' · ' + esc(e.status) : ''}${e.read === false ? ' · 未读' : ''}</div>
+      <h3>${link(e.url, e.title)}</h3>
+      ${e.summary && e.summary !== e.title ? `<p>${esc(e.summary)}</p>` : ''}</article>`).join('');
   }
   function inbox() {
     return `<section class="wt-box"><div class="wt-heading"><h2>提醒记录</h2>
@@ -138,27 +142,30 @@ function createTracking() {
       id, name: id.replace(/^person-/, '@').replace(/^topic-/, ''), glyph: 'clock', missing: true,
     }));
   }
-  function row(r, current) {
+  function row(r) {
     const target = r.topic ? '#topic/' + r.topic.id : '#tracking/' + r.id;
-    const last = !r.missing && !r.topic && events(r)[0];
-    const info = r.missing ? '暂未读取到数据' : r.topic ? '研究课题' : r.handle ||
-      (last ? stamp(last.at) + ' · ' + last.status : '暂无动态');
-    const name = `${icon(r.glyph, 19)}<span>${esc(r.name)}<small>${esc(info)}</small></span>`;
-    return `<div class="wt-row${r.id === current ? ' chosen' : ''}">
+    const items = r.missing ? [] : events(r);
+    const info = r.missing ? '暂未读取到数据' : r.topic ? '研究课题' :
+      (items.length ? items[0].title : r.note);
+    const name = `${icon(r.glyph, 20)}<span>${esc(r.name)}<small>${esc(info)}</small></span>`;
+    const activity = subscribed(r.id) ? '#tracking/mine/' + r.id : target;
+    const countLink = items.length ? `<a class="wt-count" href="${esc(activity)}">查看 ${items.length} 条 ${icon('next', 13)}</a>` : '';
+    return `<div class="wt-row">
       ${r.missing ? `<span>${name}</span>` : `<a href="${esc(target)}">${name}</a>`}
+      ${countLink}
       ${toggle(r.id, r.name)}</div>`;
   }
-  function group(label, list, current) {
+  function group(label, list) {
     if (!list.length) return '';
     return `<section class="wt-box"><h2>${label}</h2>
-      <div class="wt-grid">${list.map(r => row(r, current)).join('')}</div></section>`;
+      <div class="wt-grid">${list.map(row).join('')}</div></section>`;
   }
-  function scanner(current) {
+  function scanner() {
     const spots = [[50, 20], [23, 37], [76, 37], [23, 63], [76, 63], [50, 80]];
     return `<div class="rd-scope"><div class="rd-wheel">
       <canvas width="1220" height="1220" aria-hidden="true" data-sonar></canvas><div class="rd-beam"></div>
       <button class="rd-core" data-scan aria-label="雷达扫描动画" aria-pressed="true" title="开关雷达动画"><img src="mark.svg" alt=""></button>
-      ${channels.map((r, i) => `<a href="#tracking/${r.id}" class="rd-pin" ${current === r.id ? 'aria-current="true"' : ''}
+      ${channels.map((r, i) => `<a href="#tracking/${r.id}" class="rd-pin" ${subscribed(r.id) ? 'data-subscribed' : ''}
         style="left:${spots[i][0]}%;top:${spots[i][1]}%">${r.type}</a>`).join('')}
     </div></div>`;
   }
@@ -167,34 +174,76 @@ function createTracking() {
     return `<div class="wt-health"><span data-health>${esc(health())}</span>
       ${flash.checkedAt ? ' · 最近检查 ' + stamp(flash.checkedAt) : ''}${flash.about()}</div>`;
   }
-  function tracking(id) {
-    const mine = id === 'mine';
+  // The timeline includes older matches. Only the inbox is gated by subscription time.
+  function matchesFor(list) {
+    const combined = new Map();
+    const pending = new Set(state.alerts.filter(a => !a.read).map(a => a.key));
+    for (const rule of list) {
+      if (rule.missing) continue;
+      for (const item of events(rule)) {
+        if (!combined.has(item.key)) combined.set(item.key, { ...item, labels: [], read: !pending.has(item.key) });
+        combined.get(item.key).labels.push(rule.name);
+      }
+    }
+    return [...combined.values()].sort((a, b) => time(b.at) - time(a.at) || b.observed - a.observed);
+  }
+  function timeline(list, empty) {
+    const items = matchesFor(list);
+    return records(items.slice(0, limit), empty) +
+      (items.length > limit ? `<button class="more" id="more">更早的动态 ${icon('down', 16)}</button>` : '');
+  }
+  function mine(all, filter) {
+    if (!all.length) return '<p class="wt-empty">还没有追踪项目。<a href="#tracking/discover">浏览公共追踪 →</a></p>';
+    const selected = all.find(r => r.id === filter);
+    const show = selected ? [selected] : all;
+    const chip = (id, label) =>
+      `<a href="#tracking/mine${id ? '/' + esc(id) : ''}" ${(selected?.id || '') === id ? 'aria-current="page"' : ''}>${esc(label)}</a>`;
+    const missing = show.some(r => r.missing);
+    const empty = selected?.topic ? '该课题暂无修订，可进入研究院查看当前结论。' :
+      missing || !flash.checkedAt ? '暂未读到相关记录，请查看来源状态。' : '当前收录范围内暂无相关动态。';
+    return `<section class="wt-box wt-feed">
+      <div class="wt-heading"><h1>追踪动态</h1>
+        ${unread() ? `<button class="wt-link" data-mark-alerts>全部标为已读 · ${unread()}</button>` : ''}
+        <details class="wt-manage"><summary>管理追踪</summary>
+          <div class="wt-grid">${all.map(row).join('')}</div></details>
+      </div>
+      <div class="wt-chips">${chip('', '全部')}${all.map(r => chip(r.id, r.name)).join('')}</div>
+      <div class="wt-caption">包含追踪前的记录，只有追踪后的变化才会提醒。</div>
+      ${missing ? '<p class="wt-caption">部分追踪项暂未读到数据。</p>' : ''}
+      ${timeline(show, empty)}
+    </section>`;
+  }
+  function discovery(list) {
+    // One recent event per channel, so a batch of releases cannot fill the overview.
+    const recent = channels.map(r => ({ r, item: events(r)[0] })).filter(row => row.item)
+      .sort((a, b) => time(b.item.at) - time(a.item.at)).slice(0, 3);
+    return `<section class="wt-focus">
+      <div class="wt-intro"><h1>${icon('radar', 26)} 最近动态</h1>
+        ${recent.map(({ r, item }) => `<a class="wt-recent" href="#tracking/${r.id}">
+          <span>${r.type} <time>${stamp(item.at)}</time></span>
+          <strong>${esc(item.title)}</strong></a>`).join('') || '<p>暂未读取到动态。</p>'}
+      </div>${scanner()}</section>
+      ${status()}${group('公共追踪', channels)}${group('人物动态', list.filter(r => r.handle))}`;
+  }
+  function tracking(id, filter) {
+    const personal = id === 'mine';
     const list = rules();
     const all = [...list, ...topics(), ...missingRules()].filter(r => subscribed(r.id));
     const tabs = `<div class="wt-heading wt-top"><div class="wt-tabs">
-      <a href="#tracking" ${!mine ? 'aria-current="page"' : ''}>发现追踪</a>
-      <a href="#tracking/mine" ${mine ? 'aria-current="page"' : ''}>已追踪 ${count()}</a></div>
+      <a href="#tracking/discover" ${!personal ? 'aria-current="page"' : ''}>发现追踪</a>
+      <a href="#tracking/mine" ${personal ? 'aria-current="page"' : ''}>已追踪 ${count()}</a></div>
       ${online ? `<button class="wt-link" data-update>${icon('refresh', 15)} 刷新</button>` : ''}</div>`;
-    if (mine) return `<div class="wt">${tabs}
-      ${group('我的追踪与订阅', all) || '<p class="wt-empty">还没有追踪项目。<a href="#tracking">浏览公共追踪 →</a></p>'}
-      ${inbox()}</div>`;
-    const r = list.find(item => item.id === id) || (!id ? list[0] : null);
-    if (!r) return `<div class="wt">${tabs}${status()}<p class="wt-empty">暂未读取到该追踪项目。<a href="#tracking">返回列表</a></p></div>`;
-    const items = events(r);
-    const latest = items[0];
-    return `<div class="wt">${tabs}<section class="wt-focus">
-      <div class="wt-intro"><div class="wt-kicker">${icon('radar', 16)} PUBLIC RADAR</div>
-        <h1>${esc(r.name)}</h1><p>${esc(r.note)}</p>
-        ${latest ? `<div class="wt-latest">${esc(latest.source)} · ${stamp(latest.at)} · ${esc(latest.status)}</div>
-          <h3>${link(latest.url, latest.title)}</h3>` : '<div class="wt-latest">当前快照暂无相关记录</div>'}
-        <div class="wt-buttons">${toggle(r.id, r.name)}
-          ${items.length ? '<a href="#tracking/' + r.id + '/events">历史动态 ' + icon('down', 14) + '</a>' : ''}
-        </div>
-      </div>${scanner(r.id)}</section>
-      ${status()}
-      ${group('公共追踪', channels, r.id)}${group('人物动态', list.filter(t => t.handle), r.id)}
-      <section class="wt-box" id="events"><h2>${esc(r.name)} · 历史动态</h2>${records(items, '当前快照没有相关记录。')}</section>
-    </div>`;
+    if (personal) return `<div class="wt">${tabs}${status()}${mine(all, filter)}</div>`;
+    if (!id || id === 'discover') return `<div class="wt">${tabs}${discovery(list)}</div>`;
+    const r = list.find(item => item.id === id);
+    if (!r) return `<div class="wt">${tabs}${status()}<p class="wt-empty">暂未读取到该追踪项目。<a href="#tracking/discover">返回列表</a></p></div>`;
+    return `<div class="wt">${tabs}<section class="wt-box wt-feed" id="events">
+      <a class="wt-link" href="#tracking/discover">${icon('prev', 16)} 返回发现追踪</a>
+      <div class="wt-heading wt-subject"><h1>${esc(r.name)}</h1>${toggle(r.id, r.name)}</div>
+      <p>${esc(r.note)}</p>
+      ${r.id === 'releases' ? '' : status()}
+      ${timeline([r], '当前快照暂无相关动态。')}
+    </section></div>`;
   }
 
   function me() {
