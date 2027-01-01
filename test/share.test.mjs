@@ -104,3 +104,27 @@ test('a pick opens on the site and keeps a link to the original', () => {
   assert.equal(html.split('class="story-links"').length - 1, 2);
   assert.ok(html.includes('<h2><a href="https://example.org/posts/3?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">构建工具 3 </a></h2>'));
 });
+
+test('the reader keeps all five stories in each section and supports earlier ungrouped editions', () => {
+  const labels = ['行业热榜', 'GitHub 热榜', '模型与工程实践'];
+  const stories = labels.flatMap((section, i) =>
+    Array.from({ length: 5 }, (_, n) => story(i * 5 + n + 1, { section })),
+  );
+  const old = { ...issue, date: '2026-12-14', stories: [story(1), story(2)] };
+  const reader = runInNewContext(reportsCode + '\nreports', {
+    ...globals, data: { daily: [{ ...issue, stories }, old] },
+  });
+  const current = reader.daily();
+  const groups = current.split('<section class="rd-group').slice(1);
+  assert.equal(groups.length, 3);
+  groups.forEach((group, index) => {
+    assert.ok(group.includes(labels[index]));
+    assert.equal(group.match(/<article class="rd-pick/g).length, 5);
+    assert.equal(group.match(/details data-pick=/g).length, 5);
+  });
+  assert.equal(current.match(/class="rd-pin"/g).length, 5);
+  reader.navigate('daily', old.date);
+  const earlier = reader.daily();
+  assert.match(earlier, /本期要闻/);
+  assert.equal(earlier.match(/<article class="rd-pick/g).length, 2);
+});

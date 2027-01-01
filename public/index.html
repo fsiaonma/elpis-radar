@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -10,37 +10,38 @@
     <meta name="color-scheme" content="light dark" />
     <title>AI Radar · 给程序员的 AI 资讯与职业洞察</title>
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="style.css?v=4" />
+    <link rel="stylesheet" href="style.css?v=5" />
     <link rel="stylesheet" href="reports.css?v=10" />
     <link rel="stylesheet" href="cognition.css?v=7" />
     <link rel="stylesheet" href="share.css?v=4" />
-    <link rel="stylesheet" href="models.css?v=3" />
-    <link rel="stylesheet" href="flash.css?v=3" />
+    <link rel="stylesheet" href="models.css?v=4" />
+    <link rel="stylesheet" href="flash.css?v=4" />
+    <link rel="stylesheet" href="radar.css?v=1" />
     <script defer src="snapshot.js"></script>
     <script defer src="cognition.js"></script>
     <script defer src="cognition-view.js?v=9"></script>
     <script defer src="share.js?v=6"></script>
-    <script defer src="reports.js?v=17"></script>
-    <script defer src="models.js?v=3"></script>
+    <script defer src="reports.js?v=18"></script>
+    <script defer src="models.js?v=4"></script>
+    <script defer src="radar.js?v=1"></script>
+    <script defer src="labs.js?v=1"></script>
     <script defer src="freshness.js?v=2"></script>
     <script defer src="flash.js?v=3"></script>
-    <script defer src="app.js?v=18"></script>
+    <script defer src="app.js?v=19"></script>
   </head>
   <body>
     <header>
       <div class="wrap top">
         <a href="#daily" aria-label="AI 智探 首页" class="brand"><img src="mark.svg" alt="" />AI 智探</a>
         <nav aria-label="主导航">
-          <a href="#daily" aria-label="今日精选"><span>今日</span>精选</a>
-          <a href="#models" aria-label="模型排行">模型<span>排行</span></a>
-          <a href="#trending" aria-label="开源热榜"><span>开源</span>热榜</a>
-          <a href="#career" aria-label="就业趋势">就业<span>趋势</span></a>
-          <a href="#home" aria-label="更多资讯">更多资讯</a>
+          <a href="#daily">资讯</a>
+          <a href="#models">模型排行</a>
+          <a href="#trending">GitHub 热榜</a>
+          <a href="#labs">研究院</a>
         </nav>
         <div class="tools">
-          <label class="search"
-            ><span id="lens"></span
-            ><input
+          <button id="lens" class="iconbtn" aria-label="搜索" aria-controls="query" aria-expanded="false"></button>
+          <label class="search" hidden><input
               id="query"
               type="search"
               placeholder="搜索资讯、产品…"

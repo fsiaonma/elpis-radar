@@ -332,66 +332,93 @@ const reports = (() => {
       index === 0 ? '' : e.date,
       e.date + (index === 0 ? ' · 最新' : ''),
     ]);
-    const history = editions.filter((e) => e.date !== day).slice(0, 7);
-    return `<div class="sectiontitle report-title">
-        <h1>今日精选</h1>
+    // Keep published ordering and citations, including legacy editions without sections.
+    const groups = [];
+    for (const story of stories) {
+      const label = story.section || '本期要闻';
+      if (groups.at(-1)?.label !== label) groups.push({ label, items: [] });
+      groups.at(-1).items.push(story);
+    }
+    const parts = groups.map((group, index) => section(group, index));
+    return `<div class="sectiontitle report-title rd-title">
+        <h1>${icon('sparkle', 23)}今日精选 <small>${stories.length} 条</small></h1>
         <div class="report-actions">
           ${picker('edition', '选择精选日期', fullList, issue === editions[0] ? '' : day)}
           ${typeof share === 'object' ? share.actions(day) : ''}
           <a href="${file}" download class="download-issue" aria-label="下载 Markdown 精选" title="下载 Markdown 精选">${icon('download', 17)}<span>下载精选</span></a>
         </div>
       </div>
-      <div class="layout daily-layout">
-        <article class="edition-paper">
-          <div class="edition-head">
-            <div class="print-date"><time datetime="${day}">${fullDate(day)}</time>星期${weekdays}</div>
-            <div class="edition-count">从 ${issue.sourceCount} 个来源的 ${number(issue.total)} 条资讯中精选 ${stories.length} 条</div>
-            <p>${esc(issue.overview)}</p>
-          </div>
-          ${teaser}
-          <div class="edition-stories" id="stories">
-            ${stories
-              .map(
-                (i, index) => `${i.section && i.section !== stories[index - 1]?.section ? `<h3 class="edition-part">${esc(i.section)}</h3>` : ''}
-            <section class="brief-item${i.section && index === 0 ? ' brief-lead' : ''}">
-              <b class="brief-index">${rankText(index + 1)}</b>
-              <div class="brief-text">
-                <div class="brief-meta">${source(i)}<span>${esc(i.type || i.category)}</span>${when(i.publishedAt) ? `<time datetime="${esc(i.publishedAt)}">${when(i.publishedAt)}</time>` : ''}${i.outlets > 1 ? `<span class="outlets">${i.outlets} 家报道</span>` : ''}${i.heatLabel ? `<span class="outlets">${esc(i.heatLabel)}</span>` : ''}${find(i.id) ? bookmark(i) : ''}</div>
-                <h2>${i.page ? `<a href="read/${i.id}.html">${esc(i.title)}</a>` : `<a href="${esc(i.url)}" ${external}>${esc(i.title)} ${icon('external', 16)}</a>`}</h2>
-                ${i.summary ? `<p>${esc(i.summary)}</p>` : ''}
-                ${i.why ? `<p class="angle"><b>${i.section ? '为什么值得看' : '为何关注'}</b> ${esc(i.why)}</p>` : ''}
-                ${i.impact ? `<p class="angle"><b>开发者影响</b> ${esc(i.impact)}</p>` : ''}
-                ${i.page ? `<p class="story-links"><a href="read/${i.id}.html">${i.article && !i.article.digest ? '阅读解读' : '查看摘要'}</a><a href="${esc(i.url)}" ${external}>原文 ${icon('external', 13)}</a></p>` : ''}
-              </div>
-            </section>`,
-              )
-              .join('')}
-            ${
-              releases.length
-                ? `<h3 class="edition-part">版本速览</h3>
-            <p class="edition-releases">${releases
-              .map((r) => `<a href="${esc(r.url)}" ${external}>${esc(r.title)}</a>`)
-              .join('<span>·</span>')}</p>`
-                : ''
-            }
-          </div>
-        </article>
-        <aside class="archive-side">
-          ${
-            history.length
-              ? `<section class="panel issue-archive"><div class="listhead"><h2>${icon('stack', 19)}往期精选</h2><span>共 ${editions.length} 期</span></div>
-            ${history.map((h) => `<a href="#daily/${h.date}"><time datetime="${h.date}">${shortDate(h.date)}</time><span>${esc(h.headline)}</span></a>`).join('')}
-          </section>`
-              : ''
-          }
-          <section class="panel issue-info">
-            <h2>${icon('clock', 18)}出刊时间</h2>
-            <p>${issue.cutoff ? (stories[0].section ? '北京时间每天 08:00 截稿。行业热榜是最近 24 小时的社区热度和报道家数排名，每小时更新；模型与工程实践按 AI 编辑判断排序，回看 48 小时；GitHub 热榜取自当天的 Trending 日榜。' : '北京时间每天 08:00 截稿，精选过去 24 小时的要闻。') : '历史日报按北京时间自然日汇总。'}${stories.some((i) => i.page) ? '点击标题在本站阅读，原文链接在每条下方。' : '点击标题可阅读原文。'}</p>
-            <p>本期生成于 ${stamp(issue.generatedAt)}${issue.hotAt ? `，热榜更新于 ${stamp(issue.hotAt)}` : ''}</p>
-            <a class="full" href="#trending">浏览开源热榜 ${icon('arrow', 15)}</a>
-          </section>
-        </aside>
+      <div class="rd-edition" id="stories">
+        ${parts[0] || ''}
+        ${parts.length > 1 ? '<div class="rd-deck">' + parts.slice(1).join('') + '</div>' : ''}
+        ${releases.length ? '<h3 class="edition-part">版本速览</h3><p class="edition-releases">' + releases.map(r => `<a href="${esc(r.url)}" ${external}>${esc(r.title)}</a>`).join(' · ') + '</p>' : ''}
+        <details class="rd-about"><summary>${fullDate(day)}　星期${weekdays}　·　出刊说明</summary>
+          <p>从 ${issue.sourceCount} 个来源的 ${number(issue.total)} 条资讯中精选 ${stories.length} 条。${esc(issue.overview)}</p>
+          <p>${issue.cutoff ? (stories[0]?.section ? '北京时间每天 08:00 截稿。行业热榜按最近 24 小时的社区热度和报道家数排名，每小时更新。模型与工程实践回看 48 小时。GitHub 热榜取自当天的 Trending 日榜。' : '北京时间每天 08:00 截稿，精选过去 24 小时的要闻。') : '历史日报按北京时间自然日汇总。'}</p>
+          <p>本期生成于 ${stamp(issue.generatedAt)}${issue.hotAt ? '，热榜更新于 ' + stamp(issue.hotAt) : ''}</p>
+          <a href="#trending">查看 GitHub 热榜 ${icon('arrow',15)}</a>
+        </details>
+        ${teaser}
       </div>`;
+  }
+  function destination(i) {
+    return i.page ? `href="read/${i.id}.html"` : `href="${esc(i.url)}" ${external}`;
+  }
+  function badge(i) {
+    if (typeof logo !== 'function') return '';
+    // Show the subject on the scanner when known, keep attribution in the article.
+    const subjects = [[/gemini|谷歌/i,'google-ai'],[/claude|anthropic/i,'claude'],[/openai|gpt|codex/i,'openai'],[/deepseek/i,'deepseek'],[/github/i,'github'],[/nvidia/i,'nvidia'],[/kimi|月之暗面/i,'kimi']];
+    const id = subjects.find(([pattern]) => pattern.test(i.title))?.[1];
+    return logo(id || i.sourceId, i.sourceName);
+  }
+  function scanner(items) {
+    const spots = [[51,19],[24,39],[31,73],[71,72],[79,38]];
+    return `<div class="rd-scope"><div class="rd-wheel">
+        <canvas width="1220" height="1220" aria-hidden="true" data-sonar></canvas><div class="rd-beam"></div>
+        <button class="rd-core" data-scan aria-label="雷达扫描" aria-pressed="true"><img src="mark.svg" alt=""></button>
+        ${items.slice(0,spots.length).map((i,n) => `<a class="rd-pin" ${destination(i)} aria-label="${esc(i.title)}"
+           style="left:${spots[n][0]}%;top:${spots[n][1]}%">${badge(i)}<span>${rankText(n+1)}</span></a>`).join('')}
+      </div></div>`;
+  }
+  function section({label,items}, index) {
+    const main = index === 0, repo = label === 'GitHub 热榜';
+    const mark = repo ? github : icon(main ? 'activity' : 'code',20);
+    const hero = main ? '<canvas class="rd-wake" width="1640" height="600" aria-hidden="true"></canvas>' + scanner(items) : '';
+    return `<section class="rd-group ${main ? 'rd-lead' : ''}" aria-label="${esc(label)}">
+      ${hero}<div class="rd-column">
+        <h2>${mark}${esc(label)}<small>${items.length} 条</small></h2>
+        ${items.map((i,n) => pick(i,n,main,repo)).join('')}
+      </div>
+    </section>`;
+  }
+  function pick(i, n, main, repo) {
+    const cover = !n && !main;
+    const illustration = cover ? `<div class="rd-art" aria-hidden="true"><canvas width="480" height="340" data-cover="${repo ? 1 : 2}"></canvas>${repo ? github : icon('code',38)}</div>` : '';
+    const meta = `<div class="brief-meta">${source(i)} <span>${esc(i.type || i.category)}</span>
+        ${when(i.publishedAt) ? '<time>' + when(i.publishedAt) + '</time>' : ''}
+        ${i.outlets > 1 ? '<span>' + i.outlets + ' 家报道</span>' : ''}
+        ${i.heatLabel ? '<span>' + esc(i.heatLabel) + '</span>' : ''}
+        ${find(i.id) ? bookmark(i) : ''}</div>`;
+    const links = i.page ? `<p class="story-links"><a href="read/${i.id}.html">${i.article && !i.article.digest ? '阅读解读' : '查看摘要'}</a><a href="${esc(i.url)}" ${external}>原文 ${icon('external', 13)}</a></p>` : '';
+    return `<article class="rd-pick${n ? '' : ' rd-first'}">
+      <div class="rd-line">
+        ${n ? '<span class="rd-index">'+rankText(n+1)+'</span>'+(main ? badge(i) : '') : illustration}
+        <div class="rd-copy">
+          <h2><a ${destination(i)}>${esc(i.title)}${i.page ? '' : ' '+icon('external',16)}</a></h2>
+          ${!n && i.summary ? '<p class="rd-summary">'+esc(i.summary)+'</p>' : ''}
+        </div>
+        ${repo && i.heatLabel ? '<span class="rd-stars">'+esc(i.heatLabel)+'</span>' : ''}
+        ${n && main ? '<span class="rd-source">'+esc(i.sourceName)+'</span>' : ''}
+      </div>
+      <details data-pick="${esc(i.id)}"><summary aria-label="展开摘要和来源 · ${esc(i.title)}">${icon('down',16)}</summary>
+        <div class="brief-text">${meta}
+          ${i.summary ? '<p>'+esc(i.summary)+'</p>' : ''}
+          ${i.why ? '<p><b>为什么值得看　</b>'+esc(i.why)+'</p>' : ''}
+          ${i.impact ? '<p><b>开发者影响　</b>'+esc(i.impact)+'</p>' : ''}
+          ${links}
+        </div>
+      </details>
+    </article>`;
   }
 
   function change(n) {
@@ -427,6 +454,54 @@ const reports = (() => {
       <div class="star-delta ${i.delta > 0 ? 'positive' : ''}"><small>较上次</small>${change(i.delta)}</div>
     </article>`;
   }
+  let hours = 24, projectName = '';
+  function observations(items, snapshots, lastSuccess) {
+    if (!items.length) return '';
+    const end = Date.parse(lastSuccess);
+    const history = snapshots
+      .filter(s => Date.parse(s.lastSuccess) <= end && Date.parse(s.lastSuccess) >= end - hours * 3600000)
+      .sort((a, b) => Date.parse(a.lastSuccess) - Date.parse(b.lastSuccess));
+    const series = items.slice(0, 3).map(item => {
+      const points = history.flatMap(s => {
+        const match = s.items.find(p => p.name.toLowerCase() === item.name.toLowerCase());
+        return match ? [{ at: s.lastSuccess, stars: match.stars }] : [];
+      });
+      const gain = points.length > 1 ? item.stars - points[0].stars : null;
+      return { item, points, gain };
+    });
+    const current = series.find(r => r.item.name === projectName) || series[0];
+    const { item, points, gain } = current;
+    const change = n => n === null ? '—' : (n > 0 ? '+' : '') + number(n);
+    const plot = () => {
+      if (gain === null) return '<p class="gh-single">所选时段仅有一次记录，暂无可比变化。</p>';
+      const low = Math.min(...points.map(p => p.stars));
+      const spread = Math.max(...points.map(p => p.stars)) - low;
+      const start = Date.parse(points[0].at);
+      const xy = points.map(p => [12 + 676 * (Date.parse(p.at) - start) / (end - start || 1),
+        spread ? 112 - (p.stars - low) / spread * 96 : 64]);
+      const path = xy.map(([x,y]) => x + ',' + y).join(' ');
+      return `<svg class="gh-plot" viewBox="0 0 700 136" preserveAspectRatio="none" role="img" aria-label="累计星标，${points.length} 次记录，净变化 ${change(gain)}">
+        <defs><linearGradient id="gh-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="currentColor" stop-opacity=".34"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/>
+        </linearGradient></defs>
+        <polygon points="12,136 ${path} 688,136" fill="url(#gh-fill)"/>
+        <polyline points="${path}" stroke="currentColor" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+        ${xy.map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="4" fill="currentColor"><title>${stamp(points[i].at)} · ${number(points[i].stars)} ★</title></circle>`).join('')}
+        </svg><div class="gh-range"><span>${stamp(points[0].at)} · ${number(points[0].stars)} ★</span>
+        <span>${stamp(lastSuccess)} · ${number(item.stars)} ★</span></div>`;
+    };
+    return `<div class="gh-observe">
+      <div class="gh-heading"><strong>星标趋势</strong>
+        ${[24,12,6].map(h => `<button data-hours="${h}" aria-pressed="${hours===h}">${h} 小时</button>`).join('')}
+      </div>
+      <div class="gh-panel">
+        <div class="gh-graph"><h2>${esc(item.name)}<span>${gain===null ? '累计 '+number(item.stars) : change(gain)} ★</span></h2>
+          ${plot()}</div>
+        <div class="gh-buttons">${series.map(row => `<button data-project-name="${esc(row.item.name)}" aria-pressed="${row===current}">
+          <span>${rankText(row.item.rank)}</span><strong>${esc(row.item.name)}</strong><em>${change(row.gain)}</em></button>`).join('')}
+          <small>当前列表前三项 · 时段内首末记录的星标净变化</small></div>
+      </div></div>`;
+  }
   function trending() {
     const liveChart = data.trending;
     const snapshots = liveChart?.items.length ? [liveChart, ...data.trendHistory] : [];
@@ -435,7 +510,7 @@ const reports = (() => {
       return snapshots.length
         ? blank('这次采集记录已过期', '这里可以回看最近 24 小时的榜单。', '#trending', '返回最新热榜')
         : `<section class="project-panel">${elpisPick()}</section>` + blank(
-            'GitHub 开源热榜',
+            'GitHub 热榜',
             liveChart?.error
               ? '本轮暂时无法获取榜单。下轮采集会重试。'
               : '首次采集完成后将在这里显示 GitHub 热门项目。',
@@ -468,7 +543,7 @@ const reports = (() => {
     if (previousAt) sortOptions.push(['delta', '较上次增星最多']);
     const prior = previousAt ? `与 ${stamp(previousAt)} 的星标总数对比` : '首次记录，下一次采集后可查看变化';
     return `<div class="sectiontitle report-title">
-        <h1>${github}GitHub 开源热榜</h1>
+        <h1>${github}GitHub 热榜</h1>
         <div class="report-actions">
           ${picker('observation', '选择采集时间', times, selected)}
           <a class="source-chart" href="https://github.com/trending?since=daily" ${external}>原榜 ${icon('external', 15)}</a>
@@ -485,6 +560,7 @@ const reports = (() => {
           ${picker('projectLang', '编程语言', [['', '全部语言'], ...languages.map((l) => [l, l])], language)}
           ${picker('projectSort', '项目排序', sortOptions, sortBy)}
         </div>
+        ${observations(subset, snapshots, lastSuccess)}
         <div class="project-row repo-labels" aria-hidden="true"><span>排名</span><span>开源项目</span><span>累计星标</span><span>今日新增</span><span>较上次</span></div>
         ${showPin && !featured ? elpisPick() : ''}
         ${rows || '<div class="empty"><p>本期没有符合筛选条件的项目。</p><button class="pill" data-projects="reset">清除筛选</button></div>'}
@@ -497,10 +573,16 @@ const reports = (() => {
     daily,
     employment,
     trending,
+    observe(dataset) {
+      if (dataset.projectName) projectName = dataset.projectName;
+      if (dataset.hours) hours = Number(dataset.hours);
+    },
     valid,
     navigate(route, param) {
       selected = param;
       if (route !== 'trending') {
+        hours = 24;
+        projectName = '';
         projectType = 'all';
         language = '';
         sortBy = 'rank';

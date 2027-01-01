@@ -66,18 +66,20 @@ const modelBoards = (() => {
     return { found, pending, max: ordered[0]?.value };
   }
 
-  function identity(r) {
-    const logo = logos[r.family];
-    const mark = logo ? `<img alt="" src="logos/${logo}.svg" width="23" height="23">` :
+  function mark(r) {
+    const logo = logos[r.family] || (/openai/i.test(r.org) ? 'openai' : /anthropic/i.test(r.org) ? 'claude-color' : '');
+    return logo ? `<img alt="" src="logos/${logo}.svg" width="23" height="23">` :
       `<b aria-hidden="true">${esc((r.family || r.org || r.name).slice(0, 2).toUpperCase())}</b>`;
+  }
+  function identity(r) {
     const model = r.family === '豆包' ? '豆包 · ' + r.name : r.name;
-    return `<div class="mb-name">${mark}<div>${r.id ? link('https://openrouter.ai/' + r.id, model) : esc(model)}
+    return `<div class="mb-name">${mark(r)}<div>${r.id ? link('https://openrouter.ai/' + r.id, model) : esc(model)}
       <small>${esc(r.org || '—')}</small></div></div>`;
   }
 
   const score = (n, key) => !Number.isFinite(n) ? '—' :
     key === 'long' ? n.toFixed(1) + '%' : ['overall', 'writing'].includes(key) ? n.toFixed(2) : String(n);
-  function row(r, key, max, others) {
+  function row(r, key, max, others, index) {
     const main =
       key === 'newest' ? day(r.value) + (r.released ? '' : '<small>上架</small>') : score(r.value, key);
     const prices = r.input == null ? '—' : price(r.input) + ' / ' + price(r.output) + (r.variable ? '*' : '');
@@ -90,32 +92,44 @@ const modelBoards = (() => {
         ? `<td><a href="#models/writing" title="${esc(r.writingName || r.name)}">第 ${r.writingRank} 名<small>${score(r.writing, k)} 分</small></a></td>`
         : `<td>${score(r[k], k)}</td>`).join('')}
       <td>${prices}</td>
-    </tr>`;
+      <td class="mb-toggle"><button data-model-row aria-label="展开 ${esc(r.name)} 的指标" aria-expanded="false" aria-controls="metric-${index}">⌄</button></td>
+    </tr><tr class="mb-extra" id="metric-${index}" hidden><td colspan="${others.length + 5}">
+      <div>${metrics.map(k=>`<span>${boards[k][0]}<b>${score(r[k],k)}${k==='writing' && r.writingRank ? ' · #'+r.writingRank : ''}</b></span>`).join('')}
+      <span>发布日期<b>${esc(r.released || (r.listed ? day(r.listed*1000)+' 上架' : '—'))}</b></span>
+      <span>输入价格<b>${price(r.input)}</b></span><span>输出价格<b>${price(r.output)}${r.variable?'*':''}</b></span></div>
+    </td></tr>`;
+  }
+  function race(rows, key) {
+    const top = ranked(rows, key).found.slice(0,4);
+    if (!top.length) return '';
+    const value = r => key === 'newest' ? day(r.value).slice(5).replace('-','.') : score(r.value,key);
+    return `<div class="race-track">
+      <canvas width="2048" height="750" aria-hidden="true"></canvas>
+      <div class="race-cars">${top.map((r,i)=>`<button class="race-car" style="top:${(i+.5)*25}%" aria-label="${esc(r.name)}">${mark(r)}</button>`).join('')}</div>
+      <div class="race-lanes">${top.map(r=>`<button data-rank="${r.rank}"><b>${String(r.rank).padStart(2,'0')}</b><strong>${esc(r.name)}</strong><span>${value(r)}</span></button>`).join('')}</div>
+     </div>${top.map(r=>`<div class="race-summary" hidden>${esc(r.name)} · ${esc(r.org)}　${boards[key][1]} ${key==='newest' ? day(r.value) : value(r)}　输入 / 输出　${price(r.input)} / ${price(r.output)}${r.variable?'*':''}　美元 / 百万 Token</div>`).join('')}`;
   }
 
   function render(board, page, query) {
     const key = Object.hasOwn(boards, page) ? page : 'overall';
     const [label, title, source, url, description] = boards[key];
     const ok = valid(board);
-    const { found, pending, max } = ranked(ok ? board.rows : [], key, query);
-    const missing = pending.length === 1 ? esc(pending[0].name) : pending.length + ' 款模型';
-    const reason = key === 'newest' ? '暂无发布日期或上架时间' : '暂无该项成绩';
     const current = ok && board.status[['overall', 'writing', 'long'].includes(key) ? key : 'api'];
     const stale = !current?.updated || current.failed || Date.now() - Date.parse(current.updated) > DAY;
     const status = !current?.updated ? '等待采集' : (stale ? '上次成功 ' : '采集于 ') + stamp(current.updated);
-    const others = metrics.filter((k) => k !== key);
+
     const tabs = Object.entries(boards).map(([k, [name]]) =>
       `<a href="#models/${k}"${k === key ? ' aria-current="page"' : ''}>${name}</a>`).join('');
-    const filters = ['', ...families].map((s) => `<button data-model-filter="${s}" aria-pressed="${query === s}">${s || '全部'}</button>`).join('');
     const timeInfo = ok ? [['overall', '综合'], ['long', '长任务'], ['writing', '写文章'], ['api', 'UI、编程与报价']].map(([k, name]) =>
       name + ' ' + stamp(board.status[k]?.updated) + (board.status[k]?.failed ? '（更新失败）' : '')).join(' · ') : '';
     const warning = ok && Object.values(board.status).some((s) => s.failed || !s.updated || Date.now() - Date.parse(s.updated) > DAY);
     return `<section class="mb">
-      <div class="mb-head"><h1>模型排行榜</h1>
-        <span class="mb-stamp${stale ? ' stale' : ''}">${status}</span></div>
+      <div class="mb-head"><h1>模型排行<i class="race-flag"></i></h1>
+        <span class="mb-stamp${stale ? ' stale' : ''}">${status}</span>
+        ${ok && board.rows.length ? '<button class="race-replay" data-replay>↻ 重播</button>' : ''}</div>
       <div class="mb-card">
         <div class="mb-tabs" role="group" aria-label="切换榜单">${tabs}</div>
-        <div class="mb-filters" role="group" aria-label="筛选模型系列">${filters}</div>
+        ${ok ? race(board.rows, key) : ''}
         <div class="mb-info"><span>${link(url, source)}${key === 'writing' && current?.published ? ' · ' + esc(current.published) : ''} · 前 ${limit} 款　${description}</span>
           <details><summary>数据说明${warning ? ' · 部分未更新' : ''}</summary>
             <p>计划每半小时同步。北京时间采集，评测机构各自更新。 ${timeInfo}</p>
@@ -124,19 +138,33 @@ const modelBoards = (() => {
             <p>仅匹配同厂商同名版本。每榜展示前 ${limit} 款。搜索和筛选从全部模型中取前 ${limit} 款，保留总名次。写作榜沿用原名次，其余榜单同分并列。缺测用 — 表示。模型名可链接到对应 API。</p>
             <p>报价为 OpenRouter 标准文本接口的美元标价，每百万 Token 计费。* 表示分档或分时定价，未计缓存、批量、工具等费用。实际账单以服务商为准。</p>
           </details></div>
-        <div class="mb-unit">API 输入 / 输出 · 美元 / 百万 Token</div>
+        <div class="mb-toolbar"><h2>${label}榜</h2>
+          <input type="search" id="model-query" aria-label="搜索模型或厂商" autocomplete="off" placeholder="搜索模型或厂商" value="${esc(query)}">
+          <select aria-label="筛选模型系列" id="model-family">${['', ...families].map(f=>`<option value="${f}" ${query===f?'selected':''}>${f||'全部系列'}</option>`).join('')}</select>
+        </div>
+        <div class="mb-results">${results(board,key,query)}</div>
+      </div>
+      <p class="mb-foot">— 暂无可比数据　 * 分档或分时定价　 ·　价格来自 OpenRouter，点击模型查看详情</p>
+    </section>`;
+  }
+  function results(board, page, query) {
+    const key = Object.hasOwn(boards, page) ? page : 'overall';
+    const [label,title] = boards[key];
+    const ok=valid(board);
+    const others = metrics.filter(k=>k!==key);
+    const { found, pending, max } = ranked(ok ? board.rows : [], key, query);
+    const missing = pending.length === 1 ? esc(pending[0].name) : pending.length + ' 款模型';
+    const reason = key === 'newest' ? '暂无发布日期或上架时间' : '暂无该项成绩';
+    return `<div class="mb-unit">${found.length} 款　API 输入 / 输出 · 美元 / 百万 Token</div>
         ${query ? `<div class="mb-result">“${esc(query)}” · 显示 ${found.length} 款${pending.length ? ' · ' + missing + reason : ''} <button data-model-filter="">清除筛选 ×</button></div>` : ''}
         ${found.length ? `<div class="mb-scroll" tabindex="0" role="region" aria-label="${label}排行，可横向滚动">
           <table aria-label="${label}排行榜"><thead><tr><th>排名</th><th>模型 / 厂商</th>
           <th class="mb-active">${title} ↓</th>
           ${others.map((k) => `<th><a href="#models/${k}">${k === 'writing' ? '写文章' : boards[k][1]}</a></th>`).join('')}
-          <th>API 输入 / 输出<small>美元 / 百万 Token</small></th></tr></thead>
-          <tbody>${found.map((r) => row(r, key, max, others)).join('')}</tbody></table></div>`
+          <th>API 输入 / 输出<small>美元 / 百万 Token</small></th><th class="mb-toggle" aria-label="详情"></th></tr></thead>
+          <tbody>${found.map((r,i) => row(r, key, max, others,i)).join('')}</tbody></table></div>`
           : pending.length ? `<p class="mb-empty">来源公布数据后，模型会自动参与排名。</p>`
-          : `<p class="mb-empty">${query ? '没有匹配的模型，请试试其他名称。' : '暂未取得榜单，下轮采集将自动重试。'}</p>`}
-      </div>
-      <p class="mb-foot">— 暂无可比数据　 * 分档或分时定价　 ·　价格来自 OpenRouter，点击模型查看详情</p>
-    </section>`;
+          : `<p class="mb-empty">${query ? '没有匹配的模型，请试试其他名称。' : '暂未取得榜单，下轮采集将自动重试。'}</p>`}`;
   }
-  return { render, valid, ranked };
+  return { render, results, valid, ranked };
 })();

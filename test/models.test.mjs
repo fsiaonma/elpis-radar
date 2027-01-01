@@ -170,3 +170,22 @@ test('damaged Parquet preserves the last successful writing board without affect
   assert.deepEqual(next.writing.rows, writing.rows);
   assert.equal(next.writing.updated, writing.updated);
 });
+
+test('the race only highlights four leaders while each board renders 30 expandable rows', () => {
+  const ui = vm.runInNewContext(readFileSync('public/models.js', 'utf8') + '\nmodelBoards;', {
+    esc: String, stamp: String, day: ms => new Date(ms).toISOString().slice(0, 10), DAY: 86400000,
+  });
+  const rows = Array.from({ length: 35 }, (_, i) => ({
+    name: 'Model ' + i, org: 'Example', overall: i, code: i, ui: i, writing: i, writingRank: 35 - i,
+    long: i, listed: 1750000000 + i,
+  }));
+  const status = { updated: null };
+  const board = { rows, status: { overall: status, long: status, api: status } };
+  for (const key of ['overall', 'ui', 'code', 'writing', 'long', 'newest']) {
+    const html = ui.render(board, key, '');
+    assert.equal(html.match(/data-rank=/g).length, 4);
+    assert.equal(html.match(/data-model-row/g).length, 30);
+    assert.equal(html.match(/class="mb-extra"/g).length, 30);
+    assert.match(ui.results(board, key, 'Model 0'), /class="mb-rank">35</);
+  }
+});

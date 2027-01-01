@@ -4,6 +4,7 @@ const root = $('root'),
   reader = $('reader'),
   search = $('query');
 const paths = {
+  code: 'M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16',
   search: 'M20.8 20.8 16 16 M18 10.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 0 1 15 0',
   moon: 'M21 13.2A9.2 9.2 0 0 1 10.7 3a9.2 9.2 0 1 0 10.3 10.2Z',
   sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 0-10 0 5 5 0 0 0 10 0',
@@ -140,6 +141,9 @@ const dated = (i) =>
     : stamp(i.publishedAt) + (i.version && !i.curated ? ' 更新' : '');
 const categories = ['全部', '编程工具', '模型与 API', '开源项目', '研究', '行业动态'];
 const images = {
+  github: 'github',
+  'github-trending': 'github',
+  claude: 'claude-color',
   'claude-code': 'claude-color',
   anthropic: 'anthropic',
   codex: 'openai',
@@ -182,7 +186,7 @@ let saved = read('saved', {}),
 const previous = read('visit', null);
 const firstVisit = Date.now();
 store('visit', firstVisit);
-const dark = read('dark', false);
+const dark = read('dark', true);
 function theme(mode) {
   document.documentElement.classList.toggle('dark', mode);
   $('theme').innerHTML = icon(mode ? 'sun' : 'moon', 20);
@@ -199,6 +203,17 @@ $('sources-link').innerHTML = icon('rss');
 $('saved-link').innerHTML = icon('bookmark');
 $('repo-link').innerHTML = icon('github');
 $('lens').innerHTML = icon('search', 17);
+function showSearch(open) {
+  search.parentElement.hidden = !open;
+  $('lens').setAttribute('aria-expanded', String(open));
+  if (open) search.focus();
+}
+$('lens').onclick = () => {
+  if (route === 'models' && $('model-query')) {
+    $('model-query').scrollIntoView({ block: 'center' });
+    $('model-query').focus({ preventScroll: true });
+  } else showSearch(search.parentElement.hidden);
+};
 let detailId = '',
   edition = '';
 const PAGE = 30;
@@ -416,7 +431,7 @@ function feed() {
   const picked = data.items.filter(worthy).length;
   const switchable = !flat && edited();
   const opt = route === 'saved' ? ['收藏时间', '最新'] : ['推荐', '最新'];
-  const title = route === 'saved' ? '我的收藏' : search.value.trim() ? '搜索结果' : '资讯动态';
+  const title = route === 'saved' ? '我的收藏' : search.value.trim() ? '搜索结果' : '更多资讯';
   const newCount = browsing().filter(isNew).length;
   const opts = [
     ['', '全部来源'],
@@ -628,17 +643,19 @@ function refreshAge() {
 }
 function screen() {
   refreshAge();
-  document.querySelectorAll('nav a').forEach((a) => {
-    const on = a.hash === '#' + (route === 'topic' ? 'career' : route);
+  const current = route === 'topic' ? 'labs' : route === 'home' ? 'daily' : route;
+  document.querySelectorAll('header nav a').forEach((a) => {
+    const on = a.hash === '#' + current;
     a.classList.toggle('current', on);
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  const today = route === 'daily' && !detailId;
   const h = route === 'home' && !search.value.trim() && !filter;
-  if (typeof flash !== 'undefined') flash.show(h || (route === 'daily' && !detailId));
+  if (typeof flash !== 'undefined') flash.show(h || today);
   const count = browsing().filter(isNew).length;
   const changes =
-    route === 'home' && !queryActive() && count
+    (route === 'home' || today) && !queryActive() && count
       ? '<button class="changes" data-new>上次访问后新增 ' +
         count +
         ' 条资讯 ' +
@@ -675,22 +692,23 @@ function screen() {
   const prompt = route === 'models' ? '搜索模型、厂商' : '搜索资讯、产品';
   search.placeholder = prompt + '…';
   search.setAttribute('aria-label', prompt);
-  const study = route === 'topic' ? cognition.topic(detailId, edition) : '';
+  const newsList = () => changes + '<div class="layout">' + feed() + (today ? '' : side()) + '</div>';
+  const study = route === 'topic' ? labs.breadcrumb() + cognition.topic(detailId, edition) : '';
+  const opened = [...root.querySelectorAll('details[open][data-pick]')].map(el => el.dataset.pick);
   root.innerHTML =
     (route === 'models' && modelBoards.render(data.models, detailId, search.value)) ||
+    (route === 'labs' && labs.render(detailId)) ||
     study ||
     (route === 'daily'
-      ? reports.daily()
+      ? reports.daily() + (today ? '<section id="more-news"><div class="news-sync">' + sync + '</div>' + newsList() + '</section>' : '')
       : route === 'trending'
         ? reports.trending()
         : route === 'sources'
             ? sources()
-            : (h ? '<div class="sectiontitle"><h1>更多资讯</h1>' + sync + '</div>' : '') +
-              changes +
-              '<div class="layout">' +
-              feed() +
-              side() +
-              '</div>');
+            : (h ? '<div class="news-sync">' + sync + '</div>' : '') + newsList());
+  root.querySelectorAll('details[data-pick]').forEach(el => { el.open = opened.includes(el.dataset.pick); });
+  radar.paint(root);
+  if (route === 'labs') labs.setup(root);
   const tab = root.querySelector('.tabs .active');
   if (tab)
     tab.parentElement.scrollLeft = Math.max(
@@ -829,15 +847,14 @@ function navigate() {
     value = decodeURIComponent(param || '');
   } catch {}
   search.value = section === 'find' ? value : section === 'models' && route === 'models' ? search.value : '';
-  // Preserve the existing links to news and past editions. The site now follows one
-  // topic, so the former overview, the brief and the other topics all open it. The
-  // technology radar is gone and its links land on the news.
-  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models'].includes(section)
+  // Preserve entry points for the reading list, past editions and employment reports.
+  route = ['home', 'sources', 'saved', 'daily', 'trending', 'models', 'labs'].includes(section)
     ? section
     : ['career', 'topic', 'insight', 'brief'].includes(section)
       ? 'topic'
       : section ? 'home' : 'daily';
   detailId = route === 'topic' ? cognition.career : value;
+  showSearch(section === 'find');
   edition = /^\d{4}-\d\d-\d\d$/.test(extra || '') ? extra : '';
   reports.navigate(route, value);
   if (section === 'source' && data.sources.some((s) => s.id === value)) {
@@ -858,7 +875,7 @@ function navigate() {
 }
 window.addEventListener('hashchange', navigate);
 document.addEventListener('click', (e) => {
-  const target = e.target.closest('button,a,[data-id]');
+  const target = e.target.closest('button,a,[data-id],.mb-scroll tbody tr:not(.mb-extra)');
   if (!target) {
     if (e.target === reader) {
       const r = reader.getBoundingClientRect();
@@ -872,9 +889,26 @@ document.addEventListener('click', (e) => {
     return;
   }
   const d = target.dataset;
+  if ('modelRow' in d) {
+    const row = target.closest('tr');
+    const detail = row.nextElementSibling;
+    detail.hidden = !detail.hidden;
+    target.setAttribute('aria-expanded', String(!detail.hidden));
+    return;
+  }
+  if (target.tagName === 'TR') {
+    target.querySelector('[data-model-row]').click();
+    return;
+  }
   if ('modelFilter' in d) {
     search.value = search.value === d.modelFilter ? '' : d.modelFilter;
     search.dispatchEvent(new Event('input'));
+    return;
+  }
+  if (d.hours || d.projectName) {
+    reports.observe(d);
+    screen();
+    root.querySelector(d.hours ? '[data-hours][aria-pressed=true]' : '[data-project-name][aria-pressed=true]')?.focus({ preventScroll: true });
     return;
   }
   if (d.projects) {
@@ -985,6 +1019,19 @@ root.addEventListener('change', (e) => {
     limit = PAGE;
     screen();
   }
+  if (e.target.id === 'model-family') {
+    search.value = e.target.value;
+    screen();
+    $('model-family')?.focus({ preventScroll: true });
+  }
+});
+root.addEventListener('input', (event) => {
+  if (event.target.id !== 'model-query') return;
+  search.value = event.target.value;
+  const current = root.querySelector('.mb-results');
+  // Leave the field in place for IME composition and retain the unfiltered race.
+  current.innerHTML = modelBoards.results(data.models, detailId, search.value);
+  $('model-family').value = [...$('model-family').options].some(o => o.value === search.value) ? search.value : '';
 });
 search.addEventListener('input', () => {
   if (route === 'models') {
@@ -1006,14 +1053,16 @@ search.addEventListener('input', () => {
 });
 document.addEventListener('keydown', (e) => {
   if (reader.open) return;
-  if (e.key === '/' && document.activeElement !== search) {
+  if (e.key === '/' && !e.target.matches('input, textarea, select')) {
     e.preventDefault();
-    search.focus();
+    if (route === 'models') $('lens').click();
+    else showSearch(true);
   }
   if (e.key === 'Escape' && document.activeElement === search) {
     search.value = '';
     search.dispatchEvent(new Event('input'));
     search.blur();
+    showSearch(false);
   }
 });
 async function request(url, opt) {
@@ -1093,7 +1142,7 @@ async function checkCognition() {
       redirect: 'error',
       signal: AbortSignal.timeout(20000),
     });
-    return cognition.update(next) && route === 'topic';
+    return cognition.update(next) && (route === 'topic' || route === 'labs');
   } catch {
     return false;
   }

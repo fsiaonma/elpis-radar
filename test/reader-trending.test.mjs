@@ -80,3 +80,12 @@ test('filters, manual sorting and historical views only use actual chart entries
   reports.navigate('trending', '');
   assert.deepEqual(projects(reports.trending()), [elpis, first.name, second.name]);
 });
+
+test('star changes compare observed totals in the selected window and never look ahead', () => {
+  const reports = reader([first, second], [{ ...first, stars: first.stars - 7 }]);
+  assert.match(reports.trending(), /2 次记录，净变化 \+7/);
+  reports.observe({ projectName: second.name });
+  assert.match(reports.trending(), /仅有一次记录/);
+  reports.navigate('trending', before);
+  assert.doesNotMatch(reports.trending(), /gh-plot/);
+});
