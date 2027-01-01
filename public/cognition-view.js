@@ -351,6 +351,8 @@ const cognition = (() => {
   return {
     valid,
     topic,
+    topics,
+    lead,
     career: CAREER,
     available: () => topics().length > 0,
     generatedAt: () => data?.generatedAt || '',

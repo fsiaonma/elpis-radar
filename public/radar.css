@@ -152,7 +152,7 @@ body:has(.stream) #freshness {
 }
 .rd-lead {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(34%, 375px);
+  grid-template-columns: minmax(0, 1fr);
   background: linear-gradient(110deg, var(--bg) 60%, var(--wash));
 }
 .rd-deck {
@@ -710,29 +710,11 @@ html:not(.dark) .rd-wheel {
     grid-template-columns: 1fr;
   }
   .rd-lead .rd-column > h2 {
-    min-height: 70px;
+    min-height: 48px;
     padding-block: 10px;
   }
   .rd-lead .rd-column > h2 small {
     margin-left: 2px;
-  }
-  .rd-scope {
-    height: 68px;
-    width: 68px;
-    position: absolute;
-    top: 0;
-    right: 7px;
-  }
-  .rd-scope .rd-pin {
-    display: none;
-  }
-  .rd-core {
-    width: 47%;
-  }
-  .rd-core::before {
-    content: '';
-    position: absolute;
-    inset: -8px;
   }
   .rd-about {
     font-size: 12px;

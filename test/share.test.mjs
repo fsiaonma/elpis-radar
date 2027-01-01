@@ -122,7 +122,7 @@ test('the reader keeps all five stories in each section and supports earlier ung
     assert.equal(group.match(/<article class="rd-pick/g).length, 5);
     assert.equal(group.match(/details data-pick=/g).length, 5);
   });
-  assert.equal(current.match(/class="rd-pin"/g).length, 5);
+  assert.doesNotMatch(current, /data-sonar|rd-pin/);
   reader.navigate('daily', old.date);
   const earlier = reader.daily();
   assert.match(earlier, /本期要闻/);

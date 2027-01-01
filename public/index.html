@@ -2,13 +2,13 @@
 <html lang="zh-CN" class="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta
       name="description"
-      content="每天早上 8 点由 AI 编辑挑出过去 24 小时值得程序员看的 AI 要闻，持续研究 AI 时代程序员的职业出路，并跟踪模型排行、API 价格和开源热榜。"
+      content="浏览 AI 情报和精选，追踪重要变化，查看研究课题、证据与修订记录，对比模型排行、API 价格和 GitHub 热榜。"
     />
     <meta name="color-scheme" content="light dark" />
-    <title>AI Radar · 给程序员的 AI 资讯与职业洞察</title>
+    <title>AI 智探 · 情报、追踪与持续研究</title>
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css?v=6" />
     <link rel="stylesheet" href="reports.css?v=11" />
@@ -16,28 +16,31 @@
     <link rel="stylesheet" href="share.css?v=4" />
     <link rel="stylesheet" href="models.css?v=6" />
     <link rel="stylesheet" href="flash.css?v=6" />
-    <link rel="stylesheet" href="radar.css?v=5" />
+    <link rel="stylesheet" href="radar.css?v=6" />
+    <link rel="stylesheet" href="tracking.css?v=1" />
     <script defer src="snapshot.js"></script>
     <script defer src="cognition.js"></script>
-    <script defer src="cognition-view.js?v=11"></script>
+    <script defer src="cognition-view.js?v=12"></script>
     <script defer src="share.js?v=6"></script>
-    <script defer src="reports.js?v=20"></script>
+    <script defer src="reports.js?v=21"></script>
     <script defer src="models.js?v=6"></script>
-    <script defer src="radar.js?v=2"></script>
+    <script defer src="radar.js?v=3"></script>
     <script defer src="pricing.js?v=1"></script>
     <script defer src="freshness.js?v=2"></script>
-    <script defer src="flash.js?v=5"></script>
-    <script defer src="app.js?v=23"></script>
+    <script defer src="flash.js?v=6"></script>
+    <script defer src="tracking.js?v=1"></script>
+    <script defer src="app.js?v=24"></script>
   </head>
   <body>
     <header>
       <div class="wrap top">
-        <a href="#home" aria-label="AI 智探 首页" class="brand"><img src="mark.svg" alt="" />AI 智探</a>
+        <a href="#home" aria-label="AI 智探 情报" class="brand"><img src="mark.svg" alt="" />AI 智探</a>
         <nav aria-label="主导航">
-          <a href="#home">资讯</a>
-          <a href="#models">模型排行</a>
-          <a href="#trending">GitHub 热榜</a>
-          <a href="#labs">研究院</a>
+          <a href="#home" data-icon="activity">情报</a>
+          <a href="#tracking" data-icon="radar">追踪</a>
+          <a href="#labs" data-icon="institute">研究院</a>
+          <a href="#models" data-icon="bars">排行榜</a>
+          <a href="#me" data-icon="user">我的</a>
         </nav>
         <div class="tools">
           <button id="lens" class="iconbtn" aria-label="搜索" aria-controls="query" aria-expanded="false"></button>
@@ -73,7 +76,7 @@
       <a href="https://fsiaonma.github.io/elpis/" target="_blank" rel="noopener noreferrer">Powered by Elpis</a>
       <a href="business.html">Elpis 3.0.0 · radar.rank ↗</a>
       <a href="https://github.com/fsiaonma/elpis-radar" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <small>北京时间 · 收藏和关注保存在本机</small>
+      <small>北京时间 · 收藏、订阅与阅读记录保存在本机</small>
     </footer>
     <noscript>请启用 JavaScript 查看研究与资讯。</noscript>
   </body>

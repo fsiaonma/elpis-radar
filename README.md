@@ -4,7 +4,7 @@
 
 # AI Radar
 
-**AI news and career insight for programmers. It combines flash updates and regular news in one feed, has an AI editor pick what is worth reading, keeps a standing judgment on where programmer careers are heading in the AI era, and changes that judgment only when the evidence does.**
+**Read AI news, track public announcements and subscribe to ongoing research. Review the evidence behind each revision and compare models, API prices and open source projects.**
 
 [![Workflow](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml/badge.svg)](https://github.com/fsiaonma/elpis-radar/actions/workflows/update-news.yml)
 ![Node.js 22.12 or later](https://img.shields.io/badge/node-%E2%89%A5%2022.12-09ae78)
@@ -41,7 +41,7 @@ npm run verify:business
 
 AI Radar is built on [Elpis](https://github.com/fsiaonma/elpis) for developers, and especially for programmers moving into AI application work.
 
-It checks 60 news sources every half hour. An AI editor judges each item for its use to a programmer moving into AI. The “Worth reading” filter shows the editor’s recommendations, which also inform the daily picks. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
+It checks 60 news sources every half hour. An AI editor judges each item for its use to a programmer moving into AI. The picks tab combines high-scoring stories with news selected for the daily digest. The same news is raw material for research. A long-running topic is owned by a Topic Agent that reads what is new, checks the original text, compares it with the judgments it already holds, and updates them only when the evidence is sufficient. Every change is recorded together with the evidence behind it.
 
 The whole system runs on GitHub alone. Actions runs it on a schedule, the cognition state lives on the `radar-cognition` branch, Pages publishes the static site, and Secrets holds the model key. There is no server and no database.
 
@@ -61,8 +61,9 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 
 ## Features
 
-- **News feed.** The home page combines flash updates and regular news, newest first. Incident updates use the time of the latest change. Refresh checks both channels. Background checks show how many updates are waiting and keep your place until you choose to view them. Filter by type, followed sources or new arrivals since your last visit. Paper listings, per-commit builds and patch releases appear only in search and on source pages.
-- **Today's picks.** Published every day at 08:00 Beijing time in three parts of 5 items each: industry hot list (heat on Zhihu, Baidu, Toutiao, Juejin, V2EX and Hacker News plus outlet count over the last 24 hours, refreshed hourly), GitHub hot list (the day's Trending chart, AI projects first), and models and engineering practice (ranked by the editor). The engineering list looks back 48 hours. Both news lists skip what earlier issues told, and take at most 2 items per source in a part. 30 issues are kept and each can be downloaded as Markdown.
+- **News feed.** The home page combines flash updates and regular news, newest first. Incident updates use the time of the latest change. Refresh checks both channels. Background checks show how many updates are waiting and keep your place until you choose to view them. Filter by type or new arrivals since your last visit. Paper listings, per-commit builds and patch releases remain available in search and on source pages.
+- **Tracking.** Choose a public event or person. The reader groups overlapping alerts, distinguishes incident updates from translations and checks for research revisions. Codex announcements do not indicate individual account balances.
+- **Daily archive.** Published every day at 08:00 Beijing time in three parts of 5 items each: industry hot list (heat on Zhihu, Baidu, Toutiao, Juejin, V2EX and Hacker News plus outlet count over the last 24 hours, refreshed hourly), GitHub hot list (the day's Trending chart, AI projects first), and models and engineering practice (ranked by the editor). The engineering list looks back 48 hours. Both news lists skip what earlier issues told, and take at most 2 items per source in a part. 30 issues are kept and each can be downloaded as Markdown.
 - **Job trends.** The current conclusions of the long-running topic "programmer careers in the AI era", with confidence, supporting and opposing evidence, and the full record of how the judgment changed.
 - **Programmer job trends.** Open roles at 8 overseas and 6 Chinese companies sorted into seven directions, the Indeed Hiring Lab software development index, and per-role advice.
 - **[Model rankings](https://fsiaonma.github.io/elpis-radar/#models).** Compare the [Epoch AI Capabilities Index](https://epoch.ai/eci), Design Arena website preferences, Artificial Analysis coding agent scores, [Arena creative writing](https://arena.ai/leaderboard/chat/text/creative-writing) preferences, and [MirrorCode](https://epoch.ai/benchmarks/mirrorcode) long-running software tasks. The [OpenRouter catalog](https://openrouter.ai/api/v1/models) supplies design and coding scores and standard text API prices in USD per million tokens. The writing board keeps each reasoning setting and its official rank. Other boards show the best matched writing rank. Missing results remain unranked. Each board shows the top 30 with input and output prices alongside. Searches cover the full catalog and return up to 30 results with their original ranks. New models appear as the sources list them.
@@ -83,7 +84,11 @@ An AI news feed tells you what happened today and forgets it tomorrow. AI Radar 
 
 | Page | What it shows |
 |---|---|
-| [Today's picks](https://fsiaonma.github.io/elpis-radar/#daily) | The daily digest and past issues |
+| [Feed](https://fsiaonma.github.io/elpis-radar/#home) | News, picks and [past issues](https://fsiaonma.github.io/elpis-radar/#daily) |
+| [Tracking](https://fsiaonma.github.io/elpis-radar/#tracking) | Public events and people |
+| [Research](https://fsiaonma.github.io/elpis-radar/#labs) | Published topics, evidence and revisions |
+| [Rankings](https://fsiaonma.github.io/elpis-radar/#models) | Models, API prices and open source projects |
+| [My activity](https://fsiaonma.github.io/elpis-radar/#me) | Browser-local subscriptions, alerts, bookmarks and history |
 | [Open source trending](https://fsiaonma.github.io/elpis-radar/#trending) | The hourly GitHub Trending record |
 | [Job trends](https://fsiaonma.github.io/elpis-radar/#career) | The career topic's conclusions and evidence, with hiring data and per-role advice |
 | [Cognition snapshot](https://fsiaonma.github.io/elpis-radar/cognition.json) · [Markdown index](https://fsiaonma.github.io/elpis-radar/news/index.md) | The same results as JSON and Markdown |
@@ -254,7 +259,7 @@ To run your own copy:
 3. Optional: add the repository secret `DASHSCOPE_API_KEY` (Bailian, Beijing region) to enable the editor's verdicts, the job reading and topic research. To use another provider for research, set the secret `RADAR_RESEARCH_API_KEY` and the variables `RADAR_RESEARCH_BASE_URL` and `RADAR_RESEARCH_MODEL`.
 4. Open **Actions → AI Radar** and check the first run. The site address is usually `https://OWNER.github.io/REPO/`.
 
-Without a key the site still collects and publishes the hiring charts and a basic digest ordered by score (the “Worth reading” filter appears when verdicts are available), and shows the cognition that ships in `data/cognition-seed`. A public repository makes the site, the source, the news archive and the cognition state public.
+Without a key the site still collects and publishes the hiring charts and a basic digest ordered by score, and shows the cognition that ships in `data/cognition-seed`. A public repository makes the site, the source, the news archive and the cognition state public.
 
 ## Reliability and Safety
 

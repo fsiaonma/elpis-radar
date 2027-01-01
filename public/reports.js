@@ -357,7 +357,7 @@ const reports = (() => {
     if (!issue)
       return editions.length
         ? blank('这期精选未收录', '这里可以回看最近 30 期精选。', '#daily', '阅读最新一期')
-        : blank('今日精选', '暂时没有已发布的精选。', '#home', '查看更多资讯');
+        : blank('精选归档', '暂时没有已发布的精选。', '#home', '查看更多资讯');
     const { date: day, stories } = issue;
     const releases = (Array.isArray(issue.releases) ? issue.releases : []).filter(
       (r) => r && typeof r.title === 'string' && urlOK(r.url),
@@ -381,7 +381,7 @@ const reports = (() => {
     const grid = groups.length === 3 && groups[1].items.length === groups[2].items.length
       ? ` style="--rd-rows:${groups[1].items.length + 1}"` : '';
     return `<div class="sectiontitle report-title rd-title">
-        <h1>${icon('sparkle', 23)}今日精选 <small>${stories.length} 条</small></h1>
+        <h1>${icon('sparkle', 23)}精选归档 <small>${stories.length} 条</small></h1>
         <div class="report-actions">
           ${picker('edition', '选择精选日期', fullList, issue === editions[0] ? '' : day)}
           ${typeof share === 'object' ? share.actions(day) : ''}
@@ -403,22 +403,6 @@ const reports = (() => {
   function destination(i) {
     return i.page ? `href="read/${i.id}.html"` : `href="${esc(i.url)}" ${external}`;
   }
-  function badge(i) {
-    if (typeof logo !== 'function') return '';
-    // Show the subject on the scanner when known, keep attribution in the article.
-    const subjects = [[/gemini|谷歌/i,'google-ai'],[/claude|anthropic/i,'claude'],[/openai|gpt|codex/i,'openai'],[/deepseek/i,'deepseek'],[/github/i,'github'],[/nvidia/i,'nvidia'],[/kimi|月之暗面/i,'kimi']];
-    const id = subjects.find(([pattern]) => pattern.test(i.title))?.[1];
-    return logo(id || i.sourceId, i.sourceName);
-  }
-  function scanner(items) {
-    const spots = [[51,19],[24,39],[31,73],[71,72],[79,38]];
-    return `<div class="rd-scope"><div class="rd-wheel">
-        <canvas width="1220" height="1220" aria-hidden="true" data-sonar></canvas><div class="rd-beam"></div>
-        <button class="rd-core" data-scan aria-label="雷达扫描" aria-pressed="true"><img src="mark.svg" alt=""></button>
-        ${items.slice(0,spots.length).map((i,n) => `<a class="rd-pin" ${destination(i)} aria-label="${esc(i.title)}"
-           style="left:${spots[n][0]}%;top:${spots[n][1]}%">${badge(i)}<span>${rankText(n+1)}</span></a>`).join('')}
-      </div></div>`;
-  }
   function section({label,items}, index) {
     const main = index === 0, repo = label === 'GitHub 热榜';
     const mark = repo ? github : icon(main ? 'activity' : 'code',20);
@@ -427,7 +411,6 @@ const reports = (() => {
         <h2>${mark}${esc(label)}<small>${items.length} 条</small></h2>
         ${items.map((item,n) => pick(item,n,main,repo)).join('')}
       </div>
-      ${main ? scanner(items) : ''}
     </section>`;
   }
 

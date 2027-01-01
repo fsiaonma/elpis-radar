@@ -69,7 +69,8 @@ const flash = (() => {
       '<div>' + (translated && !showOriginal ? '机器翻译　' : '') +
       (i.observed ? '价格观测' : '原文发布') + ' ' + published +
       (i.updatedAt ? '　状态更新 ' + stamp(i.updatedAt) : '') +
-      '　首次发现 ' + stamp(i.firstSeenAt) + '（北京时间）</div></div>' +
+      '　首次发现 ' + stamp(i.firstSeenAt) + '（北京时间）</div>' +
+      (open ? watch.relatedLinks(i) : '') + '</div>' +
       '<div class="stream-meta"><span class="fl-author">' + author + '</span>' +
       '<span class="fl-status' + (alert ? ' alert' : '') + '">' + esc(i.status) + '</span>' +
       '<div class="stream-links">' + toggle + link(i.url, i.id.startsWith('x-') ? '原帖' : '来源') + '</div></div>';
@@ -86,9 +87,9 @@ const flash = (() => {
   function status() {
     if (failed) return '快讯读取失败';
     if (!snapshot) return '快讯加载中';
-    if (Date.now() - Date.parse(snapshot.checkedAt) > 15 * 60000) return '快讯更新延迟';
     const broken = snapshot.sources.filter(s => !s.ok).length;
-    return broken ? broken + ' 个快讯源异常' : '';
+    return [Date.now() - Date.parse(snapshot.checkedAt) > 15 * 60000 ? '快讯更新延迟' : '',
+      broken ? broken + ' 个快讯源异常' : ''].filter(Boolean).join(' · ');
   }
   function about() {
     return '<details class="fl-info"><summary>快讯来源与状态</summary><p>' +
@@ -97,6 +98,11 @@ const flash = (() => {
       (snapshot?.sources || []).map(s => link(s.url, s.name + (s.ok ? '' : ' · 未响应'))).join('') + '</div></details>';
   }
   return { kinds, refresh, row, peoplePicker, about, status, tibo,
+    get checkedAt() { return snapshot?.checkedAt; },
+    get accounts() {
+      return Object.keys(snapshot?.people || {}).filter(handle => /^[a-zA-Z0-9_]+$/.test(handle))
+        .map(handle => ({ handle, name: displayName(handle) || '@' + handle }));
+    },
     get items() { return snapshot?.items || []; },
     get failed() { return failed; },
   };

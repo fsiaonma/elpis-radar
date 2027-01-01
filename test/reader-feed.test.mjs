@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
-const scripts = await Promise.all(['reports', 'freshness', 'flash', 'app'].map(name =>
+const scripts = await Promise.all(['reports', 'freshness', 'flash', 'cognition-view', 'tracking', 'app'].map(name =>
   readFile(new URL('../public/' + name + '.js', import.meta.url), 'utf8')));
 const at = minute => new Date(Date.UTC(2026, 11, 16, 0, minute)).toISOString();
 const story = (id, minute, props = {}) => {
@@ -24,7 +24,7 @@ const alerts = (items, minute = 10) => ({
   items, version: 1, checkedAt: at(minute), sources: [{ url: 'https://example.org', ok: true }], people: {},
 });
 
-function reader(initial, local = false) {
+function reader(initial, local = false, storage = new Map()) {
   // Run the shipped scripts with a small DOM surface and explicitly controlled responses.
   const noop = () => {};
   const element = () => ({
@@ -42,14 +42,18 @@ function reader(initial, local = false) {
     addEventListener: noop, querySelectorAll: () => [] };
   const window = { RADAR: initial, addEventListener: noop, scrollTo: (_, y) => { window.scrollY = y; } };
   const replies = { 'latest.json': initial };
+  let now = Date.parse(at(20));
   const api = runInNewContext(scripts.join('\n') + `
-    ({ timeline, additions, showLatest, displayed: () => displayed, async refresh(manual) {
+    ({ timeline, additions, showLatest, watch, cognition,
+      picks() { view = 'worth'; screen(); },
+      displayed: () => displayed, async refresh(manual) {
       lastFlash = lastCheck = 1;
       await checkUpdates(manual);
     } })`, {
     window, document, URL, AbortSignal, setInterval: noop, setTimeout: noop, clearTimeout: noop,
     location: { protocol: local ? 'http:' : 'https:', hostname: local ? 'localhost' : 'example.org', pathname: '/', hash: '' },
-    Date: class extends Date { static now() { return Date.parse(at(20)); } },
+    Date: class extends Date { static now() { return now; } },
+    localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
     radar: { paint: noop },
     fetch: async (url, options) => {
       if (url === 'api/refresh') {
@@ -61,7 +65,8 @@ function reader(initial, local = false) {
     },
   });
   document.hidden = false;
-  return { ...api, window, get, replies };
+  return { ...api, window, get, replies, setTime(minute) { now = Date.parse(at(minute)); },
+    inbox: () => JSON.parse(storage.get('radar:watch')).alerts };
 }
 
 test('home interleaves publication times and incident updates, independent of type and verdict', async () => {
@@ -146,4 +151,82 @@ test('a local collection cooldown still lets the reader pick up both available s
   await r.refresh(true);
   assert.equal(r.displayed().map(row => row.item.id).join(','), 'b,status,a');
   assert.equal(r.get('toast').textContent, '有 2 条更新');
+});
+
+test('the feed labels the daily selection and ranked picks in place with no follow or radar panel', () => {
+  const a = story('a', 8);
+  const r = reader({ ...news([a, story('b', 5, { worth: 2 }), story('c', 12)]),
+    daily: [{ stories: [{ ...a, page: true }] }] });
+  const home = r.get('root').innerHTML;
+  assert.equal((home.match(/data-view=/g) || []).length, 2);
+  assert.match(home, /实时.*精选.*资讯 c.*精选.*资讯 a.*read\/a\.html.*精选.*资讯 b/s);
+  assert.doesNotMatch(home, /关注|今日精选|data-sonar/);
+  r.picks();
+  assert.equal(r.displayed().map(e => e.key).join(','), 'a,b');
+  assert.match(r.get('root').innerHTML, /按期回看/);
+  assert.match(r.watch.tracking('quota'), /data-sonar.*rd-pin.*历史动态/s);
+});
+
+test('local reminders respect subscription time, survive reloads, and ignore translations or repeated snapshots', async () => {
+  const store = new Map();
+  const old = post('incident', 1);
+  const r = reader(news([]), false, store);
+  r.watch.action({ watch: 'status' });
+  r.replies['flash.json'] = alerts([old]);
+  await r.refresh(true);
+  assert.equal(r.inbox().length, 0);
+  r.setTime(30);
+  const next = { ...old, updatedAt: at(23) };
+  r.replies['flash.json'] = alerts([next], 24);
+  await r.refresh(true);
+  assert.equal(r.inbox().length, 1);
+  r.watch.action({ markAlerts: '' });
+  const again = reader(news([]), false, store);
+  again.setTime(35);
+  again.replies['flash.json'] = alerts([{ ...next, zh: { title: '新翻译' } }], 31);
+  await again.refresh(true);
+  assert.equal(again.inbox().length, 1);
+  assert.equal(again.inbox()[0].read, true);
+  again.watch.action({ watch: 'status' });
+  again.setTime(40);
+  again.replies['flash.json'] = alerts([{ ...old, updatedAt: at(39) }], 40);
+  await again.refresh(true);
+  assert.equal(again.inbox().length, 1);
+});
+
+test('a public quota post matching a person and a category is one alert, even with partial source failures', async () => {
+  const r = reader(news([]));
+  r.watch.action({ watch: 'quota' });
+  r.watch.action({ watch: 'person-example' });
+  r.setTime(45);
+  const reset = { type: '额度重置', title: 'Codex 额度重置', source: '@example' };
+  r.replies['flash.json'] = {
+    ...alerts([post('x-1', 24, reset), post('x-2', 27, { type: '额度重置' })], 28),
+    people: { example: 'Example' }, sources: [{ name: 'X', url: 'https://example.org', ok: false }],
+  };
+  await r.refresh(true);
+  assert.equal(r.inbox().length, 1);
+  assert.equal(r.inbox()[0].title, reset.title);
+  assert.match(r.watch.tracking('quota'), /个人额度.*快讯更新延迟.*1 个快讯源异常.*X · 未响应/s);
+  assert.match(r.watch.relatedLinks(reset), /#tracking\/quota.*#tracking\/person-example/s);
+});
+
+test('research directory uses public topics and a whole revision run produces a single subscription update', () => {
+  const r = reader(news([]));
+  const topic = { id: 'second-topic', title: '课题二', evidence: {}, judgments: [], facts: [], hypotheses: [],
+    conflicts: [], questions: [], blindSpots: [], evolution: [] };
+  const snapshot = { schema: 1, generatedAt: at(10), topics: [topic], briefs: [] };
+  assert.ok(r.cognition.update(snapshot));
+  assert.match(r.watch.directory(), /#topic\/second-topic.*career-team.svg.*课题二/s);
+  r.watch.action({ watch: 'topic-second-topic' });
+  r.watch.observe();
+  assert.equal(r.inbox().length, 0);
+  r.setTime(30);
+  const change = { at: at(25), runId: 'round-one' };
+  assert.ok(r.cognition.update({ ...snapshot, generatedAt: at(26), topics: [
+    { ...topic, evolution: [{ ...change, id: 'V1' }, { ...change, id: 'V2' }] },
+  ] }));
+  r.watch.observe();
+  assert.equal(r.inbox().length, 1);
+  assert.equal(r.inbox()[0].url, '#topic/second-topic');
 });

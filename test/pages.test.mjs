@@ -188,6 +188,8 @@ test('all feeds failed or empty records leave previous deployment unchanged', as
     'share.js',
     'snapshot.js',
     'style.css',
+    'tracking.css',
+    'tracking.js',
   ]);
   const js = await readFile(join(opts.out, 'snapshot.js'), 'utf8');
   assert.ok(!js.includes('<script>'));

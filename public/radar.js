@@ -103,13 +103,15 @@ const radar = (() => {
     c.restore();
   }
 
+  let running;
   function paint(root) {
     const canvas = root.querySelector('[data-sonar]');
     if (!canvas) return;
     if (canvas.getContext('2d')) sonarArt(canvas);
     const scan = root.querySelector('[data-scan]');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) scan.setAttribute('aria-pressed', 'false');
-    scan.onclick = () => scan.setAttribute('aria-pressed', String(scan.getAttribute('aria-pressed') !== 'true'));
+    running ??= !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scan.setAttribute('aria-pressed', String(running));
+    scan.onclick = () => scan.setAttribute('aria-pressed', String(running = !running));
   }
   return { paint };
 })();
