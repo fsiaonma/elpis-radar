@@ -15,8 +15,8 @@
     <link rel="stylesheet" href="cognition.css?v=7" />
     <link rel="stylesheet" href="share.css?v=4" />
     <link rel="stylesheet" href="models.css?v=6" />
-    <link rel="stylesheet" href="flash.css?v=11" />
-    <link rel="stylesheet" href="radar.css?v=9" />
+    <link rel="stylesheet" href="flash.css?v=12" />
+    <link rel="stylesheet" href="radar.css?v=10" />
     <link rel="stylesheet" href="tracking.css?v=5" />
     <script defer src="snapshot.js"></script>
     <script defer src="cognition.js"></script>
@@ -28,8 +28,8 @@
     <script defer src="pricing.js?v=1"></script>
     <script defer src="freshness.js?v=2"></script>
     <script defer src="flash.js?v=6"></script>
-    <script defer src="tracking.js?v=4"></script>
-    <script defer src="app.js?v=30"></script>
+    <script defer src="tracking.js?v=5"></script>
+    <script defer src="app.js?v=31"></script>
   </head>
   <body>
     <header>
@@ -58,8 +58,7 @@
               aria-label="搜索资讯、产品"
             /></label>
           <div class="tool-choice">
-            <button id="type-filter" class="iconbtn" data-filters hidden aria-label="筛选资讯"
-              title="筛选资讯" aria-controls="stream-filters" aria-expanded="false"></button>
+            <button id="feed-choice" class="iconbtn" hidden></button>
             <button id="clear-kind" data-clear="kind" aria-label="清除筛选" hidden></button>
           </div>
           <a id="sources-link" href="#sources" class="iconbtn" title="信息源" aria-label="信息源"></a>
@@ -76,6 +75,7 @@
           ></a>
         </div>
       </div>
+      <div id="stream-filters" class="wrap stream-filters" role="group" aria-label="情报分类" hidden></div>
     </header>
     <main id="root" class="wrap"></main>
     <dialog id="reader" aria-labelledby="article-title"></dialog>

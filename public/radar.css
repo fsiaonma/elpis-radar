@@ -107,7 +107,7 @@ header .tool-choice:has(.chosen) {
   color: var(--accent);
   background: var(--wash);
 }
-header .tools:has(#lens.long-choice):has(#type-filter.long-choice) .tool-choice {
+header .tools:has(#lens.long-choice):has(#feed-choice.long-choice) .tool-choice {
   flex: 1 1 0;
 }
 header .tool-choice .iconbtn.chosen {

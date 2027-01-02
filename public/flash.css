@@ -10,14 +10,13 @@
 }
 .stream-links > :hover, .fl-info a:hover, .fl-info summary:hover { color: var(--accent); }
 .stream-filters {
-  display: grid;
-  gap: 8px;
-  padding: 14px 0;
+  padding: 10px 0 14px;
   border-bottom: 1px solid var(--border);
   font-size: 15px;
   color: var(--body);
 }
-.stream-filters [role=group], .fl-info div { display: flex; gap: 4px 8px; flex-wrap: wrap; }
+.stream-filters[hidden] { display: none; }
+.stream-filters, .fl-info div { display: flex; gap: 4px 8px; flex-wrap: wrap; }
 .stream-filters button { padding: 6px 12px; border-radius: 8px; }
 .stream-filters button:hover { background: var(--soft); }
 .stream-filters [aria-pressed=true] {
@@ -37,7 +36,7 @@
 .stream-row {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr);
-  scroll-margin-top: 88px;
+  scroll-margin-top: 152px;
   align-items: start;
   position: relative;
 }
@@ -134,7 +133,7 @@
 .fl-author span, .fl-text div, .fl-info { color: var(--muted); font-size: 14px; }
 .fl-text p { white-space: pre-line; }
 .fl-text div { margin-top: 10px; }
-.fl-people { gap: 8px; flex-wrap: wrap; }
+.fl-people { padding-top: 12px; gap: 8px; flex-wrap: wrap; }
 .fl-people .report-picker { width: min(290px, 100%); }
 .fl-info { padding: 12px 0; }
 .fl-info summary { cursor: pointer; width: fit-content; }
@@ -151,8 +150,9 @@
   .stream-meta .source, .fl-author { font-size: 16px; }
   .stream-links { gap: 10px; }
   .stream-links a, .stream-links .bookmark { min-width: 40px; min-height: 40px; }
-  .stream-filters button { min-height: 40px; font-size: 16px; }
-  .stream-filters [role=group] button { padding-inline: 9px; }
+  .stream-row { scroll-margin-top: 120px; }
+  .stream-filters { padding-block: 4px; }
+  .stream-filters button { min-height: 40px; padding-inline: 8px; font-size: 16px; }
   .fl-type, .fl-author span, .fl-text div { font-size: 15px; }
 }
 @media (max-width: 540px) {
@@ -176,5 +176,6 @@
   .stream-meta { gap: 0 9px; font-size: 14px; }
   .stream-links { gap: 6px; }
   .stream-meta .stream-pick, .fl-author span { display: none; }
-  .stream-filters [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stream-filters { flex-wrap: nowrap; gap: 0; }
+  .stream-filters button { flex: 1; padding-inline: 0; font-size: clamp(14px, 4vw, 16px); }
 }

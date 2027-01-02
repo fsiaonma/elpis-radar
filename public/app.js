@@ -255,7 +255,7 @@ let route = 'home',
   cat = '全部',
   kind = '',
   person = '',
-  filterOpen = false,
+  peopleOpen = false,
   displayed = [],
   pending = [],
   sort = '推荐',
@@ -467,11 +467,21 @@ function streamList() {
     (!query || related(entry.item, query)) && (filter !== 'new' || isFresh(entry)));
 }
 function streamFilters() {
-  const option = value => '<button data-kind="' + esc(value) + '" aria-pressed="' + (value === kind) + '">' +
-    esc(value || '全部') + '</button>';
-  return '<div class="stream-filters" id="stream-filters"' + (filterOpen ? '' : ' hidden') + '>' +
-    '<div role="group" aria-label="筛选类型">' + streamTypes.map(option).join('') + '</div>' +
-    (kind === '人物' ? flash.peoplePicker(person) : '') + '</div>';
+  const bar = $('stream-filters');
+  bar.hidden = !isStream();
+  if (!bar.hidden) {
+    bar.innerHTML = streamTypes.map(value =>
+      '<button data-kind="' + esc(value) + '" aria-pressed="' + (value === kind) + '">' +
+      esc(value || '全部') + '</button>').join('');
+  }
+  const selection = isStream() ? person || (filter === 'new' ? '新增' : '') : '';
+  headerChoice($('feed-choice'), $('clear-kind'), selection, 'user', person ? '切换人物' : '清除筛选');
+  $('feed-choice').hidden = !selection;
+}
+function focusCategory() {
+  const active = isStream() ? $('stream-filters').querySelector('[aria-pressed=true]') :
+    root.querySelector('[data-kind].active');
+  active?.focus({ preventScroll: true });
 }
 function streamStory(i) {
   const summary = hasSummary(i) && listed(i);
@@ -523,7 +533,8 @@ function stream(keep) {
     lastDay = d;
     return heading + streamRow(entry, index);
   });
-  return '<section class="stream" aria-label="情报流">' + streamFilters() +
+  return '<section class="stream" aria-label="情报流">' +
+    (kind === '人物' && peopleOpen ? flash.peoplePicker(person) : '') +
     (rows.length ? rows.join('') : streamEmpty()) +
     (limit < displayed.length ? '<button class="more" id="more">加载更多' + icon('down', 16) + '</button>' : '') +
     '</section>';
@@ -729,10 +740,7 @@ function screen(keepStream = false) {
   search.placeholder = prompt + '…';
   search.setAttribute('aria-label', prompt);
   searchButton();
-  const selection = [filter === 'new' ? '新增' : '', person || kind].filter(Boolean).join(' · ');
-  headerChoice($('type-filter'), $('clear-kind'), isStream() ? selection : '', 'filter', '筛选资讯');
-  $('type-filter').hidden = !isStream();
-  $('type-filter').setAttribute('aria-expanded', String(filterOpen));
+  streamFilters();
   const calculator = route === 'models' && detailId === 'cost';
   const opened = [...root.querySelectorAll('details[open][data-pick]')].map(el => el.dataset.pick);
   const sourceInfo = root.querySelector('.fl-info[open]');
@@ -867,7 +875,7 @@ function markRead(key, article) {
 }
 function reset() {
   person = '';
-  filterOpen = false;
+  peopleOpen = false;
   cat = '全部';
   kind = '';
   sort = '推荐';
@@ -1040,26 +1048,30 @@ document.addEventListener('click', (e) => {
     showLatest();
     return;
   }
-  if ('filters' in d) {
+  if (target.id === 'feed-choice') {
+    if (!person) return jump('#home');
     showSearch(false);
-    filterOpen = !filterOpen;
+    peopleOpen = !peopleOpen;
     screen(true);
     window.scrollTo(0, 0);
-    $('type-filter').focus({ preventScroll: true });
+    (peopleOpen && $('flash-account') || target).focus({ preventScroll: true });
     return;
   }
   if ('flTibo' in d || 'kind' in d) {
-    if ('flTibo' in d) person = person === flash.tibo ? '' : flash.tibo;
-    if ('kind' in d) {
+    if (isStream()) showSearch(false);
+    if ('flTibo' in d) {
+      person = person === flash.tibo ? '' : flash.tibo;
+      peopleOpen = false;
+    } else {
+      if (!d.kind && filter === 'new') return jump('#home');
+      peopleOpen = isStream() && d.kind === '人物' && !peopleOpen;
       kind = d.kind;
-      person = '';
+      if (kind !== '人物') person = '';
     }
-    filterOpen = isStream() && d.kind === '人物';
     limit = PAGE;
     screen();
-    const focus = isStream() && !filterOpen ? $('type-filter') :
-      root.querySelector('[data-kind][aria-pressed=true], [data-kind].active');
-    focus?.focus({ preventScroll: true });
+    if (isStream()) window.scrollTo(0, 0);
+    focusCategory();
     return;
   }
   if (d.source) return jump('#source/' + encodeURIComponent(d.source));
@@ -1068,17 +1080,18 @@ document.addEventListener('click', (e) => {
     return;
   }
   if ('clear' in d) {
-    if (d.clear === 'query' || (d.clear === 'kind' && !kind && filter === 'new')) {
-      if (d.clear === 'query') search.value = '';
+    if (d.clear === 'query') {
+      search.value = '';
       search.dispatchEvent(new Event('input'));
       $('lens').focus({ preventScroll: true });
     } else if (d.clear === 'kind') {
+      if (!person && filter === 'new') return jump('#home');
       kind = person = '';
-      filterOpen = false;
+      peopleOpen = false;
       limit = PAGE;
       screen();
       window.scrollTo(0, 0);
-      $('type-filter').focus({ preventScroll: true });
+      focusCategory();
     } else jump('#' + route);
     return;
   }
@@ -1125,10 +1138,11 @@ root.addEventListener('change', (e) => {
   }
   if (e.target.id === 'flash-account') {
     person = e.target.value;
-    filterOpen = false;
+    peopleOpen = false;
     limit = PAGE;
     screen();
-    $('type-filter').focus({ preventScroll: true });
+    if (person) $('feed-choice').focus({ preventScroll: true });
+    else focusCategory();
     return;
   }
   if (e.target.id === 'filter') {
@@ -1158,7 +1172,7 @@ search.addEventListener('input', () => {
     return;
   }
   if (isStream()) {
-    filterOpen = false;
+    peopleOpen = false;
     filter = '';
     limit = PAGE;
   } else reset();
@@ -1188,8 +1202,10 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     showSearch(false);
     $('lens').focus({ preventScroll: true });
-  } else if (e.key === 'Escape' && filterOpen) {
-    $('type-filter').click();
+  } else if (e.key === 'Escape' && peopleOpen) {
+    peopleOpen = false;
+    screen(true);
+    focusCategory();
   }
 });
 async function request(url, opt) {

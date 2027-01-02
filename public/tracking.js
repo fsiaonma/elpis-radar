@@ -68,6 +68,7 @@ function createTracking() {
     document.querySelectorAll('header nav a[href="#tracking"]').forEach(a => {
       const n = unread();
       a.classList.toggle('has-alert', n > 0);
+      a.title = n ? '有 ' + n + ' 条未读追踪动态' : '';
       a.setAttribute('aria-label', a.textContent + (n ? '，' + n + ' 条未读提醒' : ''));
     });
   }

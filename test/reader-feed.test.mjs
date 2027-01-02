@@ -161,14 +161,15 @@ test('the feed labels the daily selection and ranked picks in place with no foll
   const r = reader({ ...news([a, story('b', 5, { worth: 2 }), story('c', 12)]),
     daily: [{ stories: [{ ...a, page: true }] }] });
   const home = r.get('root').innerHTML;
-  assert.equal(r.get('type-filter').hidden, false);
-  assert.match(home, /id="stream-filters" hidden/);
-  assert.match(home, /data-kind="" aria-pressed="true">全部<\/button>/);
+  const bar = r.get('stream-filters');
+  assert.equal(bar.hidden, false);
+  assert.doesNotMatch(home, /stream-filters|data-kind/);
+  assert.match(bar.innerHTML, /data-kind="" aria-pressed="true">全部<\/button>/);
   assert.match(home, /资讯 c.*精选.*资讯 a.*read\/a\.html.*精选.*资讯 b/s);
   assert.doesNotMatch(home, /关注|今日精选|data-sonar/);
   r.select('精选');
   assert.equal(r.displayed().map(e => e.key).join(','), 'a,b');
-  assert.match(r.get('root').innerHTML, /data-kind="精选" aria-pressed="true"/);
+  assert.match(bar.innerHTML, /data-kind="精选" aria-pressed="true"/);
   assert.doesNotMatch(r.get('root').innerHTML, /精选归档|按期回看|上次访问后新增/);
   const discover = r.watch.tracking('discover');
   assert.match(discover, /最近动态.*data-sonar.*rd-pin/s);
@@ -185,23 +186,25 @@ test('typing or clearing a header search preserves the selected feed type', () =
   query.oninput();
   assert.equal(r.displayed().map(e => e.key).join(','), 'a');
   assert.equal(r.get('lens').textContent, '模型');
-  assert.equal(r.get('type-filter').textContent, '精选');
+  assert.match(r.get('stream-filters').innerHTML, /data-kind="精选" aria-pressed="true"/);
   assert.equal(r.get('clear-query').hidden, false);
-  assert.equal(r.get('clear-kind').hidden, false);
+  assert.equal(r.get('feed-choice').hidden, true);
   assert.doesNotMatch(r.get('root').innerHTML, /stream-clear|data-clear="(query|kind)"/);
   query.value = '';
   query.oninput();
   assert.equal(r.displayed().map(e => e.key).join(','), 'a,c');
   assert.equal(r.get('clear-query').hidden, true);
-  assert.equal(r.get('clear-kind').hidden, false);
+  assert.equal(r.get('feed-choice').hidden, true);
 });
 
-test('a selected account replaces the header filter and adds no row above stories', async () => {
+test('only a selected account needs a header control, with no extra row above stories', async () => {
   const r = reader(news([]));
   r.replies['flash.json'] = alerts([post('a', 4, { source: '@example' }), post('b', 5)]);
   await r.refresh(true);
   r.select('人物', '@example');
-  assert.equal(r.get('type-filter').textContent, '@example');
+  assert.equal(r.get('feed-choice').hidden, false);
+  assert.equal(r.get('feed-choice').textContent, '@example');
+  assert.match(r.get('stream-filters').innerHTML, /data-kind="人物" aria-pressed="true"/);
   assert.equal(r.get('clear-kind').hidden, false);
   assert.doesNotMatch(r.get('root').innerHTML, /stream-clear|data-clear="kind"/);
   assert.equal(r.displayed().map(e => e.item.id).join(','), 'a');
@@ -239,7 +242,7 @@ test('feed filters stay compact and match source categories as well as story typ
     post('person', 10, { source: '@example', type: '额度重置' }), post('incident', 11),
   ]);
   await r.refresh(true);
-  const menu = () => [...r.get('root').innerHTML.matchAll(/data-kind="([^"]*)"/g)].map(m => m[1]);
+  const menu = () => [...r.get('stream-filters').innerHTML.matchAll(/data-kind="([^"]*)"/g)].map(m => m[1]);
   const expected = ['', '精选', '快讯', '人物', '模型', '工具', '开源', '行业'];
   assert.deepEqual(menu(), expected);
   for (const [type, ids] of Object.entries({
@@ -259,6 +262,7 @@ test('visiting tracking with saved subscriptions always opens the single radar o
   reader(news([]), false, storage).watch.action({ watch: 'price' });
   for (const hash of ['#tracking', '#tracking/discover', '#tracking/mine']) {
     const r = reader(news([]), false, storage, hash);
+    assert.equal(r.get('stream-filters').hidden, true);
     const overview = r.get('root').innerHTML;
     assert.match(overview, /最近动态.*查看追踪动态.*data-sonar.*公共追踪.*data-watch="price" aria-pressed="true"/s);
     assert.doesNotMatch(overview, /id="events"|管理追踪|添加追踪|wt-chips|wt-tabs/);
@@ -373,7 +377,7 @@ test('desktop and mobile share four destinations without a global collection ban
   const nav = html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
   assert.deepEqual([...nav.matchAll(/<a href="(#[a-z]+)"/g)].map(match => match[1]),
     ['#home', '#tracking', '#labs', '#models']);
-  assert.doesNotMatch(html, /href="#me"|id="freshness"/);
+  assert.doesNotMatch(html, /href="#me"|id="freshness"|data-filters|id="type-filter"/);
   assert.match(html, /<header>.*id="incoming" aria-live="polite" hidden.*<\/header>/s);
-  assert.match(html, /<header>.*id="lens".*data-clear="query".*id="query".*data-filters.*aria-controls="stream-filters".*data-clear="kind".*<\/header>/s);
+  assert.match(html, /<header>.*id="lens".*data-clear="query".*id="query".*data-clear="kind".*id="stream-filters".*role="group".*<\/header>/s);
 });
