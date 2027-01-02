@@ -19,13 +19,13 @@
   "date": "2027-01-02",
   "modules": {
    "edit": {
-    "input": 11556,
-    "output": 4983,
+    "input": 15824,
+    "output": 6610,
     "reserved": 0
    },
    "article": {
-    "input": 50680,
-    "output": 22251,
+    "input": 51879,
+    "output": 22486,
     "reserved": 0
    },
    "daily": {
@@ -41,6 +41,11 @@
    "brief": {
     "input": 1350,
     "output": 605,
+    "reserved": 0
+   },
+   "trending": {
+    "input": 759,
+    "output": 134,
     "reserved": 0
    }
   }
@@ -151,7 +156,11 @@
    "unslothai/unsloth": "Unsloth 提供本地运行与微调 LLM 和扩散模型的工具链，支持 GGUF、MLX 等多种格式及 Qwen4、DeepSeek-V4.1 等模型",
    "huggingface/speech-to-speech": "Hugging Face speech-to-speech 仓库提供开源语音转语音模型，用于构建语音交互智能体",
    "NVIDIA/SkillEvaluator": "NVIDIA SkillEvaluator 是评估 AI 智能体技能与插件的多层框架，含质量门控、安全扫描、语义重叠检测等功能",
-   "DavidHDev/react-bits": "react-bits 是面向人类开发者与 AI 代理的开源 React/Next.js 动画交互组件库"
+   "DavidHDev/react-bits": "react-bits 是面向人类开发者与 AI 代理的开源 React/Next.js 动画交互组件库",
+   "anefzaoui/misterdownloadmanager": "Rust 编写的跨平台开源下载管理器，帮系统程序员和工具开发者快速获得轻量、安全的下载功能",
+   "storytold/craft-anything": "Craft Anything 帮程序员逆向分析任意软件架构，辅助理解、复现或扩展已有系统",
+   "stanfordnlp/dspy": "DSPy 框架帮 AI 工程师用代码而非提示词编排语言模型，提升可复现性和可维护性",
+   "monicahq/monica": "Monica 为构建个人 AI 代理的开发者提供带记忆能力的轻量级 CRM 后端"
   }
  }
 }
