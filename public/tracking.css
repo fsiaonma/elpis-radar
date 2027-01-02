@@ -161,7 +161,7 @@ main:has(.stream) { padding-top: 0; }
 .wt-project { display: flex; flex-direction: column; }
 .wt-project:only-child { grid-column: 1 / -1; padding: clamp(22px, 4vw, 42px); }
 .wt-project > a { flex: 1; }
-.wt-project img { filter: saturate(.55); float: right; width: min(33%, 156px); height: auto; margin: 8px 0 10px 14px; }
+.wt-project img { filter: saturate(.78); float: right; width: min(33%, 156px); height: auto; margin: 8px 0 10px 14px; }
 .wt-project:only-child img { width: min(30%, 240px); margin-right: 3%; }
 .wt-project h2 { margin: 13px 0 8px; font-size: clamp(20px, 2.3vw, 27px); }
 .wt-project .wt-kicker { letter-spacing: normal; font-family: var(--font); font-size: 13px; }
