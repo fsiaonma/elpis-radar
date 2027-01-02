@@ -188,6 +188,7 @@ test('all feeds failed or empty records leave previous deployment unchanged', as
     'share.js',
     'snapshot.js',
     'style.css',
+    'theme.css',
     'tracking.css',
     'tracking.js',
   ]);

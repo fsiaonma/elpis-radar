@@ -43,7 +43,7 @@
   border-radius: 50%;
 }
 .mb-stamp.stale:before {
-  background: #cb923f;
+  background: var(--warning);
 }
 .mb-tabs {
   display: grid;
@@ -229,8 +229,8 @@
   color: var(--accent);
 }
 .mb-rank[data-rank='1'] {
-  background: var(--rd-pulse);
-  color: #083824;
+  background: var(--accent);
+  color: var(--bg);
 }
 .mb-name {
   overflow-wrap: anywhere;
@@ -341,7 +341,7 @@
     padding: 10px 0;
   }
   .mb-tabs a[aria-current] {
-    background: var(--wash);
+    background: var(--selected);
     border-radius: 9px;
   }
   .mb-tabs a[aria-current]:after {

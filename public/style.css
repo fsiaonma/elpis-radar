@@ -1,41 +1,14 @@
+@import url('theme.css?v=1');
+
 :root {
-  color-scheme: light;
-  --paper: #f5faf7;
-  --bg: #fff;
-  --ink: #0a291f;
-  --body: #355347;
-  --muted: #577366;
-  --border: #d7e6de;
-  --soft: #edf6f0;
-  --accent: #007d55;
-  --green: #038e61;
-  --wash: #dbf6e9;
-  --bar: var(--paper);
-  --shadow: 0 2px 4px rgba(25, 37, 55, 0.018);
   --font:
     Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --rd-pulse: #5ef1b4;
   --rd-mono: 'SFMono-Regular',Menlo,Consolas,monospace;
-}
-:root.dark {
-  color-scheme: dark;
-  --paper: #060f0d;
-  --bg: #0a1815;
-  --ink: #f2fcf7;
-  --body: #c3dbd1;
-  --muted: #97b2a8;
-  --border: #a8ebca25;
-  --soft: #10221c;
-  --accent: var(--rd-pulse);
-  --green: #27d496;
-  --wash: #103426;
-  --bar: var(--paper);
-  --shadow: none;
 }
 #freshness {
   margin-top: 14px;
   padding: 9px 14px;
-  border-left: 3px solid #d97706;
+  border-left: 3px solid var(--warning);
   background: var(--bg);
   color: var(--ink);
 }
@@ -93,8 +66,8 @@ button:disabled {
   outline-offset: 3px;
 }
 ::selection {
-  background: #a3f1d6;
-  color: #112620;
+  background: var(--selected);
+  color: var(--ink);
 }
 .wrap {
   max-width: 1232px;
@@ -278,7 +251,7 @@ h1 svg {
   width: 7px;
   display: inline-block;
   content: '';
-  background: #16b47f;
+  background: var(--accent);
   border-radius: 50%;
   box-shadow: 0 0 0 4px var(--wash);
 }
@@ -483,7 +456,7 @@ h3 {
 .letter {
   display: grid;
   place-items: center;
-  background: hsl(var(--tone), 42%, 40%);
+  background: hsl(var(--tone), 18%, 37%);
   color: white;
   border-radius: 5px;
   font-weight: 700;
@@ -579,7 +552,7 @@ h3 {
 }
 .tabs button.active {
   color: var(--accent);
-  background: var(--wash);
+  background: var(--selected);
   font-weight: 650;
 }
 .select {
@@ -827,7 +800,7 @@ aside {
   margin: 0 9px 1px 3px;
 }
 .health.error:before {
-  background: #df8843;
+  background: var(--notice);
   box-shadow: none;
 }
 .timeline {
@@ -890,11 +863,11 @@ dialog {
   width: min(670px, 94%);
   border-radius: 17px;
   max-height: 88dvh;
-  box-shadow: 0 24px 100px #0c182c26;
+  box-shadow: 0 24px 100px #10141633;
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: #0e19285e;
+  background: #10141670;
   backdrop-filter: blur(3px);
 }
 .readerbar {

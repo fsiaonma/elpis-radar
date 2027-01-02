@@ -204,6 +204,8 @@ store('visit', firstVisit);
 const dark = read('dark', true);
 function theme(mode) {
   document.documentElement.classList.toggle('dark', mode);
+  // The static example has no scripts and uses :target to select its dark theme.
+  $('business-link').hash = mode ? 'dark' : '';
   $('theme').innerHTML = icon(mode ? 'sun' : 'moon', 20);
   $('theme').title = mode ? '切换到浅色' : '切换到深色';
   $('theme').setAttribute('aria-label', $('theme').title);
@@ -213,6 +215,7 @@ $('theme').onclick = () => {
   const d = !document.documentElement.classList.contains('dark');
   store('dark', d);
   theme(d);
+  radar.paint(root);
 };
 $('sources-link').innerHTML = icon('rss');
 $('saved-link').innerHTML = icon('bookmark');

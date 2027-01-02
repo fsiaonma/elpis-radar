@@ -38,32 +38,36 @@ const radar = (() => {
     const c = canvas.getContext('2d'),
       rnd = randomize(28),
       pi = Math.PI;
+    const css = getComputedStyle(canvas);
+    const accent = css.getPropertyValue('--accent').trim();
+    const muted = css.getPropertyValue('--muted').trim();
+    c.clearRect(0, 0, canvas.width, canvas.height);
     c.save();
     c.translate(610, 610);
     for (let i = 0; i < 7500; i++) {
       const a = rnd() * 2 * pi,
         r = 65 + Math.sqrt(rnd()) * 442;
       const band = Math.sin(a * 5 + 1.2 * Math.cos(r / 65)) * Math.sin(a * 6 - r / 51);
-      if (band > 0.16 || rnd() < 0.08) disk(c, r * Math.cos(a), r * Math.sin(a), 0.4 + 1.65 * rnd(), '#53ffc348');
+      if (band > 0.16 || rnd() < 0.08) disk(c, r * Math.cos(a), r * Math.sin(a), 0.4 + 1.65 * rnd(), accent + '42');
     }
     for (let k = 1; k <= 12; k++) {
       c.beginPath();
       c.arc(0, 0, k * 41.6, 0, 2 * pi);
-      c.strokeStyle = k % 3 ? '#72ffcd24' : '#70ffcf66';
+      c.strokeStyle = k % 3 ? accent + '28' : accent + '60';
       c.lineWidth = k === 12 ? 2 : 1.3;
       c.stroke();
     }
     for (let a = 0; a < 360; a++) {
       c.save();
       c.rotate((pi * a) / 180);
-      if (a % 30 === 0) line(c, 0, 0, 0, -508, a % 90 === 0 ? '#94ffd995' : '#8fffd336', 1);
+      if (a % 30 === 0) line(c, 0, 0, 0, -508, a % 90 === 0 ? accent + '85' : accent + '38', 1);
       line(
         c,
         0,
         -508,
         0,
         -(a % 10 === 0 ? 529 : a % 5 === 0 ? 520 : 514),
-        a % 10 === 0 ? '#77ffdc' : '#79e8c367',
+        a % 10 === 0 ? accent : accent + '70',
         a % 5 === 0 ? 2.5 : 1.5,
       );
       c.restore();
@@ -73,7 +77,7 @@ const radar = (() => {
       c.font = '23px Menlo,monospace';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillStyle = '#a3d8c9';
+      c.fillStyle = muted;
       c.fillText(String(a).padStart(3, '0') + '°', Math.sin(t) * 570, -Math.cos(t) * 562);
     }
     for (let i = 0; i < 24; i++) {
@@ -81,10 +85,10 @@ const radar = (() => {
         r = rnd() * 395 + 78,
         x = r * Math.cos(a),
         y = r * Math.sin(a);
-      glow(c, x, y, 16, '#4effb983');
-      disk(c, x, y, 2 + rnd() * 2.7, '#74f1bb');
+      glow(c, x, y, 16, accent + '53');
+      disk(c, x, y, 2 + rnd() * 2.7, accent);
     }
-    c.strokeStyle = '#43fbb26b';
+    c.strokeStyle = accent + '65';
     c.lineWidth = 4;
     for (const [r, a, b] of [
       [484, 1, 1.45],
@@ -98,8 +102,8 @@ const radar = (() => {
       c.arc(0, 0, r, a, b);
       c.stroke();
     }
-    glow(c, 0, 0, 52, '#7affcaac');
-    disk(c, 0, 0, 6, '#ddfff6');
+    glow(c, 0, 0, 52, accent + '64');
+    disk(c, 0, 0, 6, accent);
     c.restore();
   }
 

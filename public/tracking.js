@@ -175,7 +175,7 @@ function createTracking() {
     const spots = [[50, 20], [23, 37], [76, 37], [23, 63], [76, 63], [50, 80]];
     return `<div class="rd-scope"><div class="rd-wheel">
       <canvas width="1220" height="1220" aria-hidden="true" data-sonar></canvas><div class="rd-beam"></div>
-      <button class="rd-core" data-scan aria-label="雷达扫描动画" aria-pressed="true" title="开关雷达动画"><img src="mark.svg" alt=""></button>
+      <button class="rd-core" data-scan aria-label="雷达扫描动画" aria-pressed="true" title="开关雷达动画"><img src="mark.svg?v=2" alt=""></button>
       ${channels.map((r, i) => `<button ${control(r.id, selected)} class="rd-pin" ${subscribed(r.id) ? 'data-subscribed' : ''}
         style="left:${spots[i][0]}%;top:${spots[i][1]}%">${r.type}</button>`).join('')}
     </div></div>`;

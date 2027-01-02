@@ -446,7 +446,7 @@ footer {
   font-variant-numeric: tabular-nums;
 }
 .repo-toggles button[aria-pressed='true'] {
-  background: var(--wash);
+  background: var(--selected);
   color: var(--accent);
   font-weight: 650;
 }

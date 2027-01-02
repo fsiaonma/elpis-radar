@@ -191,23 +191,12 @@
 .cg-kind.cg-opinion,
 .cg-human,
 .cg-change.cg-down {
-  background: #fdf1dc;
-  color: #96600a;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 .cg-change.cg-turn {
-  background: #fde8e6;
-  color: #b3362b;
-}
-.dark .cg-kind.cg-prediction,
-.dark .cg-kind.cg-opinion,
-.dark .cg-human,
-.dark .cg-change.cg-down {
-  background: #40311a;
-  color: #f0c274;
-}
-.dark .cg-change.cg-turn {
-  background: #46221f;
-  color: #ff9d92;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 .cg-level i {
   width: 5px;
@@ -246,7 +235,7 @@
   margin-top: 14px;
 }
 .cg-judgment.cg-contested {
-  border-left: 3px solid #d9962b;
+  border-left: 3px solid var(--warning);
 }
 .cg-judgment h3 {
   margin: 0 0 12px;

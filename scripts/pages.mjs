@@ -32,6 +32,7 @@ const assets = [
   'flash.css',
   'freshness.js',
   'style.css',
+  'theme.css',
   'tracking.css',
   'tracking.js',
   'models.js',

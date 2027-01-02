@@ -1,0 +1,50 @@
+/* Shared by the reader, article pages and the script-free example. */
+:root {
+  color-scheme: light;
+  --paper: #f2f2ed;
+  --bg: #fffefa;
+  --ink: #25312c;
+  --body: #414e47;
+  --muted: #637069;
+  --border: #e1e5de;
+  --soft: #f6f6f1;
+  --accent: #28654f;
+  --green: var(--accent);
+  --wash: #edf2ed;
+  --icon: #687a71;
+  --action: #51625b;
+  --edge: #b8c9bf;
+  --active: #426251;
+  --selected: #d7e7dd;
+  --warning: #835c27;
+  --warning-bg: #f4eddf;
+  --danger: #9d4840;
+  --danger-bg: #f7eae6;
+  --notice: #b86540;
+  --bar: var(--paper);
+  --shadow: 0 2px 4px #25312c05;
+}
+:root.dark,
+:root#dark:target {
+  color-scheme: dark;
+  --paper: #131517;
+  --bg: #1c1f21;
+  --ink: #e4e7e7;
+  --body: #c7cccf;
+  --muted: #a1a8ac;
+  --border: #303437;
+  --soft: #232729;
+  --accent: #92cbb0;
+  --wash: #272e2e;
+  --icon: #a3acaf;
+  --action: #b9c0c4;
+  --edge: #3d4546;
+  --active: #bac4c1;
+  --selected: #314740;
+  --warning: #dfbf90;
+  --warning-bg: #393128;
+  --danger: #e9a69d;
+  --danger-bg: #3f2b2b;
+  --notice: #df976f;
+  --shadow: none;
+}

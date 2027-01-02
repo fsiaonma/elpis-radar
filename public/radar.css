@@ -20,8 +20,8 @@ header .brand-group {
 header #incoming {
   padding: 8px 10px;
   border-radius: 22px;
-  background: var(--rd-pulse);
-  color: #06271b;
+  background: var(--accent);
+  color: var(--bg);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -42,10 +42,10 @@ header nav {
   gap: 2px;
   width: max-content;
   justify-content: center;
-  background: var(--soft);
+  background: var(--bg);
   border-radius: 40px;
   border: 1px solid var(--border);
-  box-shadow: 0 5px 24px #0614100c;
+  box-shadow: var(--shadow);
 }
 header nav a {
   border-radius: 40px;
@@ -57,10 +57,9 @@ header nav a {
     color 0.2s;
 }
 header nav a.current {
-  background: var(--rd-pulse);
-  color: #06271b;
+  background: var(--selected);
+  color: var(--accent);
   font-weight: 650;
-  box-shadow: 0 0 16px #22dc8820;
 }
 header nav a.current:after {
   display: none;
@@ -105,7 +104,7 @@ header .tool-choice:has(.chosen) {
   min-width: 76px;
   border-radius: 12px;
   color: var(--accent);
-  background: var(--wash);
+  background: var(--selected);
 }
 header .tools:has(#lens.long-choice):has(#feed-choice.long-choice) .tool-choice {
   flex: 1 1 0;
@@ -377,10 +376,7 @@ main {
   width: min(100cqw, 100cqh);
   aspect-ratio: 1;
   isolation: isolate;
-  background: radial-gradient(circle, #074f35c9, #07493272 55%, transparent 70%);
-}
-html:not(.dark) .rd-wheel {
-  background: radial-gradient(circle, #136047, #16503c 61%, transparent 68%);
+  background: radial-gradient(circle, var(--selected), var(--wash) 57%, transparent 67%);
 }
 .rd-wheel canvas,
 .rd-beam {
@@ -398,13 +394,11 @@ html:not(.dark) .rd-wheel {
   background: conic-gradient(
     from -36deg,
     transparent 5deg,
-    #04c88609 20deg,
-    #17ff9973 79.15deg,
-    #c5ffe9 80deg,
+    transparent 20deg,
+    color-mix(in srgb, var(--accent) 18%, transparent) 79.15deg,
+    var(--accent) 80deg,
     transparent 80.65deg
   );
-  mix-blend-mode: screen;
-  filter: drop-shadow(0 0 5px #09ff8155);
 }
 .rd-core,
 .rd-pin {
@@ -415,9 +409,8 @@ html:not(.dark) .rd-wheel {
   justify-content: center;
   gap: 5px;
   border-radius: 50%;
-  background: #06251b;
-  border: 1px solid #89fbc687;
-  box-shadow: 0 0 8px #36ffad20;
+  background: var(--bg);
+  border: 1px solid var(--edge);
 }
 .rd-core {
   width: 15%;
@@ -427,12 +420,11 @@ html:not(.dark) .rd-wheel {
 }
 .rd-core img {
   width: 57%;
-  filter: brightness(1.45);
 }
 .rd-pin {
   border-radius: 24px;
   padding: 5px 8px;
-  color: #d4f9e8;
+  color: var(--ink);
   font: 550 12px/1.2 var(--rd-mono);
 }
 .rd-pin .logo,
@@ -446,8 +438,8 @@ html:not(.dark) .rd-wheel {
 }
 .rd-pin:hover,
 .rd-core:hover {
-  background: #0b3327;
-  box-shadow: 0 0 17px #36ffad99;
+  background: var(--wash);
+  border-color: var(--accent);
 }
 .rd-wheel:has([aria-pressed='true']) .rd-beam {
   animation: sweep 8s linear infinite;
@@ -898,7 +890,7 @@ html:not(.dark) .rd-wheel {
 }
 .gh-observe button:hover,
 .gh-observe [aria-pressed='true'] {
-  background: var(--wash);
+  background: var(--selected);
   color: var(--accent);
 }
 .gh-panel {

@@ -20,7 +20,7 @@
 .stream-filters button { padding: 6px 12px; border-radius: 8px; }
 .stream-filters button:hover { background: var(--soft); }
 .stream-filters [aria-pressed=true] {
-  background: var(--wash);
+  background: var(--selected);
   color: var(--accent);
   font-weight: 600;
 }
@@ -128,8 +128,7 @@
 }
 .fl-toggle svg { position: absolute; top: calc(.75em - 8px); right: 0; color: var(--muted); }
 .fl-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
-.fl-status.alert { color: #bb3131; }
-.dark .fl-status.alert { color: #ffacac; }
+.fl-status.alert { color: var(--danger); }
 .fl-author span, .fl-text div, .fl-info { color: var(--muted); font-size: 14px; }
 .fl-text p { white-space: pre-line; }
 .fl-text div { margin-top: 10px; }

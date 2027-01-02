@@ -196,11 +196,12 @@ const share = (() => {
     while (last.length && !fits(last.join('') + '…')) last.pop();
     return [...lines.slice(0, max - 1), last.join('').trimEnd() + '…'];
   }
-  const [ink, body, muted, accent, green, wash, border] =
-    ['#141b25', '#505968', '#747f8e', '#008962', '#09ae78', '#e4f7f0', '#e4e8ed'];
   const width = 1080, left = 72;
   // The tools both posters draw with, and the masthead they share.
   function sheet(ctx, font, label) {
+    const css = getComputedStyle(document.documentElement);
+    const [bg, ink, body, muted, accent, wash, border] =
+      ['bg', 'ink', 'body', 'muted', 'accent', 'wash', 'border'].map(name => css.getPropertyValue('--' + name).trim());
     const type = (size, weight = 400) => (ctx.font = `${weight} ${size}px ${font}`);
     const write = (lines, x, y, height, color) => {
       ctx.fillStyle = color;
@@ -208,11 +209,11 @@ const share = (() => {
       return y + lines.length * height;
     };
     ctx.textBaseline = 'top';
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, ctx.canvas.height);
     const shade = ctx.createLinearGradient(0, 0, width, 380);
     shade.addColorStop(0, wash);
-    shade.addColorStop(1, '#fff');
+    shade.addColorStop(1, bg);
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, width, 380);
 
@@ -220,7 +221,7 @@ const share = (() => {
     ctx.save();
     ctx.translate(left, 64);
     ctx.scale(1.6, 1.6);
-    ctx.strokeStyle = ctx.fillStyle = green;
+    ctx.strokeStyle = ctx.fillStyle = accent;
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     ctx.stroke(new Path2D('M22 3A17 17 0 1 0 37 17M21 10a10 10 0 1 0 9 9M20 20 34 6'));
@@ -236,10 +237,10 @@ const share = (() => {
     ctx.textAlign = 'right';
     write([label], width - left, 82, 0, accent);
     ctx.textAlign = 'left';
-    return { type, write };
+    return { type, write, ink, body, muted, accent, wash, border };
   }
   // The strip at the bottom with the QR code. Returns the height of the whole poster.
-  function footer(ctx, { type, write }, y, code, invite, plainTitle, plainLine) {
+  function footer(ctx, { type, write, ink, body, muted, wash }, y, code, invite, plainTitle, plainLine) {
     const foot = code ? 340 : 200;
     ctx.fillStyle = wash;
     ctx.fillRect(0, y, width, foot);
@@ -248,7 +249,8 @@ const share = (() => {
       const box = 260, cell = Math.floor(228 / code.length), start = (box - cell * code.length) / 2;
       ctx.fillStyle = '#fff';
       ctx.fillRect(left, y + 40, box, box);
-      ctx.fillStyle = ink;
+      // Keep QR modules dark on white even on graphite posters.
+      ctx.fillStyle = '#131517';
       code.forEach((row, r) =>
         row.forEach((dark, c) => dark && ctx.fillRect(left + start + c * cell, y + 40 + start + r * cell, cell, cell)),
       );
@@ -268,7 +270,7 @@ const share = (() => {
     const { date, stories } = issue;
     const column = 152, room = width - left - column;
     const kit = sheet(ctx, font, '今日精选');
-    const { type, write } = kit;
+    const { type, write, ink, body, muted, accent, border } = kit;
     type(84, 700);
     const day = `${Number(date.slice(5, 7))} 月 ${Number(date.slice(8, 10))} 日`;
     write([day], left, 178, 0, ink);
@@ -286,7 +288,7 @@ const share = (() => {
       }
       const lead = i === 0;
       type(30, 700);
-      write([rank(i + 1)], left, y + (lead ? 12 : 7), 0, green);
+      write([rank(i + 1)], left, y + (lead ? 12 : 7), 0, accent);
       type(lead ? 46 : 38, 700);
       y = write(wrap(ctx, s.title, room, lead ? 3 : 2), column, y, lead ? 64 : 54, ink);
       type(26);
@@ -297,7 +299,7 @@ const share = (() => {
         type(29);
         const lines = wrap(ctx, note, room - inset, lead ? 3 : 2);
         if (inset) {
-          ctx.fillStyle = green;
+          ctx.fillStyle = accent;
           ctx.fillRect(column, y + 18, 5, lines.length * 44 - 8);
         }
         y = write(lines, column + inset, y + 16, 44, body);
@@ -314,7 +316,7 @@ const share = (() => {
   function paintArticle(ctx, piece, code, font) {
     const room = width - left * 2;
     const kit = sheet(ctx, font, piece.brief ? '今日精选' : '精选解读');
-    const { type, write } = kit;
+    const { type, write, ink, body, muted, accent, border } = kit;
     type(28);
     let y = write(wrap(ctx, [piece.meta, piece.date].filter(Boolean).join(' · '), room, 1), left, 196, 40, muted);
     type(60, 700);
@@ -329,7 +331,7 @@ const share = (() => {
       type(30);
       for (const point of piece.points) {
         const lines = wrap(ctx, point, room - 30, 3);
-        ctx.fillStyle = green;
+        ctx.fillStyle = accent;
         ctx.fillRect(left, y + 1, 5, lines.length * 48 - 16);
         y = write(lines, left + 30, y, 48, ink) + 26;
       }
