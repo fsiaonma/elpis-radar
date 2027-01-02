@@ -380,6 +380,22 @@ test('a public quota post matching a person and a category is one alert, even wi
   assert.match(r.watch.relatedLinks(reset), /#tracking\/quota.*#tracking\/person-example/s);
 });
 
+test('community link backfills are attributed, and old submissions do not become new personal alerts', async () => {
+  const r = reader(news([]));
+  r.watch.action({ watch: 'person-example' });
+  r.setTime(35);
+  const link = post('x-post', 5, {
+    source: '@example', type: '人物动态', status: 'HN 社区标题', firstSeenAt: at(30),
+    discussion: 'https://news.ycombinator.com/item?id=123',
+  });
+  r.replies['flash.json'] = { ...alerts([link], 30), people: { example: 'Example' },
+    sources: [{ name: 'RSS', url: 'https://example.org', ok: false, reason: 'HTTP 403', retryAt: at(60) }] };
+  await r.refresh(true);
+  assert.equal(r.inbox().length, 0);
+  assert.match(r.get('root').innerHTML, /HN 收录时间.*HN 社区标题/s);
+  assert.match(r.sources(), /HTTP 403.*后重试/);
+});
+
 test('research directory uses public topics and a whole revision run produces a single subscription update', () => {
   const r = reader(news([]));
   const topic = { id: 'second-topic', title: '课题二', evidence: {}, judgments: [], facts: [], hypotheses: [],

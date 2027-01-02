@@ -411,7 +411,8 @@ function timeline(stories, flashes, includeBackground = false) {
   const announcements = new Map();
   for (const item of flashes) {
     const at = time(item.updatedAt || item.publishedAt);
-    const entry = { item, quick: true, key: 'flash:' + item.id + ':' + at, at, firstSeenAt: item.firstSeenAt };
+    const entry = { item, quick: true, key: 'flash:' + item.id + ':' + at, at,
+      firstSeenAt: item.discussion ? item.publishedAt : item.firstSeenAt };
     if (item.id !== item.url) {
       entries.push(entry);
       continue;
@@ -503,7 +504,8 @@ function streamRow(entry, index) {
   const { item, quick, at, key } = entry;
   const dateOnly = !item.updatedAt && (item.dateOnly || item.publishedAt.length === 10);
   const clock = dateOnly ? '当日' : cn(at).slice(11, 16);
-  const when = dateOnly ? '仅提供发布日期' : item.updatedAt ? '状态更新' : item.observed ? '观测时间' : '发布时间';
+  const when = dateOnly ? '仅提供发布日期' : item.updatedAt ? '状态更新' : item.observed ? '观测时间' :
+    item.discussion ? 'HN 收录时间' : '发布时间';
   return '<article class="stream-row clickable' + (seen.has(key) ? ' read' : '') + '" ' +
     (quick ? 'data-fl-index="' + index : 'data-id="' + item.id) + '">' +
     '<time datetime="' + esc(item.updatedAt || item.publishedAt) + '" title="' + when + '（北京）">' + clock +

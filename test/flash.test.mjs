@@ -4,7 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { builders, classify, collectFlash, listings, posts, resets } from '../lib/flash.mjs';
+import { builders, classify, collectFlash, listings, mentions, posts, resets } from '../lib/flash.mjs';
+import { needsRecovery } from '../scripts/recovery.mjs';
 import { runFlash } from '../scripts/flash.mjs';
 import { needsTranslation, translateItems } from '../lib/flash-zh.mjs';
 
@@ -64,6 +65,66 @@ test('each watched account has a visible name and a single corresponding collect
     assert.equal(matches.length, 1);
     assert.ok(matches[0].name.includes(name + ' @' + handle));
   }
+});
+
+test('recovery checks the data clock, not the translation commit, and skips busy or recently attempted workflows', async () => {
+  for (const [target, prefix, delay, retry] of [['flash', 'Flash ', 10, 5], ['news', 'Update radar archive ', 45, 30]]) {
+    const check = (age, runs = []) => needsRecovery(target, async path => path.startsWith('commits?')
+      ? [{ commit: { message: prefix + new Date(now - age * 60000).toISOString(), committer: { date: new Date(now) } } }]
+      : { workflow_runs: runs }, now);
+    assert.equal(await check(delay - 1), false);
+    assert.equal(await check(delay), true);
+    assert.equal(await check(90, [{ status: 'queued', created_at: ts }]), false);
+    assert.equal(await check(90, [{ status: 'in_progress', created_at: ts }]), false);
+    const attempt = minutes => ({ status: 'completed', created_at: new Date(now - minutes * 60000).toISOString() });
+    assert.equal(await check(90, [attempt(retry - 1)]), false);
+    assert.equal(await check(90, [attempt(retry)]), true);
+    await assert.rejects(check(-1), /无法核实/);
+    await assert.rejects(needsRecovery(target, async () => [], now), /无法核实/);
+  }
+});
+
+test('community links are not quotes or confirmed events and never overwrite a real post', async () => {
+  const hit = { url: url.replace('x.com', 'twitter.com'), objectID: '1234', title: 'We will reset rate limits, according to an unverified report', created_at: ts };
+  const raw = JSON.stringify({ hits: [hit, { ...hit, url: url + '?s=20' },
+    { ...hit, url: url.replace('x.com', 'x.com.example.org') },
+    { ...hit, url: url.replace('example_user', 'other') }, { ...hit, objectID: '1<script>', url: url + '1' }] });
+  const links = mentions(raw, 'example_user');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].url, url);
+  assert.equal(links[0].type, '人物动态');
+  assert.equal(links[0].status, 'HN 社区标题');
+  const first = await collectFlash({ now, load: only('whenreset', resetFeed(event)),
+    previous: { version: 1, checkedAt: ts, items: [{ ...links[0], firstSeenAt: ts }] } });
+  assert.equal(first.snapshot.items[0].discussion, undefined);
+  assert.equal(first.snapshot.items[0].text, event.summary);
+  assert.equal(first.snapshot.items[0].type, '额度重置');
+  assert.equal(first.snapshot.items[0].firstSeenAt, ts);
+  await assert.rejects(collectFlash({ now, previous: first.snapshot, load: only('hn.algolia', '{"hits":[]}') }),
+    /所有快讯源失败/);
+});
+
+test('403 backs off across snapshots, with independent HN and daily feeds, then automatically retries', async () => {
+  const calls = [];
+  const load = async url => {
+    calls.push(url);
+    if (url.includes('teapawt.org')) throw new Error('HTTP 403');
+    if (url.includes('whenreset')) return resetFeed(event);
+    if (url.includes('hn.algolia.com')) return '{"hits":[]}';
+    throw new Error();
+  };
+  const { snapshot: first } = await collectFlash({ now, load });
+  assert.equal(first.sources.filter(s => s.reason === 'HTTP 403' && s.retryAt).length, 5);
+  calls.length = 0;
+  const { snapshot: next } = await collectFlash({ previous: first, now: now + 300000, load });
+  assert.ok(calls.some(u => u.includes('feed-x.json')));
+  assert.ok(!calls.some(u => /teapawt|hn\.algolia/.test(u)));
+  assert.deepEqual(next.sources[0], first.sources[0]);
+  await assert.rejects(collectFlash({ previous: next, now: now + 600000, load: only('none', '') }), /所有快讯源失败/);
+  await collectFlash({ previous: next, now: now + 12 * 3600000, load });
+  assert.equal(calls.filter(u => u.includes('teapawt')).length, 5);
+  assert.equal(calls.filter(u => u.includes('hn.algolia')).length, 5);
+  assert.throws(() => builders(JSON.stringify({ generatedAt: ts, x: [{}] }), {}, now + 48 * 3600000), /过期/);
 });
 
 test('recognises five event types, does not promote a simple model mention', () => {
@@ -132,6 +193,34 @@ test('translation preserves source fields, skips non-prose and reuses identical 
   await translateItems(missing, async () => 'Oops');
   assert.deepEqual(missing, [row]);
   assert.ok(missing.some(needsTranslation));
+});
+
+test('price rebounds retain the baseline and observation history without re-alerting on identical cuts', async () => {
+  const quote = (value, model = 'sample/chat') => JSON.stringify({ data: [
+    { id: model, name: 'Sample', created: now / 1000 - 60, pricing: { prompt: String(value / 1e6), completion: '0.000001' } },
+  ] });
+  let state;
+  const tick = async (hour, value, model) => {
+    state = await collectFlash({ now: now + hour * 3600000, previous: state?.snapshot, prices: state?.prices,
+      load: only('openrouter', quote(value, model)) });
+    return state.snapshot.items.filter(i => i.observed);
+  };
+  await tick(0, 3);
+  const [first] = await tick(1, 2);
+  await tick(2, 3);
+  assert.equal(state.prices['sample/chat'][0], 0.000003);
+  const [repeat] = await tick(21, 2);
+  assert.equal(repeat.id, first.id);
+  assert.equal(repeat.firstSeenAt, first.firstSeenAt);
+  assert.equal(repeat.updatedAt, undefined);
+  assert.equal(repeat.repeats.length, 1);
+  await tick(22, 3);
+  assert.equal((await tick(30, 2))[0].repeats.length, 2);
+  assert.equal((await tick(31, 1)).length, 2);
+  await tick(32, 3);
+  assert.equal((await tick(54, 2)).length, 3);
+  await tick(55, 3, 'sample/other');
+  assert.equal((await tick(56, 2, 'sample/other')).length, 4);
 });
 
 test('long translations continue after a timeout without exposing a partial body as the full text', async () => {

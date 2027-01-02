@@ -69,6 +69,10 @@ export async function runFlash(mode, dir = process.cwd(), collect = collectFlash
   let result;
   if (mode === '--publish') {
     const { state, push } = archive(dir);
+    if (process.env.FLASH_IF_STALE === 'true' && Date.now() - Date.parse(state.previous?.checkedAt) < 10 * 60000) {
+      console.log('快讯已由其他任务更新，跳过补采');
+      return;
+    }
     result = await collect(state);
     push(result);
     if (process.env.GITHUB_OUTPUT && result.snapshot.items.some(needsTranslation))

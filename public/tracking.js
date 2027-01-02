@@ -26,8 +26,9 @@ function createTracking() {
     if (!/^https?:\/\//i.test(url)) return esc(text);
     return `<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(text)} ${icon('external', 13)}</a>`;
   };
-  const titleOf = i => i.zh?.title || i.title;
-  const timeOf = i => Math.max(time(i.firstSeenAt || i.publishedAt) || 0, time(i.updatedAt) || 0);
+  const titleOf = i => (i.discussion ? 'HN 收录 · ' : '') + (i.zh?.title || i.title);
+  const timeOf = i => i.discussion ? time(i.publishedAt) :
+    Math.max(time(i.firstSeenAt || i.publishedAt) || 0, time(i.updatedAt) || 0);
   const matches = (rule, i) => rule.handle ? i.source === rule.handle :
     i.type === rule.type && (rule.id !== 'quota' || /\bcodex\b/i.test(i.title + ' ' + i.text));
   function relatedLinks(i) {

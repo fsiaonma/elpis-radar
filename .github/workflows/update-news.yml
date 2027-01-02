@@ -21,6 +21,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-flash:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      due: ${{ steps.flash.outputs.due }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: flash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/recovery.mjs flash
+
+  recover-flash:
+    needs: check-flash
+    if: github.event_name == 'schedule' && needs.check-flash.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Recover stale flash without rebuilding Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run flash.yml --repo "$GITHUB_REPOSITORY" --ref main -f if_stale=true
+
   collect:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

@@ -46,10 +46,12 @@ Topic Agent 的研究与采集在同一条工作流中运行，步骤顺序是�
 
 ## 实时快讯
 
-[独立工作流](.github/workflows/flash.yml) 每 5 分钟计划检查一次，首次上线和采集代码改动时也会运行。可在 Actions → Radar Flash 手动补跑。先用 Node.js 22 内置模块采集并发布原文，再按需离线翻译。只在 main 运行，通过 GitHub 自带令牌快进写入 `radar-flash` 分支。工作流不触发 Pages 重建，也不写入常规资讯和研究分支。
+[独立工作流](.github/workflows/flash.yml) 从每小时第 3 分钟起每 5 分钟计划检查一次，首次上线和采集代码改动时也会运行。可在 Actions → Radar Flash 手动补跑。先用 Node.js 22 内置模块采集并发布原文，再按需离线翻译。只在 main 运行，通过 GitHub 自带令牌快进写入 `radar-flash` 分支。快讯采集只写快讯分支。
 
-- [Teapawt](https://teapawt.org/) 为每个关注账号提供独立的 X 公开 RSS。快讯会核对作者、帖号和链接，去掉引用帖正文。[Follow Builders](https://github.com/zarazhangrui/follow-builders) 的每日 X 数据补充部分账号，按帖号去重。账号清单在 [lib/flash.mjs](lib/flash.mjs)，覆盖 OpenAI 的 @thsottiaux 和 @sama，以及 Anthropic 的 @DarioAmodei、@bcherny 和 @trq212。覆盖范围取决于第三方收录，可能缺帖或截断。按帖号与 [WhenReset](https://whenreset.app/api/) 合并，区分预告、公告和上游明确标记已到账的事件。实际可用额度以个人账户为准。
-- OpenAI 和 Anthropic 公告以及 X 文本按规则识别专项事件。两家状态页按事件 ID 更新故障进展。[OpenRouter](https://openrouter.ai/models) 的平台上架时间与厂商发布时间分开标注。首次记录输入输出报价基线，随后按同一型号比较每百万 Token 的美元报价。价格变化时间为观测时间。免费上架记录只描述当时的报价。
+两条定时任务会互相检查。快讯归档超过 10 分钟或常规资讯归档超过 45 分钟未更新时，另一条定时任务可以通过 GitHub 自带令牌触发一次补采。已有任务在运行、排队或近期尝试过时会跳过。快讯补采启动后再核对一次归档，常规补采沿用半小时窗口并设置 `without_models=true`，不传入模型密钥。仅独立的派发任务拥有 `actions: write`，不检出代码。手动任务、补采和代码推送不互相触发。两条定时任务同时延迟仍会出现空档。
+
+- [Teapawt](https://teapawt.org/) 提供 X 公开 RSS。单个账号遇到 HTTP 403 后暂停 12 小时，再由下一轮采集重试。暂停期间保留错误和上次检查时间。快讯会核对作者、帖号和链接，去掉引用帖正文。[Follow Builders](https://github.com/zarazhangrui/follow-builders) 的每日 X 数据补充部分账号，超过 48 小时的快照不作为新数据。每个账号还会每小时最多查询一次 Hacker News 公开收录的原帖链接，核对域名、账号和帖号。社区标题只做人物动态，标明 HN 来源和收录时间，不识别为公告。按帖号去重，原帖内容优先。账号清单在 [lib/flash.mjs](lib/flash.mjs)，覆盖 OpenAI 的 @thsottiaux 和 @sama，以及 Anthropic 的 @DarioAmodei、@bcherny 和 @trq212。覆盖范围取决于第三方收录，可能缺帖或截断。按帖号与 [WhenReset](https://whenreset.app/api/) 合并，区分预告、公告和上游明确标记已到账的事件。实际可用额度以个人账户为准。
+- OpenAI 和 Anthropic 公告以及 X 文本按规则识别专项事件。两家状态页按事件 ID 更新故障进展。[OpenRouter](https://openrouter.ai/models) 的平台上架时间与厂商发布时间分开标注。首次记录输入输出报价基线，随后按同一型号比较每百万 Token 的美元报价。价格变化时间为观测时间。同型号相同输入、输出报价变化相隔不足 24 小时，合并到首次提醒，展开可查看再次观测时间。回涨会更新报价基线，新的降价幅度仍单独提醒。免费上架记录只描述当时的报价。
 - 英文快讯默认显示中文，点击「原文」在本页阅读原始内容，点击「译文」切回中文。点击「原帖」直达 X，其他消息点击「来源」访问原站。模型名称保留原名。机器翻译仅供参考，分类、状态和时间均取自原始数据。
 - 翻译在 GitHub Actions 运行器本地完成，不使用付费接口或仓库密钥。只有缺少译文时才加载 [HY-MT1.5-1.8B](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF) 和 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13866)。首次下载约 1.2 GB，后续复用 Actions 缓存，每次核对 SHA-256。标题和正文不变时复用已有译文，更新后重译。每轮推理最多 100 秒，超时保留进度，未完成的正文先显示原文。翻译写入 `zh`，用 `translatedAt` 标记补译时间，不修改 `checkedAt`。本机 `npm run flash` 只做采集。
 - 页面可见且位于情报、追踪、信息源或已有订阅时，浏览器约每分钟检查 GitHub Raw 上的 `flash.json`，每 5 分钟检查 Pages 上的 `latest.json`。在「信息源」页点「检查更新」可手动重新读取两份快照。实际新增取决于上游采集与发布。每次 Pages 部署另带一份可用的同源快照，浏览器采用较新版本。报价基线 `prices.json` 只留在公开数据分支。保留最近 30 天的事件和未恢复的故障，最多 250 条。Git 历史会保留更早的数据。
@@ -96,6 +98,6 @@ npm run pages
 
 ## 半小时窗口和恢复
 
-常规资讯由 `update-news.yml` 调度。快讯单独运行，不参与常规采集窗口。每天计划检查 96 次，最多 48 个采集成功窗口。跳过、采集成功、发布成功分别统计。两次检查都未送达仍可能过期。按 UTC 整点与半点划分窗口，读取 radar-data 中最后成功时间，同一窗口的普通重试跳过采集、两次存档和 Pages 发布。新窗口采集成功即登记成功时间，即使没有新条目。信息源页可对照检出版本与采集时间。连续 60 分钟未成功时，信息源页提示过期，读到新数据后自动解除。
+常规资讯由 `update-news.yml` 调度。快讯单独运行。常规定时任务每天计划检查 96 次，另有过期补采，最多 48 个采集成功窗口。跳过、采集成功、发布成功分别统计。定时和补采都未送达仍可能过期。按 UTC 整点与半点划分窗口，读取 radar-data 中最后成功时间，同一窗口的普通重试跳过采集、两次存档和 Pages 发布。新窗口采集成功即登记成功时间，即使没有新条目。信息源页可对照检出版本与采集时间。连续 60 分钟未成功时，信息源页提示过期，读到新数据后自动解除。
 
 归档成功和发布成功分别核对。如果在写入归档后发布失败，先查原 Actions 运行与部署记录。核实两份归档后可重试失败的发布作业，或用带 `[static-only]` 的新提交显式重建。离线重建缺资讯归档时拒绝发布。不要为补发再启动采集进程。用 `npm run build:modules` 与 `node --test test/pages.test.mjs` 在本地裸库和临时目录验证。

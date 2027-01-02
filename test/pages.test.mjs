@@ -324,9 +324,20 @@ test('news and flash clocks are isolated, with no install or publication on a co
     .map(f => readFile(join(dir, f), 'utf8')));
   const workflow = await readFile(join(dir, 'update-news.yml'), 'utf8');
   const crons = workflows.flatMap(text => [...text.matchAll(/^\s*-\s*cron:\s*['"]?([^'"\n]+)/gm)].map(m => m[1]));
-  assert.deepEqual(crons.sort(), ['*/5 * * * *', '7,22,37,52 * * * *']);
+  assert.deepEqual(crons.sort(), ['3-59/5 * * * *', '7,22,37,52 * * * *']);
   const flash = await readFile(join(dir, 'flash.yml'), 'utf8');
-  assert.match(flash, /cron: '\*\/5 \* \* \* \*'/);
+  assert.match(flash, /cron: '3-59\/5 \* \* \* \*'/);
+  for (const [file, target, command] of [
+    [flash, 'news', 'update-news.yml --repo "$GITHUB_REPOSITORY" --ref main -f without_models=true'],
+    [workflow, 'flash', 'flash.yml --repo "$GITHUB_REPOSITORY" --ref main -f if_stale=true'],
+  ]) {
+    const job = file.split('  recover-' + target + ':')[1].split(/\n  \w+:/)[0];
+    assert.match(job, /github\.event_name == 'schedule' && needs\..*due == 'true'/);
+    assert.match(job, /actions: write/);
+    assert.doesNotMatch(job, /checkout|secrets\.|contents: write/);
+    assert.ok(job.includes('gh workflow run ' + command));
+    assert.ok(file.includes('node scripts/recovery.mjs ' + target));
+  }
   assert.match(flash, /group: radar-flash/);
   assert.match(flash, /run: node scripts\/flash\.mjs --publish/);
   assert.doesNotMatch(flash, /npm |pages\.mjs|secrets\.|deploy-pages/);

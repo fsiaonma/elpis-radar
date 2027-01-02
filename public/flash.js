@@ -58,7 +58,10 @@ const flash = (() => {
     const showOriginal = original && bilingual;
     const toggle = bilingual ? '<button class="fl-language" data-fl-language aria-controls="fl-' + index +
       '" title="' + (showOriginal ? '查看中文译文' : '查看英文原文') + '">' + (showOriginal ? '译文' : '原文') + '</button>' : '';
-    const hint = i.type === '额度重置' ? '<p>公告时间和个人额度到账时间可能不同，请以账户用量为准。</p>' : '';
+    const discussion = /^https:\/\/news\.ycombinator\.com\/item\?id=\d+$/.test(i.discussion);
+    const hint = discussion ? '<p>标题来自 ' + link(i.discussion, 'Hacker News 讨论') + '，内容以 X 原帖为准。</p>' :
+      i.type === '额度重置' ? '<p>公告时间和个人额度到账时间可能不同，请以账户用量为准。</p>' : '';
+    const repeats = Array.isArray(i.repeats) ? i.repeats.filter(validDate) : [];
     const heading = !showOriginal && title ? title : i.title;
     const body = translated && !showOriginal ? i.zh.text : i.text;
     return '<h2><button class="story fl-toggle" data-fl-row="' + index + '" aria-expanded="' + open +
@@ -67,7 +70,8 @@ const flash = (() => {
       '<div class="fl-text" id="fl-' + index + '"' + (open ? '' : ' hidden') + '>' +
       (body === heading ? '' : '<p dir="auto">' + esc(body) + '</p>') + hint +
       '<div>' + (translated && !showOriginal ? '机器翻译　' : '') +
-      (i.observed ? '价格观测' : '原文发布') + ' ' + published +
+      (discussion ? 'HN 收录' : i.observed ? '价格观测' : '原文发布') + ' ' + published +
+      (repeats.length ? '　再次观察到相同降价 ' + repeats.map(t => stamp(t)).join('、') : '') +
       (i.updatedAt ? '　状态更新 ' + stamp(i.updatedAt) : '') +
       '　首次发现 ' + stamp(i.firstSeenAt) + '（北京时间）</div>' +
       (open ? watch.relatedLinks(i) : '') + '</div>' +
@@ -94,8 +98,9 @@ const flash = (() => {
   function about() {
     return '<details class="fl-info"><summary>快讯来源与状态</summary><p>' +
       (status() ? status() + '。' : '') + (snapshot ? '最近检查于 ' + stamp(snapshot.checkedAt) + '。' : '') +
-      '快讯计划每 5 分钟采集，GitHub 调度与上游收录可能延迟。X 动态经公开订阅获取，可能不完整。机器翻译仅供参考。</p><div>' +
-      (snapshot?.sources || []).map(s => link(s.url, s.name + (s.ok ? '' : ' · 未响应'))).join('') + '</div></details>';
+      '快讯计划每 5 分钟采集，GitHub 调度与上游收录可能延迟。X 动态由公开 RSS、每日摘要和 HN 收录链接互补，可能遗漏。机器翻译仅供参考。</p><div>' +
+      (snapshot?.sources || []).map(s => link(s.url, s.name + (s.ok ? '' : ' · ' + (s.reason || '未响应')) +
+        (validDate(s.retryAt) ? ' · ' + stamp(s.retryAt) + ' 后重试' : ''))).join('') + '</div></details>';
   }
   return { kinds, refresh, row, peoplePicker, about, status, tibo,
     get checkedAt() { return snapshot?.checkedAt; },

@@ -1,8 +1,13 @@
 name: Radar Flash
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '3-59/5 * * * *'
   workflow_dispatch:
+    inputs:
+      if_stale:
+        description: Skip recovery if another runner has already refreshed the archive
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -11,6 +16,7 @@ on:
       - 'lib/flash.mjs'
       - 'lib/flash-zh.mjs'
       - 'scripts/flash.mjs'
+      - 'scripts/recovery.mjs'
       - 'scripts/flash-zh.sh'
 
 permissions: {}
@@ -25,6 +31,9 @@ jobs:
     timeout-minutes: 4
     permissions:
       contents: write
+      actions: read
+    outputs:
+      news_due: ${{ steps.news.outputs.due }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +43,16 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - id: collect
+        env:
+          FLASH_IF_STALE: ${{ inputs.if_stale }}
         run: node scripts/flash.mjs --publish
+      - name: Check the news archive on scheduled runs only
+        id: news
+        if: "!cancelled() && github.event_name == 'schedule'"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/recovery.mjs news
       - name: Restore offline translator for new posts
         if: steps.collect.outputs.translate == 'true'
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -44,3 +62,16 @@ jobs:
       - name: Add Chinese translations to the published snapshot
         if: steps.collect.outputs.translate == 'true'
         run: bash scripts/flash-zh.sh
+
+  recover-news:
+    needs: flash
+    if: "!cancelled() && github.event_name == 'schedule' && needs.flash.outputs.news_due == 'true'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Recover public news without model credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update-news.yml --repo "$GITHUB_REPOSITORY" --ref main -f without_models=true
