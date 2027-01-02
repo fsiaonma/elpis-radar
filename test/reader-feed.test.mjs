@@ -280,6 +280,34 @@ test('visiting tracking with saved subscriptions always opens the single radar o
   assert.match(old.get('root').innerHTML, /data-sonar.*公共追踪.*id="events".*模型 API 降价/s);
 });
 
+test('inline tracking controls keep focus and position when opening, switching and closing', async () => {
+  const r = reader(news([]), false, new Map(), '#tracking');
+  r.replies['flash.json'] = { ...alerts([post('a', 1, { type: '降价' }), post('b', 2, { source: '@example' })]),
+    people: { example: 'Example' } };
+  await r.refresh(true);
+  const scrolls = [], focused = [];
+  r.window.scrollBy = (x, y) => scrolls.push([x, y]);
+  const activate = (id, action, shift = 0) => {
+    assert.ok(r.get('root').innerHTML.includes('id="' + id + '"'));
+    const button = { id, closest: selector => selector === '.wt-row', getBoundingClientRect: () => ({ top: 350 }) };
+    const next = r.get(id);
+    next.getBoundingClientRect = () => ({ top: 350 + shift });
+    next.focus = options => focused.push([id, options.preventScroll]);
+    next.scrollIntoView = () => assert.fail('the row must not jump to the top');
+    assert.equal(r.watch.action(action, button), true);
+    assert.deepEqual(focused.pop(), [id, true]);
+  };
+  r.get('events').scrollIntoView = () => assert.fail('inline records must not scroll into view');
+  activate('count-price', { activity: 'price' });
+  activate('toggle-price', { watch: 'price' });
+  activate('toggle-price', { watch: 'price' });
+  assert.deepEqual(scrolls, []);
+  activate('watch-person-example', { activity: 'person-example' }, -185);
+  activate('count-person-example', { activity: 'person-example' });
+  assert.deepEqual(scrolls, [[0, -185]]);
+  assert.doesNotMatch(r.get('root').innerHTML, /id="events"/);
+});
+
 test('tracking immediately shows historical matches, merges overlaps, and supports individual removal', async () => {
   const r = reader(news([]));
   const old = post('old', 3, { type: '额度重置', source: '@example', title: 'Codex 公告', text: '已有额度动态' });

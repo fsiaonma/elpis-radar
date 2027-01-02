@@ -94,17 +94,31 @@ function createTracking() {
   function toggle(id, name) {
     const on = subscribed(id);
     const verb = isTopic(id) ? '订阅' : '追踪';
-    return `<button class="wt-toggle" data-watch="${esc(id)}" aria-pressed="${on}"
+    return `<button id="toggle-${esc(id)}" class="wt-toggle" data-watch="${esc(id)}" aria-pressed="${on}"
       aria-label="${on ? '取消' : ''}${verb} ${esc(name)}">${icon(on ? 'check' : 'plus', 15)}${on ? '已' : ''}${verb}</button>`;
   }
-  function action(d) {
+  function redraw(button) {
+    const top = button?.getBoundingClientRect().top;
+    screen();
+    if (!button) return;
+    const next = $(button.id);
+    if (!next) return;
+    next.focus({ preventScroll: true });
+    // Closing a different panel above this button can change its position.
+    const shift = next.getBoundingClientRect().top - top;
+    if (Math.abs(shift) >= 1) window.scrollBy(0, shift);
+  }
+  function action(d, trigger) {
+    const rowButton = trigger?.closest('.wt-row') ? trigger : null;
     if (d.activity) {
       const opening = detailId !== d.activity;
       detailId = opening ? d.activity : '';
       limit = TRACKING_PAGE;
       // Selecting an item must not turn it into the landing page on reload.
       if (location.hash !== '#tracking' && location.protocol !== 'file:') history.replaceState(null, '', '#tracking');
-      screen();
+      redraw(rowButton);
+      if (rowButton) return true;
+      // Shortcuts on the radar still need to reveal records further down the page.
       const target = opening ? $('events') : $('watch-' + d.activity);
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: opening ? 'start' : 'nearest' });
@@ -122,7 +136,7 @@ function createTracking() {
       state.alerts.forEach(a => { a.read = true; });
       if (!save()) toast('本地存储不可用，仅当前页面有效');
     } else return false;
-    screen();
+    redraw(rowButton);
     return true;
   }
   function records(entries, empty) {
@@ -148,7 +162,7 @@ function createTracking() {
     const attrs = control(r.id, selected);
     return `<div class="wt-row">
       <button id="watch-${esc(r.id)}" ${attrs}>${icon(r.glyph, 20)}<span>${esc(r.name)}<small>${esc(info)}</small></span></button>
-      ${open || items.length ? `<button class="wt-count" ${attrs}>${open ? '收起' : '查看 ' + items.length + ' 条'} ${icon('next', 13)}</button>` : ''}
+      ${open || items.length ? `<button id="count-${esc(r.id)}" class="wt-count" ${attrs}>${open ? '收起' : '查看 ' + items.length + ' 条'} ${icon('next', 13)}</button>` : ''}
       ${toggle(r.id, r.name)}</div>
       ${open ? activity(r.id, r.name, [r], r.note) : ''}`;
   }

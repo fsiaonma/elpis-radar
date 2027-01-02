@@ -964,7 +964,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   const d = target.dataset;
-  if (watch.action(d)) return;
+  if (watch.action(d, target)) return;
   if (d.copyLink) {
     const url = new URL(d.copyLink, location.href).href;
     if (!navigator.clipboard) toast('当前浏览器无法复制，请使用地址栏或原文链接');
@@ -1190,7 +1190,7 @@ search.addEventListener('input', () => {
 document.addEventListener('keydown', (e) => {
   if (reader.open || e.isComposing) return;
   if (e.key === 'Escape' && route === 'tracking' && $('events') && search.parentElement.hidden) {
-    watch.action({ activity: detailId });
+    watch.action({ activity: detailId }, $('watch-' + detailId));
     return;
   }
   if (e.key === '/' && !e.target.matches('input, textarea, select')) {
