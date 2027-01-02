@@ -16,39 +16,8 @@
   "2026-12-27"
  ],
  "ledger": {
-  "date": "2027-01-02",
-  "modules": {
-   "edit": {
-    "input": 15824,
-    "output": 6610,
-    "reserved": 0
-   },
-   "article": {
-    "input": 51879,
-    "output": 22486,
-    "reserved": 0
-   },
-   "daily": {
-    "input": 12418,
-    "output": 2325,
-    "reserved": 0
-   },
-   "research": {
-    "input": 22720,
-    "output": 1790,
-    "reserved": 0
-   },
-   "brief": {
-    "input": 1350,
-    "output": 605,
-    "reserved": 0
-   },
-   "trending": {
-    "input": 759,
-    "output": 134,
-    "reserved": 0
-   }
-  }
+  "date": "2027-01-03",
+  "modules": {}
  },
  "readings": {
   "projects": {
