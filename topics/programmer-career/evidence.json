@@ -707,6 +707,10 @@
    {
     "judgment": "J1",
     "stance": "supports"
+   },
+   {
+    "judgment": "J3",
+    "stance": "supports"
    }
   ],
   "via": "archive",
@@ -792,7 +796,12 @@
   "quote": "AI相关岗位需求大量释放。Boss直聘1月发布数据显示，AI相关岗位的月均新发职位数同比增速放大：2023年为8.5%，2024年为36.5%，2025年则达到74.1%。此外，当前释放AI需求的企业，已经从AI、互联网科技公司，扩展到广泛的实体经济与专业服务领域。",
   "claim": "AI相关岗位需求已从AI与互联网公司扩展至实体经济与专业服务领域",
   "kind": "fact",
-  "relations": [],
+  "relations": [
+   {
+    "judgment": "J1",
+    "stance": "supports"
+   }
+  ],
   "via": "signal",
   "itemId": "dd72040b7a52743cde",
   "recordedAt": "2026-12-31T22:52:59.689Z",
@@ -822,6 +831,37 @@
   "verified": {
    "quote": true,
    "ageDays": 0,
+   "stale": false
+  }
+ },
+ {
+  "id": "E2b7b4f4449",
+  "url": "https://www.infoq.cn/article/1tObez0eIqwVvO0rCCQq",
+  "title": "一个销冠 Agent 项目，看清 FDE 怎么干活",
+  "sourceName": "InfoQ 中文",
+  "tier": "media",
+  "independence": "infoq.cn",
+  "publishedAt": "2026-12-25T07:00:00.000Z",
+  "quote": "业务规则还包括写进 Skill 里的一条条硬约束：不能一上来就报公司名，不能过早报价，不能过度承诺产品的优惠政策和报价。这些坑点不是模型自己能学会的，必须前置写成规则。",
+  "claim": "FDE需将业务规则转化为可执行的硬约束（如Skill封装），这是模型无法自主习得、必须人工前置定义的关键环节",
+  "kind": "fact",
+  "relations": [
+   {
+    "judgment": "J2",
+    "stance": "supports"
+   },
+   {
+    "judgment": "J3",
+    "stance": "supports"
+   }
+  ],
+  "via": "archive",
+  "itemId": "88611578d322f03e44",
+  "recordedAt": "2027-01-02T00:57:13.453Z",
+  "runId": "programmer-career-20270102T005713Z",
+  "verified": {
+   "quote": true,
+   "ageDays": 7,
    "stale": false
   }
  }

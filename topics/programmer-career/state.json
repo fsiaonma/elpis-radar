@@ -6,9 +6,9 @@
   "definition": "AI 编程工具与 Agent 普及后，软件工程师的岗位结构、能力要求和成长路径正在发生怎样的变化。",
   "goal": "持续判断哪些工程任务正在被自动化、哪些能力的价值在上升，并给出有证据支撑的职业方向判断，而不是情绪化的乐观或悲观结论。"
  },
- "version": 9,
+ "version": 10,
  "createdAt": "2026-12-20T18:31:09.975Z",
- "updatedAt": "2026-12-31T22:52:59.689Z",
+ "updatedAt": "2027-01-02T00:57:13.453Z",
  "judgments": [
   {
    "id": "J1",
@@ -47,10 +47,10 @@
    "id": "J2",
    "statement": "围绕 Agent 的约束、评测与集成的工程实践正在形成专门的工程问题域：为 Agent 失误建立规则并评估其迁移性与评审可靠性、统一多种 Agent 的交付接口、防护针对 Agent 配置的攻击，这些都有公开的研究或企业部署证据。",
    "type": "inference",
-   "confidence": "low",
+   "confidence": "medium",
    "status": "active",
    "formedAt": "2026-12-20T18:34:25.873Z",
-   "updatedAt": "2026-12-31T22:52:59.689Z",
+   "updatedAt": "2027-01-02T00:57:13.453Z",
    "supporting": [
     "E27ca900ca9",
     "Ed9cfa792b7",
@@ -62,11 +62,30 @@
     "E5ace8f3d2f",
     "Efbbb962677",
     "Ecb4af9b6cc",
-    "Eed0e86cc95"
+    "Eed0e86cc95",
+    "E2b7b4f4449"
    ],
    "challenging": [],
    "uncertainties": [
     "FDE 所依赖的约束机制（如 Skill 封装、checkpoint policy）由哪类团队维护？Q10 仍未解答"
+   ],
+   "revisions": 0
+  },
+  {
+   "id": "J3",
+   "statement": "FDE并非仅限于科技公司内部角色，而是作为面向实体经济客户的交付型岗位出现，其工作闭环包含选目标、重设流程、理清数据、明确解法、搭工作栈、校准AI、业务飞轮七个动作，强调业务规则适配与岗位分工尊重。",
+   "type": "inference",
+   "confidence": "low",
+   "status": "active",
+   "formedAt": "2027-01-02T00:57:13.453Z",
+   "updatedAt": "2027-01-02T00:57:13.453Z",
+   "supporting": [
+    "E6000c1d30d",
+    "E2b7b4f4449"
+   ],
+   "challenging": [],
+   "uncertainties": [
+    "该七步法是否已在多个行业复用？尚未见跨行业案例证据"
    ],
    "revisions": 0
   }
@@ -143,6 +162,14 @@
     "Efdda87b0fd"
    ],
    "addedAt": "2026-12-31T22:52:59.689Z"
+  },
+  {
+   "id": "F10",
+   "statement": "FDE需将业务规则（如报价限制、信息披露规范）转化为模型必须遵守的硬约束，并封装进Skill，此类规则无法由模型自主习得。",
+   "evidence": [
+    "E2b7b4f4449"
+   ],
+   "addedAt": "2027-01-02T00:57:13.453Z"
   }
  ],
  "hypotheses": [
@@ -194,16 +221,6 @@
  "conflicts": [],
  "blindSpots": [
   {
-   "id": "B1",
-   "text": "缺少雇主侧的一手数据：招聘平台岗位描述、应届生录用数量、内部职级调整等",
-   "addedAt": "2026-12-20T18:34:25.873Z"
-  },
-  {
-   "id": "B2",
-   "text": "缺少第三方量化生产力研究，现有说法几乎都来自工具厂商或预印本",
-   "addedAt": "2026-12-20T18:34:25.873Z"
-  },
-  {
    "id": "B3",
    "text": "缺少对初级工程师成长路径的纵向观察，如入职培训内容与带教方式的变化",
    "addedAt": "2026-12-20T18:34:25.873Z"
@@ -237,6 +254,21 @@
    "id": "B9",
    "text": "缺少雇主侧一手数据：招聘平台岗位描述、应届生录用数量、内部职级调整等",
    "addedAt": "2026-12-29T12:58:38.606Z"
+  },
+  {
+   "id": "B10",
+   "text": "缺少FDE岗位在主流招聘平台的结构化数据（岗位数、JD关键词、学历/薪资分布）",
+   "addedAt": "2027-01-02T00:57:13.453Z"
+  },
+  {
+   "id": "B11",
+   "text": "缺少FDE工作方法论在非工业地产行业的落地验证",
+   "addedAt": "2027-01-02T00:57:13.453Z"
+  },
+  {
+   "id": "B12",
+   "text": "仍无雇主侧一手数据：内部职级序列是否单列FDE、应届生录用占比、培训体系设计",
+   "addedAt": "2027-01-02T00:57:13.453Z"
   }
  ],
  "questions": [
@@ -357,6 +389,20 @@
    "origin": "agent",
    "status": "open",
    "addedAt": "2026-12-31T22:52:59.689Z"
+  },
+  {
+   "id": "Q15",
+   "text": "FDE七步法在制造业、医疗、金融等其他行业的应用是否存在可查证案例？",
+   "origin": "agent",
+   "status": "open",
+   "addedAt": "2027-01-02T00:57:13.453Z"
+  },
+  {
+   "id": "Q16",
+   "text": "FDE岗位是否已在BOSS直聘等平台形成稳定JD模板？其关键词分布是否与S6所述能力高度重合？",
+   "origin": "agent",
+   "status": "open",
+   "addedAt": "2027-01-02T00:57:13.453Z"
   }
  ],
  "evolution": [
@@ -825,32 +871,87 @@
     "verdict": "downgrade",
     "note": "Eed0e86cc95仅显示AI岗位数量增长，不涉及Agent约束、评测、集成等具体工程实践是否存在或已成专门问题域；J2所述FDE七动作闭环未在任何quote中出现，属外部材料引用，且未提供原文佐证，不能作为公开研究或企业部署证据。证据与claim之间无直接语义关联。"
    }
+  },
+  {
+   "id": "V17",
+   "at": "2027-01-02T00:57:13.453Z",
+   "runId": "programmer-career-20270102T005713Z",
+   "kind": "judgment",
+   "target": "J2",
+   "type": "reinforced",
+   "before": {
+    "statement": "围绕 Agent 的约束、评测与集成的工程实践正在形成专门的工程问题域：为 Agent 失误建立规则并评估其迁移性与评审可靠性、统一多种 Agent 的交付接口、防护针对 Agent 配置的攻击，这些都有公开的研究或企业部署证据。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "after": {
+    "statement": "围绕 Agent 的约束、评测与集成的工程实践正在形成专门的工程问题域：为 Agent 失误建立规则并评估其迁移性与评审可靠性、统一多种 Agent 的交付接口、防护针对 Agent 配置的攻击，这些都有公开的研究或企业部署证据。",
+    "confidence": "medium",
+    "status": "active"
+   },
+   "reason": "S6明确指出‘业务规则必须前置写成规则’并封装进Skill，印证J2中‘为Agent失误建立规则’‘统一多种Agent交付接口’等治理性工作已形成具体工程实践，且由FDE承担；该证据来自InfoQ中文（企业技术媒体），属独立第三方观察。",
+   "evidence": [
+    "E2b7b4f4449"
+   ],
+   "uncertainties": [
+    "FDE 所依赖的约束机制（如 Skill 封装、checkpoint policy）由哪类团队维护？Q10 仍未解答"
+   ],
+   "review": {
+    "verdict": "unavailable",
+    "note": ""
+   }
+  },
+  {
+   "id": "V18",
+   "at": "2027-01-02T00:57:13.453Z",
+   "runId": "programmer-career-20270102T005713Z",
+   "kind": "judgment",
+   "target": "J3",
+   "type": "formed",
+   "before": null,
+   "after": {
+    "statement": "FDE并非仅限于科技公司内部角色，而是作为面向实体经济客户的交付型岗位出现，其工作闭环包含选目标、重设流程、理清数据、明确解法、搭工作栈、校准AI、业务飞轮七个动作，强调业务规则适配与岗位分工尊重。",
+    "confidence": "low",
+    "status": "active"
+   },
+   "reason": "S6首次系统描述FDE工作方法论与业务语境，补充J1中‘深入客户现场’的实操内涵，并揭示其与传统SWE的根本差异在于对业务规则、岗位边界与组织制衡的主动建模。",
+   "evidence": [
+    "E6000c1d30d",
+    "E2b7b4f4449"
+   ],
+   "uncertainties": [
+    "该七步法是否已在多个行业复用？尚未见跨行业案例证据"
+   ],
+   "review": {
+    "verdict": "unavailable",
+    "note": ""
+   }
   }
  ],
  "lastResearch": {
-  "runId": "programmer-career-20261231T225259Z",
-  "at": "2026-12-31T22:52:59.689Z",
+  "runId": "programmer-career-20270102T005713Z",
+  "at": "2027-01-02T00:57:13.453Z",
   "outcome": "updated",
-  "summary": "本轮确认AI相关岗位需求呈现加速增长（2025年同比+74.1%），且已从科技公司扩散至实体经济与专业服务领域；但FDE类岗位在主流招聘平台的可验证数据仍缺失，Q8/Q9持续悬置。J1与J2均获强化：S1中‘AI岗位扩展至实体经济’与J1中‘FDE深入客户现场交付业务’形成业务侧印证；S1中‘薪酬上涨’与J2中FDE角色作为高价值新能力载体一致。",
+  "summary": "本轮确认FDE角色定义清晰（深入客户现场交付AI）、业务规则硬约束需人工前置封装，且AI岗位需求同比激增74.1%并已扩散至实体经济；J1与J2均获独立第三方媒体证据支持，但FDE在招聘平台的可验证数据（Q8/Q9）仍缺失。",
   "reason": "",
-  "signals": 5,
-  "evidenceAdded": 3,
+  "signals": 3,
+  "evidenceAdded": 1,
   "changes": [
-   "V15",
-   "V16"
+   "V17",
+   "V18"
   ],
-  "rejected": 1,
-  "review": "done",
+  "rejected": 3,
+  "review": "unavailable",
   "usage": {
-   "inputTokens": 51212,
-   "outputTokens": 2089,
-   "totalTokens": 53301
+   "inputTokens": 22720,
+   "outputTokens": 1790,
+   "totalTokens": 24510
   }
  },
  "runs": {
-  "count": 8,
-  "lastRunAt": "2026-12-31T22:52:59.689Z",
-  "lastSuccessAt": "2026-12-31T22:52:59.689Z",
+  "count": 9,
+  "lastRunAt": "2027-01-02T00:57:13.453Z",
+  "lastSuccessAt": "2027-01-02T00:57:13.453Z",
   "failures": null
  },
  "seen": [
@@ -891,18 +992,21 @@
   "d72fcf4a502241b6d0",
   "a3817dffe19bc14ac4",
   "6230e8a35800fb1bf1",
-  "4c5ec8266d75b87c5e"
+  "4c5ec8266d75b87c5e",
+  "c0f6fd7b375fb39fad",
+  "7b9fe990d1ebde0aaa",
+  "ac5a47ff264263830e"
  ],
  "humanInputs": [
   "zx-2026-12-21-01"
  ],
  "counters": {
-  "J": 2,
-  "F": 9,
+  "J": 3,
+  "F": 10,
   "H": 3,
   "C": 0,
-  "B": 9,
-  "Q": 14,
-  "V": 16
+  "B": 12,
+  "Q": 16,
+  "V": 18
  }
 }

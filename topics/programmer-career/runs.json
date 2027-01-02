@@ -1,5 +1,226 @@
 [
  {
+  "id": "programmer-career-20270102T005713Z",
+  "at": "2027-01-02T00:57:13.453Z",
+  "signals": [
+   {
+    "itemId": "c0f6fd7b375fb39fad",
+    "title": "这年头具身大模型的就业面，属实有点广了啊…",
+    "url": "https://www.qbitai.com/2026/12/520408.html"
+   },
+   {
+    "itemId": "7b9fe990d1ebde0aaa",
+    "title": "本科高薪专业从传统IT向芯片、集成电路和智能制造转移，反映了怎样的变化？硬科技专业为何越来越香？",
+    "url": "https://www.zhihu.com/question/2122382423480722915"
+   },
+   {
+    "itemId": "ac5a47ff264263830e",
+    "title": "AI 的长篇写作能力为什么至今仍然不尽如人意？",
+    "url": "https://www.zhihu.com/question/2121171322755618335"
+   }
+  ],
+  "quarantined": 0,
+  "outcome": "updated",
+  "summary": "本轮确认FDE角色定义清晰（深入客户现场交付AI）、业务规则硬约束需人工前置封装，且AI岗位需求同比激增74.1%并已扩散至实体经济；J1与J2均获独立第三方媒体证据支持，但FDE在招聘平台的可验证数据（Q8/Q9）仍缺失。",
+  "evidence": [
+   "E2b7b4f4449"
+  ],
+  "applied": [
+   {
+    "kind": "judgment",
+    "target": "J2",
+    "type": "reinforced",
+    "evolution": "V17"
+   },
+   {
+    "kind": "judgment",
+    "target": "J3",
+    "type": "formed",
+    "evolution": "V18"
+   },
+   {
+    "kind": "fact",
+    "target": "F10",
+    "type": "added"
+   },
+   {
+    "kind": "blindSpot",
+    "type": "added"
+   },
+   {
+    "kind": "blindSpot",
+    "type": "added"
+   },
+   {
+    "kind": "blindSpot",
+    "type": "added"
+   },
+   {
+    "kind": "question",
+    "target": "Q15",
+    "type": "added"
+   },
+   {
+    "kind": "question",
+    "target": "Q16",
+    "type": "added"
+   }
+  ],
+  "rejected": [
+   {
+    "ref": "c1",
+    "kind": "judgment",
+    "action": "reinforce",
+    "target": "J1",
+    "statement": "",
+    "code": "NO_NEW_EVIDENCE",
+    "reason": "本轮没有为它提供新的证据"
+   },
+   {
+    "ref": "f1",
+    "kind": "fact",
+    "statement": "AI相关岗位月均新发职位数2025年同比增速达74.1%，需求方已从科技公司扩展至实体经济与专业服务领域。",
+    "code": "NO_NEW_EVIDENCE",
+    "reason": "本轮没有为它提供新的证据"
+   },
+   {
+    "ref": "f2",
+    "kind": "fact",
+    "statement": "FDE（Frontline Deployed Engineer）被定义为深入客户现场、将AI交付进真实业务的角色。",
+    "code": "NO_NEW_EVIDENCE",
+    "reason": "本轮没有为它提供新的证据"
+   }
+  ],
+  "review": "unavailable",
+  "durationMs": 45398,
+  "tools": [
+   {
+    "tool": "recall_cognition",
+    "section": "judgments"
+   },
+   {
+    "tool": "recall_cognition",
+    "section": "judgments"
+   },
+   {
+    "tool": "search_signals",
+    "query": "FDE 招聘 BOSS直聘"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S4"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S5"
+   },
+   {
+    "tool": "read_source",
+    "ref": "S6"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S4"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S6"
+   },
+   {
+    "tool": "record_evidence",
+    "ref": "S6"
+   }
+  ],
+  "usage": {
+   "inputTokens": 22720,
+   "outputTokens": 1790,
+   "totalTokens": 24510
+  },
+  "elpis": {
+   "research": "4affeb26-fb7f-4a39-b316-768503b168c9",
+   "steps": [
+    {
+     "type": "plan",
+     "iteration": 1
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "recall_cognition",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "recall_cognition",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 1,
+     "name": "search_signals",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 2
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "read_source",
+     "ok": false
+    },
+    {
+     "type": "skill",
+     "iteration": 2,
+     "name": "read_source",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 3
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "skill",
+     "iteration": 3,
+     "name": "record_evidence",
+     "ok": true
+    },
+    {
+     "type": "plan",
+     "iteration": 4
+    },
+    {
+     "type": "final",
+     "iteration": 4
+    }
+   ],
+   "assertions": {
+    "pass": true
+   },
+   "review": "688c71f8-ec2f-4901-819f-2d061301c5c9"
+  }
+ },
+ {
   "id": "programmer-career-20261231T225259Z",
   "at": "2026-12-31T22:52:59.689Z",
   "signals": [
